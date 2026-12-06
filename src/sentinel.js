@@ -7,6 +7,8 @@
 /** @typedef {(element: Element, entry: IntersectionObserverEntry) => void} VisibilityCallback */
 /** @typedef {(element: Element, ratio: number, entry: IntersectionObserverEntry) => void} ProgressCallback */
 /** @typedef {(element: Element, reason: 'remove' | 'refresh') => void} WatchResetCallback */
+/** @typedef {'init' | 'watch' | 'unwatch' | 'refresh' | 'enter' | 'leave' | 'disconnect'} SentinelLogAction */
+/** @typedef {(action: SentinelLogAction, message: string, detail: Record<string, boolean | number | number[] | string>) => void} SentinelLogger */
 /**
  * @template [Result=void]
  * @typedef {(instance: Sentinel) => Result} Plugin
@@ -35,6 +37,7 @@
  * @property {string} [rootMargin='0px'] Margin around the observer root.
  * @property {string} [scrollMargin] Margin around nested scroll containers in supporting browsers.
  * @property {boolean} [debug=false] Show a viewport guide line.
+ * @property {SentinelLogger} [logger] Receive diagnostic events for this instance.
  */
 /**
  * @typedef {object} WatchOptions
@@ -79,6 +82,13 @@ export class Sentinel {
     this.overlay = undefined;
     this.observer = this._createObserver(this.config.threshold);
     if (this.config.debug) this.debug();
+    if (this.config.logger) {
+      this._log('init', 'Created observer', {
+        thresholds: [...this.observer.thresholds],
+        rootMargin: this.observer.rootMargin,
+        hasCustomRoot: this.config.root !== null,
+      });
+    }
   }
 
   /**
@@ -136,8 +146,17 @@ export class Sentinel {
     /** @param {Element} element Target owned by this watch call. */
     const unwatch = (element) => {
       const state = registrations.get(element);
-      if (state) this._removeWatch(element, state);
+      if (!state) return;
+      this._removeWatch(element, state);
+      if (this.config.logger) this._log('unwatch', 'Stopped watch', { watchCount: 1 });
     };
+    if (this.config.logger) {
+      this._log('watch', 'Registered targets', {
+        targetCount: registrations.size,
+        independent: options.independent === true,
+        once: options.once === true,
+      });
+    }
     return Object.assign(() => {
       for (const element of registrations.keys()) unwatch(element);
     }, { unwatch });
@@ -194,6 +213,9 @@ export class Sentinel {
       this.targets.delete(element);
       this.observer.unobserve(element);
       for (const state of states ?? []) this._resetTarget(element, state, 'remove');
+      if (states && this.config.logger) {
+        this._log('unwatch', 'Stopped watches on target', { watchCount: states.size });
+      }
     }
   }
 
@@ -210,6 +232,9 @@ export class Sentinel {
     cleanups.clear();
     for (const [element, states] of targets) {
       for (const state of states) this._resetTarget(element, state, 'remove');
+    }
+    if (this.config.logger) {
+      this._log('disconnect', 'Disconnected observer', { targetCount: targets.size });
     }
   }
 
@@ -404,6 +429,12 @@ export class Sentinel {
         if (this.observer !== next) return;
       }
     }
+    if (this.config.logger) {
+      this._log('refresh', 'Recreated observer', {
+        targetCount: this.targets.size,
+        thresholds: [...next.thresholds],
+      });
+    }
   }
 
   /**
@@ -497,12 +528,32 @@ export class Sentinel {
       if (opts.once && visible) this._removeWatch(element, state);
       const callback = visible ? opts.enter : opts.leave;
       if (callback) this._notify(() => callback(element, entry));
+      if (this.config.logger) {
+        this._log(visible ? 'enter' : 'leave', visible ? 'Entered view' : 'Left view', {
+          watchId: state.order,
+          ratio: entry.intersectionRatio,
+          once: opts.once === true,
+        });
+      }
     };
     // A pending one-shot entry survives later events. Initial exits do not reserve it.
     if (delay && (!opts.once || visible)) {
       state.pendingVisibility = visible;
       state.timer = setTimeout(apply, delay);
     } else apply();
+  }
+
+  /**
+   * @private
+   * @param {Parameters<SentinelLogger>} args Diagnostic event.
+   * @returns {void}
+   */
+  _log(...args) {
+    try {
+      this.config.logger?.(...args);
+    } catch {
+      // A diagnostic failure must not interrupt observation or cleanup.
+    }
   }
 
   /**

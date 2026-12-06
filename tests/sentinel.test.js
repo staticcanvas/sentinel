@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import Sentinel, { Sentinel as Constructor } from '../src/sentinel.js';
 import PreviousPath, { Sentinal as PreviousName } from '../src/sentinal.js';
+import { createSentinelLoggerLogcad } from '../src/adapters/logcad.js';
 import {
   activeItem,
   exposureBatch,
@@ -63,6 +64,7 @@ function browser(t, selectors = {}) {
     constructor(callback, config) {
       this.callback = callback;
       this.config = config;
+      this.rootMargin = config.rootMargin;
       const thresholds = Array.isArray(config.threshold) ? config.threshold : [config.threshold];
       if (thresholds.some((value) => value < 0 || value > 1))
         throw new RangeError('Invalid threshold');
@@ -147,6 +149,57 @@ function browser(t, selectors = {}) {
     pendingFrameCount: () => callbacks.size,
   };
 }
+
+test('Logcad receives scoped lifecycle and visibility diagnostics without browser objects', (t) => {
+  const { observers, entry } = browser(t);
+  const calls = [];
+  const logcad = {
+    logd(style, action, message, detail, trace) {
+      assert.equal(this, logcad);
+      calls.push({ style, action, message, detail, trace });
+    },
+  };
+  const logger = createSentinelLoggerLogcad({ default: logcad }, { label: 'Cards' });
+  const sentinel = new Sentinel({ logger });
+  const target = element({ id: 'private-id' });
+  const stop = sentinel.watch(target);
+  observers[0].emit(entry(target, 0.75), entry(target, 0.5), entry(target, 0.1));
+  stop.unwatch(target);
+  stop();
+  sentinel.watch(target, { independent: true });
+  sentinel.unwatch(target);
+  sentinel.setThreshold(0.5);
+  sentinel.disconnect();
+
+  assert.deepEqual(
+    calls.map(({ action }) => action),
+    ['init', 'watch', 'enter', 'leave', 'unwatch', 'watch', 'unwatch', 'refresh', 'disconnect']
+  );
+  assert.deepEqual(calls[2].detail, { watchId: 1, ratio: 0.75, once: false });
+  assert.deepEqual(calls[7].detail, { thresholds: [0.5], targetCount: 0 });
+  assert.ok(calls.every(({ style, trace }) => style.name === 'Cards' && !style.persistHistory && !trace));
+  assert.equal(JSON.stringify(calls).includes('private-id'), false);
+
+  createSentinelLoggerLogcad(logcad, { trace: true, persistHistory: true })('init', 'Started', {});
+  assert.equal(calls.at(-1).style.persistHistory, true);
+  assert.equal(calls.at(-1).trace, true);
+  assert.throws(() => createSentinelLoggerLogcad({}), /logd/);
+});
+
+test('diagnostic exceptions leave one-shot effects and cleanup intact', (t) => {
+  const { observers, entry, errors } = browser(t);
+  const sentinel = new Sentinel({
+    logger() { throw new Error('Log handler failed'); },
+  });
+  const target = element();
+  let entries = 0;
+  sentinel.once(target, () => { entries += 1; });
+  observers[0].emit(entry(target, 1), entry(target, 1));
+  assert.equal(entries, 1);
+  assert.equal(observers[0].observed.has(target), false);
+  assert.deepEqual(errors, []);
+  sentinel.disconnect();
+});
 
 test('visibilityStore caches snapshots, coalesces updates, and drops listeners on disconnect', async (t) => {
   const { observers, entry } = browser(t);

@@ -32,6 +32,10 @@ Use `@staticcanvas/sentinel/plugins/extra` for experimental helpers such as `liv
 
 LoadMore and PauseMedia also have dedicated imports at `@staticcanvas/sentinel/plugins/extra/load-more` and `@staticcanvas/sentinel/plugins/extra/pause-media`. [Plugin reference](https://staticcanvas.github.io/sentinel/plugins/) · [Experimental plugins](https://staticcanvas.github.io/sentinel/extra-plugins/)
 
+## Diagnostics
+
+Install `@staticcanvas/logcad` if you want styled console output. Import `createSentinelLoggerLogcad` from `@staticcanvas/sentinel/adapters/logcad` and pass `createSentinelLoggerLogcad(Logcad)` as the `logger` option. [Logcad setup](https://staticcanvas.github.io/sentinel/api/#styled-diagnostics-with-logcad)
+
 ## API reference
 
 | Call | Purpose |

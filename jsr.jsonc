@@ -4,6 +4,7 @@
   "version": "0.2.0",
   "exports": {
     ".": "./src/sentinel.js",
+    "./adapters/logcad": "./src/adapters/logcad.js",
     "./plugins": "./src/plugins/plugins.js",
     "./plugins/dwell": "./src/plugins/plugin_dwell.js",
     "./plugins/extra": "./src/plugins/extra.js",

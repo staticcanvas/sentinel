@@ -18,6 +18,7 @@ The package root exports the same constructor as `Sentinel` and as the default e
 | `rootMargin` | `string` | `0px` | Expands or contracts the root rectangle. Accepts pixels or percentages. |
 | `scrollMargin` | `string` | Native default of `0px` | Adjusts clipping by nested scroll containers in supporting browsers. Accepts pixels or percentages. |
 | `debug` | `boolean` | `false` | Draws a fixed viewport guide based on the lowest threshold. |
+| `logger` | `SentinelLogger` | Unset | Receives diagnostic events for this instance. |
 
 Sentinel treats a target as inside when the native sample is intersecting and its ratio is at least the lowest threshold. At `0.5`, at least half of the target's area must intersect the observation area. Margins can extend that area beyond the visible panel. At `0`, contact with the observer boundary can count as an intersection. A target taller than its root may never reach a high threshold. [Intersection Observer thresholds](https://developer.mozilla.org/en-US/docs/Web/API/Intersection_Observer_API#thresholds)
 
@@ -29,6 +30,33 @@ Use `scrollMargin: '0px 96px'` to start observing items before they enter a hori
 > Older browsers ignore `scrollMargin`, and nested clipping can differ with an explicit root. For a single scroll container, pass it as `root` and use `rootMargin` when you need the older API. [Native scroll margin](https://developer.mozilla.org/en-US/docs/Web/API/IntersectionObserver/scrollMargin)
 
 To inspect the options and native observer, read `instance.config` and `instance.observer`. For example, `instance.observer.thresholds` gives the browser's sorted thresholds. Use the methods below to manage watches and settings. `refresh()` and `setThreshold()` replace the native observer.
+
+## Styled diagnostics with Logcad
+
+The adapter is available in builds from this checkout. Use a source build until a release includes it.
+
+Install Logcad alongside Sentinel and pass the adapter to the instance where you want verbose console output.
+
+```sh
+npm install @staticcanvas/logcad@^0.7.0
+```
+
+```js
+import Logcad from '@staticcanvas/logcad';
+import { Sentinel } from '@staticcanvas/sentinel';
+import { createSentinelLoggerLogcad } from '@staticcanvas/sentinel/adapters/logcad';
+
+const sentinel = new Sentinel({
+  logger: createSentinelLoggerLogcad(Logcad, { label: 'Card visibility' }),
+});
+const stop = sentinel.watch('.card');
+```
+
+The logger reports observer creation and refresh, watch registration and explicit cleanup, applied enter and leave states, and disconnect. Details include counts, thresholds, or intersection ratios. The first sample can produce an initial enter or leave. Diagnostic details omit DOM elements, selector strings, and application data.
+
+The adapter defaults to console output. Set `trace: true` to include call stacks or `persistHistory: true` to enable Logcad’s browser history and `debuglog` events. Omit `logger` to disable diagnostics. Use `debug: true` separately to draw the viewport guide.
+
+To use another logging service, pass a synchronous `logger(action, message, detail)` callback. Sentinel ignores exceptions thrown by that callback so observation and cleanup can continue.
 
 ## Methods
 

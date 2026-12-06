@@ -31,6 +31,8 @@ Optional plugins load responsive images, track foreground visibility time, and c
 
 The docs include a live playground, API reference, and release downloads. [Documentation](https://staticcanvas.github.io/sentinel/)
 
+Pass an optional logger to inspect watch registration, visibility changes, and cleanup. The Logcad adapter provides styled DevTools output. [Styled diagnostics](docs/content/api.md#styled-diagnostics-with-logcad)
+
 <details>
 <summary><strong>Table of contents</strong></summary>
 

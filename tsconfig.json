@@ -18,6 +18,7 @@
   "include": [
     "src/sentinal.js",
     "src/sentinel.js",
+    "src/adapters/logcad.js",
     "src/plugins/plugins.js",
     "src/plugins/extra.js",
     "src/plugins/plugin_*.js"

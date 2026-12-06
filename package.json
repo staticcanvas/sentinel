@@ -25,6 +25,12 @@
         "default": "./dist/sentinel.cjs"
       }
     },
+    "./adapters/logcad": {
+      "import": {
+        "types": "./src/adapters/logcad.d.ts",
+        "default": "./src/adapters/logcad.js"
+      }
+    },
     "./plugins": {
       "import": {
         "types": "./src/plugins/plugins.d.ts",

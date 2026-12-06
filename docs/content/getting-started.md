@@ -20,6 +20,7 @@ To build directly from the repository, run `bun install --frozen-lockfile` and `
 | Entry point | Exports |
 | --- | --- |
 | `@staticcanvas/sentinel` | Core constructor. ESM and npm CommonJS builds include TypeScript declarations. |
+| `@staticcanvas/sentinel/adapters/logcad` | Optional ESM adapter for [styled diagnostics](../api/#styled-diagnostics-with-logcad). |
 | `@staticcanvas/sentinel/plugins` | Named ESM exports for the [stable plugins](../plugins/). |
 | `@staticcanvas/sentinel/plugins/dwell` | The Dwell installer by itself. |
 | `@staticcanvas/sentinel/plugins/extra` | Named ESM exports for the [experimental plugins](../extra-plugins/). |

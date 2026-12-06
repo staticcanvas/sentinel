@@ -110,6 +110,8 @@ Local verification covers strict JSDoc type checking, packaged declarations, cor
 
 ### Tasks
 
+- [x] 🟡 🌟 ✅ 6️⃣ **Optional Logcad diagnostics** — Add an opt-in logger callback and a separate Logcad adapter for observer, watch, and visibility events.
+
 - [ ] 🟡 ⏳ 4️⃣ **Workspace drafts** — Review the local Jekyll documentation and candidate plugin files for Hugo integration and public API suitability before including them in a release.
 - [x] 🟠 🌟 ✅ 7️⃣ **Foxin Search for the Hugo docs** — Generate a search index with heading anchors and use a keyboard-accessible Foxin Search palette with locally bundled Lunr.
 

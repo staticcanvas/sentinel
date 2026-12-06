@@ -11,6 +11,7 @@ const bundleRoot = join(packageRoot, 'dist');
 const sources = [
   'sentinal.js',
   'sentinel.js',
+  'adapters/logcad.js',
   'plugins/plugins.js',
   'plugins/plugin_hysteresis.js',
   'plugins/plugin_lazy-sources.js',
@@ -97,6 +98,7 @@ export default defineConfig({
         copyFileSync('LICENSE', join(packageRoot, 'LICENSE'));
         copyFileSync('jsr.jsonc', join(packageRoot, 'jsr.jsonc'));
         mkdirSync(join(packageRoot, 'src', 'plugins'), { recursive: true });
+        mkdirSync(join(packageRoot, 'src', 'adapters'), { recursive: true });
         for (const file of sources) {
           const declaration = file.split('/').pop().replace(/\.js$/, '.d.ts');
           const source = readFileSync(join('src', file), 'utf8');

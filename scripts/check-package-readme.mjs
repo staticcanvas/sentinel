@@ -103,12 +103,17 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
         '-e',
         `
       import * as api from '${manifest.name}';
+      import { createSentinelLoggerLogcad } from '${manifest.name}/adapters/logcad';
       import * as stablePlugins from '${manifest.name}/plugins';
       import * as extraPlugins from '${manifest.name}/plugins/extra';
       import { dwell as directDwell } from '${manifest.name}/plugins/dwell';
       import { loadMore as directLoadMore } from '${manifest.name}/plugins/extra/load-more';
       import { pauseMedia as directPauseMedia } from '${manifest.name}/plugins/extra/pause-media';
       ${checkAPI}
+      if (typeof createSentinelLoggerLogcad({ logd() {} }) !== 'function' ||
+          'createSentinelLoggerLogcad' in api) {
+        throw new Error('Logcad adapter must load independently of Logcad and the core entrypoint.');
+      }
       const stableNames = ['waypoints', 'counterUp', 'dwell', 'spotlight', 'stickyManager', 'scrollSync',
         'visibilityStore', 'visibleTime', 'viewTask', 'lazySources', 'hysteresis'];
       const extraNames = ['loadMore', 'pauseMedia', 'liveTargets', 'pauseAnimations', 'viewBudget',
@@ -136,13 +141,16 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
       join(extracted, 'consumer.mts'),
       `
       import Sentinel, { type WatchCleanup, type WatchOptions } from '${manifest.name}';
+      import { createSentinelLoggerLogcad, type LogcadLoggerOptions } from '${manifest.name}/adapters/logcad';
       import { scrollSync, visibilityStore, visibleTime, viewTask, lazySources, hysteresis, waypoints } from '${manifest.name}/plugins';
       import { liveTargets, pauseAnimations, viewBudget, exposureBatch, activeItem } from '${manifest.name}/plugins/extra';
       import { dwell, type DwellHelper, type DwellOptions } from '${manifest.name}/plugins/dwell';
       import { loadMore, type LoadMoreController, type LoadMoreOptions } from '${manifest.name}/plugins/extra/load-more';
       import { pauseMedia, type PauseMediaOptions } from '${manifest.name}/plugins/extra/pause-media';
       const options: WatchOptions = { enter(element, entry) { element.classList.toggle('visible', entry.isIntersecting); } };
-      const observer = new Sentinel({ threshold: [0.25, 0.75], scrollMargin: '12px' });
+      const loggerOptions: LogcadLoggerOptions = { label: 'Cards', persistHistory: false };
+      const logger = createSentinelLoggerLogcad({ logd(_style, action) { action.toUpperCase(); } }, loggerOptions);
+      const observer = new Sentinel({ threshold: [0.25, 0.75], scrollMargin: '12px', logger });
       observer.watch('.card', options)();
       const release: WatchCleanup = observer.watch(document.body, { independent: true, ...options });
       release.unwatch(document.body);
