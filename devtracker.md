@@ -174,3 +174,10 @@ Keep the package root independent of plugins. Ship five additions through `/plug
 - [x] 🟠 🌟 ✅ 7️⃣ **ExposureBatch** — Qualify impressions and deliver them in bounded batches.
 - [x] 🟠 🌟 ✅ 8️⃣ **ActiveItem** — Select a target by its last sampled visible ratio with predictable tie-breaking.
 - [x] 🟠 ✅ 9️⃣ **Toolkit acceptance** — Verified installed ESM plugin groups, typed consumers, CommonJS and UMD core exports, release archives, and a JSR dry run. Passed 43 unit tests and 22 browser tests. Chromium and Firefox expanded nested clips for both viewport and explicit roots in the fixture. WebKit expanded them with the viewport root only. Sentinel matched the native observer in each engine.
+
+### Epic · Exercise Sentinel in a docs page and a web app
+
+The Chromium simulation used a docs panel with Setup, Options, and Example all visible, plus an app panel that reused one visible row for a different record. Waypoints selected Example on the initial sample and provided no state for assistive technology. LiveTargets recorded the Draft row once and skipped the Published record when the same element was reused.
+
+- [ ] 🟠 🌟 🌀 9️⃣ **Documentation navigation** — Give Waypoints an opt-in first-visible strategy and an accessible current-location state. Preserve the last-entered default. Verify the initial selection, scrolling in both directions, and cleanup.
+- [ ] 🟠 🌟 🌀 9️⃣ **Recycled app rows** — Let LiveTargets take an optional record key so a recycled DOM element gets a fresh registration even if it still matches the selector. Verify one-shot behavior, cleanup, and unrelated attribute updates.
