@@ -1,15 +1,17 @@
 # Sentinal
 
-_Sentinal uses IntersectionObserver to coordinate visibility, lazy loading, and scroll effects across browser interfaces._
+Sentinal is a framework-agnostic browser library for turning element visibility into application behavior.
 
 [![CI](https://img.shields.io/github/actions/workflow/status/staticcanvas/sentinal/ci.yml?branch=main)](https://github.com/staticcanvas/sentinal/actions/workflows/ci.yml)
 [![MIT license](https://img.shields.io/github/license/staticcanvas/sentinal)](LICENSE)
 
 ## Overview
 
-Register a selector, element, or iterable and receive enter, leave, or native intersection-ratio updates. Sentinal shares one observer per instance and provides cleanup functions for individual registrations. A root element lets you watch content inside a scrollable panel.
+Sentinal builds on `IntersectionObserver`. Use `watch()` with a selector, element, or iterable to receive enter, leave, or intersection-ratio updates in the viewport or a scroll container. Keep the returned cleanup function with the registration so static pages and dynamic apps can stop watching targets when they are removed or reused.
 
-The [documentation](https://staticcanvas.github.io/sentinal/) includes a live playground, full API reference, plugin examples, and release downloads. The playground loads the built ESM bundle and doubles as a browser test fixture.
+Optional plugins load responsive images, track foreground visibility time, and cancel work when a target leaves view. Experimental plugins follow DOM changes, limit active work, and select the most visible item from the latest samples. [Stable plugins](https://staticcanvas.github.io/sentinal/plugins/) · [Experimental plugins](https://staticcanvas.github.io/sentinal/extra-plugins/)
+
+The docs include a live playground, API reference, and release downloads. [Documentation](https://staticcanvas.github.io/sentinal/)
 
 ## Installation
 
