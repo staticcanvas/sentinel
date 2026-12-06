@@ -5,7 +5,7 @@ Sentinal uses IntersectionObserver to trigger visibility effects, one-shot callb
 ## Installation
 
 ```sh
-npm install @staticcanvas/sentinal
+bun add @staticcanvas/sentinal
 ```
 
 Use `deno add jsr:@staticcanvas/sentinal` to install from JSR.

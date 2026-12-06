@@ -1,0 +1,8 @@
+<div class="code-example">
+  <div class="code-toolbar">
+    <span>{{ .Type | default "text" }}</span>
+    <button type="button" class="copy-code" aria-label="Copy code" hidden>Copy</button>
+    <span class="copy-status" role="status"></span>
+  </div>
+  {{ (transform.HighlightCodeBlock .).Wrapped }}
+</div>

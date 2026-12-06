@@ -10,25 +10,29 @@ The core exports both `Sentinal` and a default constructor. Imports work in ESM 
 
 | Option | Type | Default | Behavior |
 | --- | --- | --- | --- |
-| `threshold` | `number\|number[]` | `0.25` | Native thresholds. The lowest threshold determines inside or outside. |
+| `threshold` | `number\|number[]` | `0.25` | Ratios from 0 to 1. The lowest threshold determines inside or outside. |
 | `root` | `Element\|Document\|null` | `null` | Defines the observation viewport. |
 | `rootMargin` | `string` | `0px` | Expands or contracts the native observer root. |
-| `debug` | `boolean` | `false` | Shows a viewport guide at the lowest threshold. |
+| `debug` | `boolean` | `false` | Draws a viewport guide based on the lowest threshold. |
+
+At a threshold of `0.5`, a target enters when it intersects the root and at least half its area is visible. Arrays such as `[0.25, 0.5, 0.75]` give `progress` more opportunities to run. Enter and leave still use the lowest threshold, `0.25` in this example.
 
 ## Methods
 
-Targets can be a CSS selector, an element, or an iterable of elements. A selector is evaluated when you register or remove it. Combine effects in one watch when they share a target.
+Targets can be a CSS selector, an element, or an iterable of elements. Selectors resolve against the document when you register or remove them. To scope targets to a panel, pass an element or the result of `panel.querySelectorAll()`.
+
+Each target can have one default watch and any number of independent watches. Calling `watch()` again with default options replaces only the default watch for that target.
 
 | Method | Behavior |
 | --- | --- |
-| `watch(targets, options?)` | Registers or replaces options for each target and returns a cleanup function. |
+| `watch(targets, options?)` | Registers a watch for each target and returns a callable `WatchCleanup`. |
 | `on()`, `toggle()`, `stagger()` | Aliases for `watch()`. |
 | `once(targets, callback)` | Calls the callback once per target when it enters. |
 | `observeOnce(targets, options?)` | Applies watch options and stops after one entry. |
 | `reveal(targets, name, options?)` | Toggles `animate-<name>`. You can also pass a watch options object as the second argument. |
 | `scene(targets, { children, addClass, stagger })` | Adds a class to matching children when the section first enters. The default interval is 100 ms. The returned cleanup function cancels pending child effects. |
-| `lazyLoad(targets)` | Applies `data-src` or `data-bg` at first entry. |
-| `unwatch(targets)` | Removes matches and cancels their pending transitions. |
+| `lazyLoad(targets)` | Applies `data-src`, `data-srcset`, and `data-bg` when present at first entry. |
+| `unwatch(targets)` | Removes all watches on each matching target and cancels their pending transitions. |
 | `refresh()` | Recreates the observer for current targets. Call `watch()` again to register new DOM nodes. |
 | `setThreshold(value)` | Recreates the observer with a new threshold. |
 | `debug(enable?)` | Toggles the viewport guide. |
@@ -36,12 +40,41 @@ Targets can be a CSS selector, an element, or an iterable of elements. A selecto
 | `emit(name, detail?)` | Dispatches a `CustomEvent` on `document`. |
 | `plugin(install)` | Calls the installer with this instance and returns its typed result. |
 
+## Independent watches
+
+Use `independent: true` when a component needs its own effect on a target another component already watches. Both watches share the instance’s observer, root, and thresholds. In this browser module, the Dwell plugin marks cards as seen and a separate watch keeps their visibility class up to date.
+
+~~~js
+import { Sentinal } from '@staticcanvas/sentinal';
+import { dwell } from '@staticcanvas/sentinal/plugins/dwell';
+
+const observer = new Sentinal({ threshold: 0.5 });
+const stopDwell = observer.plugin(dwell)('.card', {
+  onDwell(element) {
+    element.classList.add('seen');
+  },
+});
+const stopHighlight = observer.watch('.card', {
+  independent: true,
+  inView: 'visible',
+});
+
+// Call stopHighlight.unwatch(card) to release one card's highlight.
+// Call stopHighlight() or stopDwell() to release that entire registration.
+~~~
+
+Immediate callbacks run in registration order for each target and sample. Within each watch, `progress` runs before its visibility callback. Delayed effects run on their own timers. Use separate class names or combine effects in one watch if they need to coordinate the same DOM changes.
+
+Adding a watch requests a fresh observer sample. A one-shot watch removes only its own registration. The native observer releases a target when its last watch ends. Each cleanup function owns only the registrations from its original call.
+
 ## Watch options
 
-| Option | Behavior |
-| --- | --- |
-| `addClass`, `inView`, `outView` | CSS class names controlled by visibility. Separate multiple names with spaces. |
-| `enter(element, entry)`, `leave(element, entry)` | Receive the target and native observer entry. The first sample initializes the inside or outside state. |
-| `once` | Stops observing after the first entry. |
-| `delay` | Spacing between targets in registration order in milliseconds. |
-| `progress(element, ratio, entry)` | Receives native ratio updates at configured threshold crossings. |
+| Option | Type | Default | Behavior |
+| --- | --- | --- | --- |
+| `addClass`, `inView`, `outView` | `string` | Unset | `addClass` and `inView` apply while inside. `outView` applies while outside. Separate multiple classes with spaces. |
+| `enter`, `leave` | `(element, entry) => void` | Unset | Receive the target and native observer entry. The first sample initializes the corresponding state. |
+| `once` | `boolean` | `false` | Ends this watch on the target after its first entry. |
+| `independent` | `boolean` | `false` | Creates a separate registration alongside the target’s other watches. |
+| `delay` | `number` | `0` | Milliseconds between targets in registration order. The first target has no delay. |
+| `progress` | `(element, ratio, entry) => void` | Unset | Receives native observer entries, including the initial sample, before the visibility callbacks. |
+| `reset` | `(element, reason) => void` | Unset | Releases per-target resources on `remove` or `refresh`. Removing a watch includes replacement and disconnection. On refresh, the first new sample calls the corresponding visibility callback. |

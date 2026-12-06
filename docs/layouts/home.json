@@ -1,0 +1,19 @@
+{{- $entries := slice -}}
+{{- $separator := "\u001e" -}}
+{{- $headingPattern := `(?s)<h[2-6]\b[^>]*\sid="([^"]+)"[^>]*>(.*?)</h[2-6]>` -}}
+{{- range union (slice site.Home) site.RegularPages -}}
+  {{- if not .Params.search_exclude -}}
+    {{- $content := replaceRE `(?s)<div class="code-toolbar">.*?</div>` "" .Content -}}
+    {{- $blocks := split (replaceRE $headingPattern (printf "%s${0}" $separator) $content) $separator -}}
+    {{- $sections := slice -}}
+    {{- range after 1 $blocks -}}
+      {{- $heading := index (findRESubmatch $headingPattern . 1) 0 -}}
+      {{- $body := strings.TrimPrefix (index $heading 0) . -}}
+      {{- $body = trim (replaceRE `\s+` " " (htmlUnescape (replaceRE `<[^>]+>` " " $body))) " " -}}
+      {{- $sections = $sections | append (dict "id" (htmlUnescape (index $heading 1)) "title" (htmlUnescape (plainify (index $heading 2))) "content" $body) -}}
+    {{- end -}}
+    {{- $intro := trim (replaceRE `\s+` " " (htmlUnescape (replaceRE `<[^>]+>` " " (index $blocks 0)))) " " -}}
+    {{- $entries = $entries | append (dict "title" .Title "content" $intro "excerpt" .Description "url" .RelPermalink "sections" $sections) -}}
+  {{- end -}}
+{{- end -}}
+{{- $entries | jsonify -}}

@@ -10,7 +10,7 @@ import { pathToFileURL } from 'node:url';
 export function validateStagedReadme(projectRoot, packageRoot) {
   if (resolve(projectRoot) === resolve(packageRoot)) {
     throw new Error(
-      'Publish the staged package with npm publish ./dist/sentinal, not the repository root.'
+      'Run publishing checks against the staged package in dist/sentinal.'
     );
   }
   const source = JSON.parse(readFileSync(resolve(projectRoot, 'package.json'), 'utf8'));
@@ -40,16 +40,16 @@ export function validateStagedReadme(projectRoot, packageRoot) {
   return staged;
 }
 
-/** Check the actual npm pack file listing, including every declared public entrypoint. */
-export function validatePackedFiles(manifest, files) {
-  const paths = new Set(files.map((file) => file.path));
+/** Check the tarball file listing, including every declared public entrypoint. */
+export function validatePackedFiles(manifest, paths) {
+  const packedPaths = new Set(paths);
   const required = new Set(['README.md', 'package.json', 'LICENSE']);
   const visit = (value) => {
     if (typeof value === 'string' && value.startsWith('./')) required.add(value.slice(2));
     else if (value && typeof value === 'object') Object.values(value).forEach(visit);
   };
   for (const field of ['main', 'module', 'browser', 'types', 'exports']) visit(manifest[field]);
-  const missing = [...required].filter((path) => !paths.has(path));
+  const missing = [...required].filter((path) => !packedPaths.has(path));
   if (missing.length) {
     throw new Error(`npm package is missing required files at package root: ${missing.join(', ')}`);
   }
@@ -59,8 +59,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   const projectRoot = resolve(import.meta.dirname, '..');
   const packageRoot = resolve(process.argv[2] || 'dist/sentinal');
   const manifest = validateStagedReadme(projectRoot, packageRoot);
-  const npmCli = process.env.npm_execpath;
-  const temporary = mkdtempSync(join(tmpdir(), 'sentinal-npm-check-'));
+  const temporary = mkdtempSync(join(tmpdir(), 'sentinal-pack-check-'));
   const run = (command, args, cwd = packageRoot) => {
     const result = spawnSync(command, args, { cwd, encoding: 'utf8' });
     if (result.error) throw result.error;
@@ -70,19 +69,20 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   };
 
   try {
-    const packed = JSON.parse(
-      run(npmCli ? process.execPath : 'npm', [
-        ...(npmCli ? [npmCli] : []),
-        'pack',
-        '--json',
-        '--ignore-scripts',
-        '--pack-destination',
-        temporary,
-      ])
-    );
-    if (packed.length !== 1) throw new Error('Expected exactly one staged npm package.');
-    validatePackedFiles(manifest, packed[0].files);
-    const tarball = join(temporary, packed[0].filename);
+    const tarball = join(temporary, 'sentinal.tgz');
+    run(process.execPath, [
+      'pm',
+      'pack',
+      '--ignore-scripts',
+      '--filename',
+      tarball,
+    ]);
+    const files = run('tar', ['-tzf', tarball])
+      .trimEnd()
+      .split('\n')
+      .filter((entry) => entry.startsWith('package/'))
+      .map((entry) => entry.slice('package/'.length));
+    validatePackedFiles(manifest, files);
     const readme = spawnSync('tar', ['-xOf', tarball, 'package/README.md']);
     if (readme.error) throw readme.error;
     if (readme.status !== 0 || !readme.stdout.equals(readFileSync('README-npm.md'))) {
@@ -97,35 +97,69 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
       }
     `;
     run(
-      process.execPath,
+      'node',
       [
         '--input-type=module',
         '-e',
         `
       import * as api from '${manifest.name}';
-      import { waypoints, counterUp, spotlight, stickyManager, scrollSync } from '${manifest.name}/plugins';
+      import { waypoints, counterUp, dwell, spotlight, stickyManager, scrollSync } from '${manifest.name}/plugins';
+      import * as stablePlugins from '${manifest.name}/plugins';
+      import { dwell as directDwell } from '${manifest.name}/plugins/dwell';
+      import { loadMore, pauseMedia } from '${manifest.name}/plugins/extra';
+      import { loadMore as directLoadMore } from '${manifest.name}/plugins/extra/load-more';
+      import { pauseMedia as directPauseMedia } from '${manifest.name}/plugins/extra/pause-media';
       ${checkAPI}
-      if (![waypoints, counterUp, spotlight, stickyManager, scrollSync].every((plugin) => typeof plugin === 'function')) {
+      if (![waypoints, counterUp, dwell, spotlight, stickyManager, scrollSync].every((plugin) => typeof plugin === 'function')) {
         throw new Error('Missing plugin exports.');
+      }
+      if (dwell !== directDwell) throw new Error('Dwell entrypoints must expose the same installer.');
+      if (typeof loadMore !== 'function' || typeof pauseMedia !== 'function' ||
+          loadMore !== directLoadMore || pauseMedia !== directPauseMedia) {
+        throw new Error('Extra plugin entrypoints must expose the same installers.');
+      }
+      if ('loadMore' in stablePlugins || 'pauseMedia' in stablePlugins) {
+        throw new Error('Extra installers must remain opt-in through their own entrypoints.');
       }
     `,
       ],
       extracted
     );
-    run(
-      process.execPath,
-      ['-e', `const api = require('${manifest.name}'); ${checkAPI}`],
-      extracted
-    );
+    run('node', ['-e', `const api = require('${manifest.name}'); ${checkAPI}`], extracted);
     writeFileSync(
       join(extracted, 'consumer.mts'),
       `
-      import Sentinal, { type WatchOptions } from '${manifest.name}';
+      import Sentinal, { type WatchCleanup, type WatchOptions } from '${manifest.name}';
       import { scrollSync } from '${manifest.name}/plugins';
+      import { dwell, type DwellHelper, type DwellOptions } from '${manifest.name}/plugins/dwell';
+      import { loadMore, type LoadMoreController, type LoadMoreOptions } from '${manifest.name}/plugins/extra/load-more';
+      import { pauseMedia, type PauseMediaOptions } from '${manifest.name}/plugins/extra/pause-media';
       const options: WatchOptions = { enter(element, entry) { element.classList.toggle('visible', entry.isIntersecting); } };
       const observer = new Sentinal({ threshold: [0.25, 0.75] });
       observer.watch('.card', options)();
+      const release: WatchCleanup = observer.watch(document.body, { independent: true, ...options });
+      release.unwatch(document.body);
+      release();
       observer.plugin(scrollSync)('.card', { target: '#progress', update(ratio) { ratio.toFixed(2); } })();
+      const trackDwell: DwellHelper = observer.plugin(dwell);
+      const dwellOptions: DwellOptions = {
+        duration: 750,
+        onDwell(element, entry) {
+          element.classList.toggle('seen', entry.isIntersecting);
+        },
+      };
+      trackDwell('.card', dwellOptions)();
+      // @ts-expect-error duration uses milliseconds, not CSS time strings
+      trackDwell('.card', { duration: '750ms', onDwell() {} });
+      const paginationOptions: LoadMoreOptions = {
+        async loadPage(signal) { return (await fetch('/feed', { signal })).ok; },
+        onError(error) { console.error(error); },
+      };
+      const pager: LoadMoreController = observer.plugin(loadMore)(document.body, paginationOptions);
+      void pager.load();
+      pager.stop();
+      const mediaOptions: PauseMediaOptions = { pauseWhenHidden: false };
+      observer.plugin(pauseMedia)(document.querySelectorAll('video'), mediaOptions)();
     `
     );
     writeFileSync(

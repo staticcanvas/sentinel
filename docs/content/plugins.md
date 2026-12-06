@@ -1,23 +1,174 @@
 +++
 title = "Plugins"
-description = "Install optional instance-level helpers for counters, waypoints, and scroll progress."
+description = "Add dwell timing, counters, visibility meters, navigation highlighting, and focus effects to a Sentinal instance."
 +++
 
-Load the optional ESM entry `@staticcanvas/sentinal/plugins`. Call `sentinal.plugin(installer)` to get the typed registration helper. The built-in installers also attach their method to the instance for JavaScript callers. Each registration returns a cleanup function.
+Import installers from the optional ESM entry `@staticcanvas/sentinal/plugins`. Call `sentinal.plugin(installer)` to get a typed helper for that instance. Call the helper’s cleanup function before removing its targets or when you need to restore plugin-managed styles.
 
-```js
+This is the stable plugin collection. The [extra plugins](../extra-plugins/) use separate imports and can evolve as their APIs are tested in more applications.
+
+Put the sample HTML in your page, CSS in its stylesheet, and JavaScript in its browser module. Use [Get started](../getting-started/) to set up the package and [Recipes](../recipes/) for core effects.
+
+## Counter
+
+This counter shows the final number without JavaScript. When it enters view, the plugin animates from zero to `data-target`. With reduced motion, the final value appears immediately.
+
+~~~html
+<p><span class="counter" data-target="120">120</span> projects shipped</p>
+~~~
+
+~~~js
 import { Sentinal } from '@staticcanvas/sentinal';
 import { counterUp } from '@staticcanvas/sentinal/plugins';
 
-const sentinal = new Sentinal();
+const sentinal = new Sentinal({ threshold: 0.5 });
 const count = sentinal.plugin(counterUp);
-count('.counter', 800);
-```
+const stopCounting = count('.counter', 800);
 
-| Installer | Attached method | Behavior |
+// Call stopCounting() to cancel pending animation frames before unmounting.
+~~~
+
+Try the counter in the [live playground](../playground/). Its one-shot observer fires again after you reset the demo.
+
+## Dwell
+
+Use `dwell` when briefly scrolling past an element should leave its state unchanged. This example marks an article summary as seen after half of it has stayed in view for 750 ms in a visible tab.
+
+~~~html
+<article id="summary">
+  <h2>Build summary</h2>
+  <p>The package and browser checks passed.</p>
+  <p id="summary-status">Unseen</p>
+</article>
+~~~
+
+~~~js
+import { Sentinal } from '@staticcanvas/sentinal';
+import { dwell } from '@staticcanvas/sentinal/plugins/dwell';
+
+const sentinal = new Sentinal({ threshold: 0.5 });
+const track = sentinal.plugin(dwell);
+const stop = track('#summary', {
+  duration: 750,
+  onDwell(element) {
+    element.querySelector('#summary-status').textContent = 'Seen';
+  },
+});
+
+// Call stop() when the article is removed.
+~~~
+
+The callback runs once per target. Leaving view, hiding the tab, or refreshing the observer resets the interval. The callback receives the observer entry that made the target eligible. The instance’s root and margin define the observation area. Use a separate signal if you need to know whether someone read the content.
+
+Try holding the dwell target in view in the [playground](../playground/). Scroll away early to see the timer reset.
+
+## ScrollSync
+
+`scrollSync` forwards the target’s visible-area ratio to an output element. The callback controls how the output is rendered. The [visibility meter recipe](../recipes/#use-the-visible-ratio-to-update-a-meter) uses it to update a native `<progress>` element.
+
+Use one target per meter to avoid multiple elements updating the same output. Set a threshold array for smaller steps between updates.
+
+## Waypoints
+
+Use in-page links with fragment names matching section IDs. The plugin applies the selected class to the link for the last section that entered view.
+
+~~~html
+<nav aria-label="Article sections">
+  <a href="#design">Design</a>
+  <a href="#build">Build</a>
+</nav>
+<section id="design" class="chapter"><h2>Design</h2></section>
+<section id="build" class="chapter"><h2>Build</h2></section>
+~~~
+
+~~~css
+nav a.is-current { font-weight: bold; }
+.chapter { min-block-size: 75vh; }
+~~~
+
+~~~js
+import { Sentinal } from '@staticcanvas/sentinal';
+import { waypoints } from '@staticcanvas/sentinal/plugins';
+
+const sentinal = new Sentinal({ threshold: 0.2 });
+sentinal.plugin(waypoints)('.chapter', { nav: 'nav a', active: 'is-current' });
+~~~
+
+The active class persists until another matching section enters. Use a threshold that your tallest section can reach.
+
+## Spotlight
+
+When a gallery item enters view, `spotlight` dims the other matched items. When none are in view, their original inline opacity is restored.
+
+~~~html
+<section aria-label="Gallery">
+  <figure class="gallery-frame"><img src="/images/coast.jpg" alt="Rocky coastline"></figure>
+  <figure class="gallery-frame"><img src="/images/forest.jpg" alt="Forest canopy"></figure>
+</section>
+~~~
+
+~~~js
+import { Sentinal } from '@staticcanvas/sentinal';
+import { spotlight } from '@staticcanvas/sentinal/plugins';
+
+const sentinal = new Sentinal({ threshold: 0.65 });
+const stopSpotlight = sentinal.plugin(spotlight)('.gallery-frame', { dimOpacity: 0.55 });
+
+// Call stopSpotlight() to restore the original inline opacity.
+~~~
+
+## StickyManager
+
+CSS makes the element sticky. The plugin adds a shadow and can scale the element while it intersects the observation area.
+
+~~~html
+<header class="section-banner">Build details</header>
+~~~
+
+~~~css
+.section-banner {
+  position: sticky;
+  inset-block-start: 0;
+  transform-origin: top center;
+}
+~~~
+
+~~~js
+import { Sentinal } from '@staticcanvas/sentinal';
+import { stickyManager } from '@staticcanvas/sentinal/plugins';
+
+const sentinal = new Sentinal();
+const stopStyling = sentinal.plugin(stickyManager)('.section-banner', { shadow: true });
+
+// Call stopStyling() to restore the original inline shadow and transform.
+~~~
+
+If you need to detect exactly when a header becomes pinned, watch a separate marker at its original position.
+
+## Write an installer
+
+An installer receives one Sentinal instance. Return a registration helper that passes the cleanup function through to the caller.
+
+~~~js
+import { Sentinal } from '@staticcanvas/sentinal';
+
+function markVisited(instance) {
+  return (targets) => instance.observeOnce(targets, { addClass: 'was-visited' });
+}
+
+const sentinal = new Sentinal();
+const stop = sentinal.plugin(markVisited)('article');
+~~~
+
+Use [`independent: true`](../api/#independent-watches) in custom installers when their watches need to coexist with other effects on the same target. Return the cleanup from `watch()` so the caller can release that installer’s registrations.
+
+## API reference
+
+| Installer | Helper input | Defaults |
 | --- | --- | --- |
-| `counterUp` | `counterUp(selector, duration?)` | Counts to `data-target` once. Reduced motion shows the final value immediately. |
-| `scrollSync` | `scrollSync(selector, {target, update})` | Calls `update(ratio, element, target)` on observer notifications. Use multiple thresholds for finer updates. |
-| `spotlight` | `spotlight(selector, {dimOpacity})` | Dims other matched targets while a target is visible. |
-| `stickyManager` | `stickyManager(selector, options)` | Applies optional scaling and shadow on entry and restores the prior styles on exit. CSS controls sticky positioning. |
-| `waypoints` | `waypoints(selector, {nav, active})` | Highlights the navigation link matching the visible section’s ID. |
+| `counterUp` | Selector, element, or iterable and duration in milliseconds | `1200` ms |
+| `dwell` | Targets and `{ onDwell, duration? }`. The callback receives `(element, entry)`. | `1000` ms. Duration is an integer from 1 to 2147483647 ms. |
+| `scrollSync` | Targets and `{ target, update }`. The callback receives `(ratio, element, target)` | Uses the instance thresholds. Both options are required. |
+| `waypoints` | Targets and optional `{ nav, active }` | `nav: 'nav a'`, `active: 'active'` |
+| `spotlight` | Selector and optional `{ dimOpacity }` | `dimOpacity: 0.2` |
+| `stickyManager` | Selector for one element and optional `{ shrink, scale, shadow }` | `shrink: false`, `scale: 1`, `shadow: true` |

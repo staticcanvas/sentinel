@@ -5,37 +5,48 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="{{ .Description | default "Sentinal IntersectionObserver documentation and browser playground." }}">
   <title>{{ if .IsHome }}Sentinal documentation{{ else }}{{ .Title }} | Sentinal{{ end }}</title>
+  <script src="{{ "assets/theme.js" | relURL }}"></script>
   <link rel="stylesheet" href="{{ "assets/site.css" | relURL }}">
   <script type="module" src="{{ "assets/search.mjs" | relURL }}"></script>
+  <script type="module" src="{{ "assets/code-copy.mjs" | relURL }}"></script>
 </head>
 <body>
   <a class="skip" href="#content">Skip to content</a>
-  <header class="site-header" data-pagefind-ignore>
+  <header class="site-header">
     <div class="shell header-layout">
-      <a class="wordmark" href="{{ "" | relURL }}">Sentinal<span> / Docs</span></a>
-      <a class="source" href="https://github.com/staticcanvas/sentinal">GitHub</a>
+      <a class="wordmark" href="{{ site.Home.RelPermalink }}">Sentinal<span>Docs</span></a>
+      <button type="button" class="search-trigger" data-search-trigger aria-controls="docs-search"
+        aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K" hidden>
+        <span>Search docs</span><kbd aria-hidden="true">Ctrl K</kbd>
+      </button>
+      <div class="header-actions">
+        <button type="button" class="theme-toggle" data-theme-toggle hidden>Dark</button>
+        <a class="source" href="https://github.com/staticcanvas/sentinel">GitHub</a>
+      </div>
     </div>
   </header>
-  <div class="shell site-layout">
-    <aside data-pagefind-ignore>
+  <div class="shell {{ if .IsHome }}home-layout{{ else }}site-layout{{ end }}">
+    {{ if not .IsHome }}
+    <aside class="site-sidebar">
       <nav aria-label="Documentation">
         {{ range .Site.Menus.main }}
         {{ with .Page }}<a href="{{ .RelPermalink }}" {{ if eq .RelPermalink $.RelPermalink }}aria-current="page"{{ end }}>{{ .LinkTitle }}</a>{{ end }}
         {{ end }}
       </nav>
-      <form role="search" id="search" data-index="{{ "pagefind/pagefind.js" | relURL }}" data-base="{{ "" | relURL }}">
-        <label for="query">Search docs</label>
-        <div class="search-form">
-          <input type="search" id="query" name="q" required>
-          <button>Find</button>
-        </div>
-        <p id="search-status" role="status"></p>
-        <ul id="search-results" class="search-results"></ul>
-      </form>
     </aside>
-    <main id="content" data-pagefind-body>
+    {{ end }}
+    <main id="content" tabindex="-1">
       {{ block "main" . }}{{ end }}
     </main>
   </div>
+  <footer class="site-footer shell">
+    <a class="footer-name" href="{{ site.Home.RelPermalink }}">Sentinal</a>
+    <nav aria-label="Project links">
+      <a href="{{ "changelog/" | relURL }}">Changelog</a>
+      <a href="https://github.com/staticcanvas/sentinel/issues">Report an issue</a>
+      <a href="https://github.com/staticcanvas/sentinel">Source on GitHub</a>
+    </nav>
+  </footer>
+  {{ partial "search.html" . }}
 </body>
 </html>

@@ -1,4 +1,18 @@
 {{ define "main" }}
-<h1>{{ .Title }}</h1>
-{{ .Content }}
+{{ $toc := .TableOfContents }}
+{{ $hasToc := in $toc "<li>" }}
+<article class="doc-page{{ if $hasToc }} has-toc{{ end }}">
+  <header class="doc-header">
+    <h1>{{ .Title }}</h1>
+    {{ with .Description }}<p class="doc-lead">{{ . }}</p>{{ end }}
+  </header>
+  {{ if $hasToc }}
+    <aside class="doc-toc" aria-label="On this page">
+      <p>On this page</p>
+      {{ $toc }}
+    </aside>
+  {{ end }}
+  <div class="doc-content">{{ .Content }}</div>
+</article>
+{{ partial "adjacent-guides.html" . }}
 {{ end }}

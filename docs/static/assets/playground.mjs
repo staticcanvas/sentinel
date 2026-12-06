@@ -1,5 +1,5 @@
 const playground = document.querySelector('[data-playground]');
-const [{ Sentinal }, { counterUp }] = await Promise.all([
+const [{ Sentinal }, { counterUp, dwell }] = await Promise.all([
   import(playground.dataset.module),
   import(playground.dataset.plugins),
 ]);
@@ -9,9 +9,11 @@ const thresholdValue = document.querySelector('#threshold-value');
 const visibility = document.querySelector('#visibility');
 const count = document.querySelector('#once-count');
 const lazyState = document.querySelector('#lazy-state');
+const dwellState = document.querySelector('#dwell-state');
 const events = document.querySelector('#events');
 const image = root.querySelector('img');
 const counter = document.querySelector('#counter-value');
+const dwellTarget = root.querySelector('#dwell');
 let sentinal;
 let stopCounter;
 
@@ -27,11 +29,13 @@ function reset() {
   sentinal?.disconnect();
   root.scrollTop = 0;
   root.querySelector('[data-reveal]').classList.remove('visible');
+  dwellTarget.classList.remove('visible');
   image.removeAttribute('src');
   visibility.textContent = 'Outside';
   count.textContent = '0';
   counter.textContent = '0';
   lazyState.textContent = 'Waiting';
+  dwellState.textContent = 'Waiting';
   events.replaceChildren();
   sentinal = new Sentinal({ root, threshold: Number(slider.value) / 100 });
   sentinal.reveal(root.querySelector('[data-reveal]'), {
@@ -50,6 +54,13 @@ function reset() {
   });
   sentinal.lazyLoad(image);
   stopCounter = sentinal.plugin(counterUp)(counter, 450);
+  sentinal.plugin(dwell)(dwellTarget, {
+    onDwell() {
+      dwellState.textContent = 'Seen';
+      record('Dwell completed');
+    },
+  });
+  sentinal.watch(dwellTarget, { independent: true, inView: 'visible' });
 }
 
 image.addEventListener('load', () => {

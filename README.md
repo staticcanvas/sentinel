@@ -16,11 +16,11 @@ The [documentation](https://staticcanvas.github.io/sentinal/) includes a live pl
 After the first package release:
 
 ```sh
-npm install @staticcanvas/sentinal
+bun add @staticcanvas/sentinal
 deno add jsr:@staticcanvas/sentinal
 ```
 
-For a source build, install with `npm ci` and run `npm run build`. The staged package is in `dist/sentinal/`.
+For a source build, run `bun install --frozen-lockfile` and `bun run build`. The staged package is in `dist/sentinal/`.
 
 ## Quick start
 
@@ -41,17 +41,17 @@ Call `stop()` to cancel the card watch, or `sentinal.disconnect()` to dispose of
 
 ## Development
 
-Use the Node version in `.nvmrc`. Hugo and a Playwright Chromium installation are required for the browser suite.
+Use the Bun version in `package.json` and the Node version in `.nvmrc` for unit tests and coverage. The docs require Hugo 0.156.0 or later. Install Chromium for the browser suite with `bun --bun playwright install chromium`.
 
 ```sh
-npm ci
-npm run lint
-npm run check:types
-npm run test:coverage
-npm run docs:serve
+bun install --frozen-lockfile
+bun run lint
+bun run check:types
+bun run test:coverage
+bun run docs:serve
 ```
 
-Open `http://127.0.0.1:4173/sentinal/` for the local docs. Run `npm run test:e2e` to build and test the docs under the GitHub Pages project path. Release commands and hosted setup are in the [CI guide](.github/CI.md).
+Open `http://127.0.0.1:4173/sentinal/` for the local docs. Run `bun run test:e2e` to build and test the docs under the GitHub Pages project path. Release commands and hosted setup are in the [CI guide](.github/CI.md).
 
 ## License
 

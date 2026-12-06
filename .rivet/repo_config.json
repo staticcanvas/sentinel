@@ -115,7 +115,8 @@
         "paths": [
           "vite.config.js",
           "tsconfig.json",
-          "package*.json",
+          "package.json",
+          "bun.lock",
           "jsr.jsonc",
           ".nvmrc"
         ]

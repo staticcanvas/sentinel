@@ -50,15 +50,12 @@ function validateArchive(file, bundleRoot, expectedBundles) {
 
 export function validateRelease(packageRoot = 'dist/sentinal') {
   const manifest = JSON.parse(readFileSync('package.json', 'utf8'));
-  const lock = JSON.parse(readFileSync('package-lock.json', 'utf8'));
   const jsr = parseJsrConfig(readFileSync('jsr.jsonc', 'utf8'));
   const staged = JSON.parse(readFileSync(join(packageRoot, 'package.json'), 'utf8'));
   const stagedJsr = readFileSync(join(packageRoot, 'jsr.jsonc'));
   const { name, version } = manifest;
   if (!versionPattern.test(version)) throw new Error(`Invalid release version: ${version}`);
   for (const [label, value] of Object.entries({
-    lockfile: lock,
-    'lockfile root': lock.packages[''],
     'JSR manifest': jsr,
     'staged package': staged,
   })) {

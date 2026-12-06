@@ -1,22 +1,21 @@
 name: Set up Sentinal
-description: Install the pinned Node runtime, dependencies, and optionally Hugo Extended.
+description: Install Bun, the Node compatibility runtime, dependencies, and optionally Hugo Extended.
 inputs:
   hugo:
     description: Install Hugo Extended for documentation and browser tests.
     default: 'false'
-  cache:
-    description: Use npm's download cache.
-    default: npm
 runs:
   using: composite
   steps:
     - uses: actions/setup-node@v7
       with:
         node-version-file: .nvmrc
-        cache: ${{ inputs.cache }}
         package-manager-cache: false
+    - uses: oven-sh/setup-bun@v2
+      with:
+        bun-version-file: package.json
     - shell: bash
-      run: npm ci --include=dev --no-audit --prefer-offline
+      run: bun install --frozen-lockfile
     - if: inputs.hugo == 'true'
       shell: bash
       env:

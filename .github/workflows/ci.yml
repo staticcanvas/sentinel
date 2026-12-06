@@ -30,16 +30,16 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/setup
       - if: matrix.check == 'lint'
-        run: npm run lint && npm run check:types
+        run: bun run lint && bun run check:types
       - if: matrix.check == 'unit'
-        run: npm run test:coverage
+        run: bun run test:coverage
 
   browser:
     name: browser
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     container:
-      # Match the pinned Playwright dependency in package-lock.json.
+      # Match the pinned Playwright dependency in bun.lock.
       image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
       options: --ipc=host
     steps:
@@ -50,7 +50,7 @@ jobs:
       - uses: ./.github/actions/setup
         with:
           hugo: 'true'
-      - run: npm run test:e2e
+      - run: bun run test:e2e
       - name: Browser failure artifacts
         if: failure()
         uses: actions/upload-artifact@v7
@@ -73,12 +73,12 @@ jobs:
       - uses: ./.github/actions/setup
         with:
           hugo: 'true'
-      - run: npm run build
-      - run: npm run build:archives
-      - run: npm run validate:release
-      - run: npm run check:package
-      - run: npm run check:jsr
-      - run: npm run docs:build -- --skip-library
+      - run: bun run build
+      - run: bun run build:archives
+      - run: bun run validate:release
+      - run: bun run check:package
+      - run: bun run check:jsr
+      - run: bun run docs:build --skip-library
       - uses: actions/upload-artifact@v7
         with:
           name: release-package
@@ -100,7 +100,7 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup
-      - run: npm run test:coverage
+      - run: bun run test:coverage
       - uses: codecov/codecov-action@v7
         with:
           use_oidc: true
@@ -127,14 +127,12 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
       - uses: ./.github/actions/setup
-        with:
-          cache: ''
       - uses: actions/download-artifact@v8
         with:
           name: release-package
           path: dist
-      - run: npm run validate:release
-      - run: npm run check:package
+      - run: bun run validate:release
+      - run: bun run check:package
       - name: Publish npm with trusted publishing
         working-directory: dist/sentinal
         run: |
@@ -158,14 +156,14 @@ jobs:
             "https://api.jsr.io/scopes/staticcanvas/packages/sentinal/versions/$version")"
           case "$status" in
             200) echo "JSR already has this version; skipping." ;;
-            404) node "$GITHUB_WORKSPACE/node_modules/jsr/dist/bin.js" publish --allow-dirty ;;
+            404) bun "$GITHUB_WORKSPACE/node_modules/jsr/dist/bin.js" publish --allow-dirty ;;
             *) echo "JSR version lookup failed with HTTP $status" >&2; exit 1 ;;
           esac
       - name: Publish GitHub release attachments
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ github.ref_name }}
-        run: node scripts/publish-github-release.mjs
+        run: bun scripts/publish-github-release.mjs
 
   pages-build:
     if: >-
@@ -186,11 +184,11 @@ jobs:
       - name: Fetch GitHub release downloads
         env:
           GH_TOKEN: ${{ github.token }}
-        run: npm run docs:downloads
-      - name: Build Hugo and Pagefind
+        run: bun run docs:downloads
+      - name: Build Hugo and Foxin Search
         env:
           HUGO_BASEURL: ${{ steps.pages.outputs.base_url }}/
-        run: npm run docs:build
+        run: bun run docs:build
       - uses: actions/upload-pages-artifact@v5
         with:
           path: public

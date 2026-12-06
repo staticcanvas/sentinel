@@ -1,0 +1,88 @@
++++
+title = "Extra plugins"
+description = "Opt into experimental helpers for loading feed pages and pausing offscreen video."
++++
+
+The extras are available from `@staticcanvas/sentinal/plugins/extra` or from their individual import paths. They use the same installer pattern as [stable plugins](../plugins/). Their APIs may change while they are tested in different applications.
+
+## Load another page
+
+Keep one marker after the result list and leave a visible **Load more** button available. The marker requests one page per entry. The button can fetch another page if the marker stays in view or retry after a failure.
+
+The JavaScript below expects `/api/feed?page=2` to return JSON with an `items` array of strings and a `hasMore` boolean. The page already contains the first result.
+
+~~~html
+<ul id="results">
+  <li>First result</li>
+</ul>
+<button id="load-more" type="button">Load more</button>
+<p id="feed-status" role="status"></p>
+<div id="feed-marker" aria-hidden="true" style="min-height: 1px"></div>
+~~~
+
+~~~js
+import { Sentinal } from '@staticcanvas/sentinal';
+import { loadMore } from '@staticcanvas/sentinal/plugins/extra/load-more';
+
+const results = document.querySelector('#results');
+const button = document.querySelector('#load-more');
+const status = document.querySelector('#feed-status');
+let page = 2;
+
+const observer = new Sentinal({ threshold: 0, rootMargin: '160px 0px' });
+const pager = observer.plugin(loadMore)(document.querySelector('#feed-marker'), {
+  async loadPage(signal) {
+    status.textContent = 'Loading more results…';
+    const response = await fetch('/api/feed?page=' + page, { signal });
+    if (!response.ok) throw new Error('Feed returned ' + response.status);
+    const { items, hasMore } = await response.json();
+    if (signal.aborted) return false;
+
+    for (const title of items) {
+      const row = document.createElement('li');
+      row.textContent = title;
+      results.append(row);
+    }
+    page += 1;
+    status.textContent = hasMore ? 'More results loaded.' : 'All results loaded.';
+    button.disabled = !hasMore;
+    return hasMore;
+  },
+  onError() {
+    status.textContent = 'Could not load results. Use Load more to retry.';
+  },
+});
+
+button.addEventListener('click', pager.load);
+// On unmount, remove the click listener and call pager.stop().
+~~~
+
+Automatic and manual triggers share the request in flight. A failure leaves the marker active for a later entry or manual retry. Returning `false` ends observation after the final page. The plugin aborts an active request on teardown. The loader passes the signal to `fetch` and checks it again before inserting results.
+
+## Pause inline video
+
+Use this in a scrolling video feed where scrolling away should leave playback paused. The helper pauses video on exit and, by default, when the tab becomes hidden. Native controls still own playback when the viewer returns.
+
+~~~html
+<video data-inline controls playsinline preload="metadata" src="/media/preview.mp4">
+  <track kind="captions" src="/media/preview.en.vtt" srclang="en" label="English">
+</video>
+~~~
+
+~~~js
+import { Sentinal } from '@staticcanvas/sentinal';
+import { pauseMedia } from '@staticcanvas/sentinal/plugins/extra/pause-media';
+
+const observer = new Sentinal({ threshold: 0.1 });
+const stop = observer.plugin(pauseMedia)('video[data-inline]');
+// Call stop() when removing the feed.
+~~~
+
+Standard Picture-in-Picture and fullscreen, plus reported WebKit video presentation modes, are exempt while active. When playback returns inline, the helper rechecks visibility. Browser-owned playback modes that the page cannot detect need application-specific testing.
+
+## API reference
+
+| Installer | Helper input | Return |
+| --- | --- | --- |
+| `loadMore` | One marker element and `{ loadPage, onError }`. `loadPage(signal)` returns a boolean or a promise of one. | `{ load, stop }`. `load()` shares active work. `stop()` removes the watch and aborts pending work. |
+| `pauseMedia` | Video selector, element, or iterable and optional `{ pauseWhenHidden }`. The option defaults to `true`. | Cleanup for the watches and their presentation listeners. |

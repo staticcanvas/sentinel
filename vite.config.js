@@ -95,7 +95,7 @@ export default defineConfig({
             `// @ts-self-types="./${declaration}"\n${source}`
           );
         }
-        const { scripts: _scripts, devDependencies: _devDeps, ...manifest } = pkg;
+        const { scripts: _scripts, devDependencies: _devDeps, packageManager: _pm, ...manifest } = pkg;
         manifest.files = ['dist', 'src'];
         writeFileSync(join(packageRoot, 'package.json'), JSON.stringify(manifest, null, 2) + '\n');
       },

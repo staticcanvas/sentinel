@@ -10,8 +10,7 @@ const baseURL =
 const run = (command, values) => execFileSync(command, values, { stdio: 'inherit' });
 
 if (!args.includes('--skip-library')) {
-  const npm = process.env.npm_execpath;
-  run(npm ? process.execPath : 'npm', [...(npm ? [npm] : []), 'run', 'build']);
+  run(process.execPath, ['run', 'build']);
 }
 
 mkdirSync('docs/data', { recursive: true });
@@ -32,4 +31,17 @@ cpSync('dist/sentinal/src/plugins', join(output, 'assets/plugins'), {
   recursive: true,
   filter: (source) => !source.endsWith('.d.ts'),
 });
-run(process.execPath, ['node_modules/pagefind/lib/runner/bin.cjs', '--site', output]);
+const assets = join(output, 'assets');
+run(process.execPath, [
+  'build',
+  'docs/assets/search.mjs',
+  '--target=browser',
+  '--splitting',
+  '--minify',
+  '--entry-naming=[name].mjs',
+  '--chunk-naming=search-[hash].mjs',
+  '--outdir',
+  assets,
+]);
+cpSync('node_modules/@staticcanvas/foxinsearch/LICENSE', join(assets, 'foxinsearch-LICENSE.txt'));
+cpSync('node_modules/lunr/LICENSE', join(assets, 'lunr-LICENSE.txt'));

@@ -1,4 +1,30 @@
 {{ define "main" }}
-<h1>{{ .Title }}</h1>
-{{ .Content }}
+<section class="home-hero">
+  <div class="hero-copy">
+    <h1>Sentinal</h1>
+    <p class="doc-lead">{{ .Description }}</p>
+    <div class="hero-actions">
+      <a class="action action-primary" href="{{ "getting-started/" | relURL }}">Get started</a>
+      <a class="action" href="{{ "playground/" | relURL }}">Open playground</a>
+    </div>
+  </div>
+  <div class="home-example doc-content">{{ .Content }}</div>
+</section>
+<nav class="home-guides" aria-label="Documentation">
+  <h2>Documentation</h2>
+  <ul class="guide-grid">
+    {{ range site.Menus.main }}
+      {{ with .Page }}
+        {{ if not .IsHome }}
+          <li>
+            <a class="guide-card" href="{{ .RelPermalink }}">
+              <strong>{{ .LinkTitle }}</strong>
+              <span>{{ .Description }}</span>
+            </a>
+          </li>
+        {{ end }}
+      {{ end }}
+    {{ end }}
+  </ul>
+</nav>
 {{ end }}
