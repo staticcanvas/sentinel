@@ -1,6 +1,6 @@
 +++
 title = "Downloads"
-description = "Browse versioned Sentinal bundles, source maps, archives, and checksums."
+description = "Browse versioned Sentinel bundles, source maps, archives, and checksums."
 +++
 
 {{< downloads >}}

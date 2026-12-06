@@ -90,7 +90,7 @@ export async function publishGitHubRelease(
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   const { name, version } = JSON.parse(readFileSync('package.json', 'utf8'));
   const preview = process.argv.includes('--preview');
-  const repository = process.env.GITHUB_REPOSITORY || 'staticcanvas/sentinal';
+  const repository = process.env.GITHUB_REPOSITORY || 'staticcanvas/sentinel';
   const tag = process.env.RELEASE_TAG || (preview ? `v${version}-release` : '');
   validateTag(tag, version);
   validateRelease();

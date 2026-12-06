@@ -1,4 +1,4 @@
-/** Opt-in Sentinal installers whose APIs may evolve before promotion. @module */
+/** Opt-in Sentinel installers whose APIs may evolve before promotion. @module */
 export { activeItem } from './plugin_active-item.js';
 export { exposureBatch } from './plugin_exposure-batch.js';
 export { liveTargets } from './plugin_live-targets.js';

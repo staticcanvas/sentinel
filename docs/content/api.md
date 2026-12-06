@@ -1,15 +1,15 @@
 +++
 title = "API reference"
 linkTitle = "API"
-description = "Sentinal constructor options, observation lifecycle, and visibility callbacks."
+description = "Sentinel constructor options, observation lifecycle, and visibility callbacks."
 api_reference = true
 +++
 
 ## Constructor
 
-{{< signature "new Sentinal(options?)" "Sentinal" >}}
+{{< signature "new Sentinel(options?)" "Sentinel" >}}
 
-The package root exports the same constructor as `Sentinal` and as the default export. The npm package supports ESM and CommonJS. The browser UMD bundle exposes `sentinal.Sentinal`. Construct an instance in the browser, where `IntersectionObserver` is available. [Installation and entry points](../getting-started/#install)
+The package root exports the same constructor as `Sentinel` and as the default export. The npm package supports ESM and CommonJS. The browser UMD bundle exposes `sentinel.Sentinel`. Construct an instance in the browser, where `IntersectionObserver` is available. [Installation and entry points](../getting-started/#install)
 
 | Option | Type | Default | Behavior |
 | --- | --- | --- | --- |
@@ -19,7 +19,7 @@ The package root exports the same constructor as `Sentinal` and as the default e
 | `scrollMargin` | `string` | Native default of `0px` | Adjusts clipping by nested scroll containers in supporting browsers. Accepts pixels or percentages. |
 | `debug` | `boolean` | `false` | Draws a fixed viewport guide based on the lowest threshold. |
 
-Sentinal treats a target as inside when the native sample is intersecting and its ratio is at least the lowest threshold. At `0.5`, at least half of the target's area must intersect the observation area. Margins can extend that area beyond the visible panel. At `0`, contact with the observer boundary can count as an intersection. A target taller than its root may never reach a high threshold. [Intersection Observer thresholds](https://developer.mozilla.org/en-US/docs/Web/API/Intersection_Observer_API#thresholds)
+Sentinel treats a target as inside when the native sample is intersecting and its ratio is at least the lowest threshold. At `0.5`, at least half of the target's area must intersect the observation area. Margins can extend that area beyond the visible panel. At `0`, contact with the observer boundary can count as an intersection. A target taller than its root may never reach a high threshold. [Intersection Observer thresholds](https://developer.mozilla.org/en-US/docs/Web/API/Intersection_Observer_API#thresholds)
 
 The browser sorts threshold arrays and treats an empty array like `[0]`. With `[0.25, 0.5, 0.75]`, crossing any of those ratios can produce a `progress` sample. Enter and leave still use `0.25`. The underlying API samples geometric intersection at threshold crossings, so use the entry's ratio as a measurement at that sample. [Native observer behavior](https://developer.mozilla.org/en-US/docs/Web/API/IntersectionObserver)
 
@@ -66,10 +66,10 @@ Targets can be a CSS selector, an element, or an iterable such as a `NodeList`, 
 Use `independent: true` when a component needs its own effect on a target another component already watches. Both watches share the instance’s observer, root, and thresholds. Dwell registers independently by default, so the watch that sets the visibility class can register first.
 
 ~~~js
-import { Sentinal } from '@staticcanvas/sentinal';
-import { dwell } from '@staticcanvas/sentinal/plugins/dwell';
+import { Sentinel } from '@staticcanvas/sentinel';
+import { dwell } from '@staticcanvas/sentinel/plugins/dwell';
 
-const observer = new Sentinal({ threshold: 0.5 });
+const observer = new Sentinel({ threshold: 0.5 });
 const stopHighlight = observer.watch('.card', { inView: 'visible' });
 const stopDwell = observer.plugin(dwell)('.card', {
   onDwell(element) {
@@ -97,4 +97,4 @@ Adding a watch requests a fresh observer sample. A one-shot watch removes only i
 | `progress` | `(element, ratio, entry) => void` | Unset | Receives native observer entries, including the initial sample, before the visibility callbacks. |
 | `reset` | `WatchResetCallback` | Unset | Receives `(element, 'remove')` when a registration ends, including replacement, one-shot completion, and disconnection. Receives `(element, 'refresh')` when re-observed. The next sample initializes visibility again. |
 
-Core watch callbacks are synchronous functions invoked from asynchronous observation or timer deliveries. Sentinal reports synchronous callback errors and continues processing other registrations. Handle promise rejections in your callback or use [ViewTask](../plugins/#viewtask) for abortable asynchronous work.
+Core watch callbacks are synchronous functions invoked from asynchronous observation or timer deliveries. Sentinel reports synchronous callback errors and continues processing other registrations. Handle promise rejections in your callback or use [ViewTask](../plugins/#viewtask) for abortable asynchronous work.

@@ -17,12 +17,12 @@
  * resuming playback to the player or user. Presentation modes reported by the browser
  * are exempt while active.
  *
- * @param {import('../sentinal.js').Sentinal} sentinal Instance providing the observation area.
+ * @param {import('../sentinel.js').Sentinel} sentinel Instance providing the observation area.
  * @returns {PauseMediaHelper} Register videos for visibility-based pausing.
  * @example
- * const stop = sentinal.plugin(pauseMedia)('video[data-inline]');
+ * const stop = sentinel.plugin(pauseMedia)('video[data-inline]');
  */
-export function pauseMedia(sentinal) {
+export function pauseMedia(sentinel) {
   /**
    * @typedef {HTMLVideoElement & {
    *   webkitPresentationMode?: string,
@@ -80,7 +80,7 @@ export function pauseMedia(sentinal) {
       pauseIfNeeded();
     }
 
-    return sentinal.watch(targets, {
+    return sentinel.watch(targets, {
       enter: (element) => setVisibility(element, true),
       leave: (element) => setVisibility(element, false),
       reset(element, reason) {

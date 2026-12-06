@@ -1,8 +1,8 @@
-# Sentinal plugin API
+# Sentinel plugin API
 
 This directory contains the plugin implementations. The public guides document signatures, defaults, examples, and cleanup. Use the [stable plugin guide](../../docs/content/plugins.md) and the [experimental plugin guide](../../docs/content/extra-plugins.md) as the reference.
 
-Install a plugin with `sentinal.plugin(installer)` and call the returned helper to register targets. The [core API](../../docs/content/api.md) explains default and independent watch ownership. When maintaining an installer, check its JSDoc alongside the corresponding guide.
+Install a plugin with `sentinel.plugin(installer)` and call the returned helper to register targets. The [core API](../../docs/content/api.md) explains default and independent watch ownership. When maintaining an installer, check its JSDoc alongside the corresponding guide.
 
 | Earlier proposal | Current API |
 | --- | --- |

@@ -83,13 +83,13 @@ Name the language in each code fence. Use Hugo’s Chroma renderer and the compl
 
 | Setting | Behavior |
 | --- | --- |
-| Hugo `.TableOfContents` | Render links from the article headings. Sentinal includes levels 2 and 3. |
+| Hugo `.TableOfContents` | Render links from the article headings. Sentinel includes levels 2 and 3. |
 | Heading render hook | Reuse the generated heading ID for the permalink and search result. |
 | `scroll-margin-block-start` | Offset a fragment target from the sticky header. Use the narrow-layout offset when the header is static. |
 | `prefers-reduced-motion` | Enable smooth scrolling and cross-document transitions only for `no-preference`. |
 | `markup.highlight.noClasses = false` | Emit Chroma token classes and load the generated stylesheets for the light and dark themes. |
 
-For Sentinal, run these commands from the repository root when changing the code palettes.
+For Sentinel, run these commands from the repository root when changing the code palettes.
 
 ```sh
 hugo gen chromastyles --style=github > docs/static/assets/chroma-light.css

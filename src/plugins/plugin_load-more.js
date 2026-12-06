@@ -24,16 +24,16 @@
  * Install the experimental pagination helper. Each marker entry requests at most one page.
  * A visible marker can load another page through the controller's manual fallback.
  *
- * @param {import('../sentinal.js').Sentinal} sentinal Instance providing the observation area.
+ * @param {import('../sentinel.js').Sentinel} sentinel Instance providing the observation area.
  * @returns {LoadMoreHelper} Register a pagination marker for a feed.
  * @example
- * const pager = sentinal.plugin(loadMore)(marker, {
+ * const pager = sentinel.plugin(loadMore)(marker, {
  *   loadPage: (signal) => appendNextPage({ signal }),
  *   onError: (error) => showRetryMessage(error),
  * });
  * loadButton.addEventListener('click', pager.load);
  */
-export function loadMore(sentinal) {
+export function loadMore(sentinel) {
   /** @type {LoadMoreHelper} */
   return (marker, { loadPage, onError }) => {
     if (marker?.nodeType !== 1 || typeof loadPage !== 'function' || typeof onError !== 'function') {
@@ -74,7 +74,7 @@ export function loadMore(sentinal) {
       return pending;
     }
 
-    const stop = sentinal.watch(marker, {
+    const stop = sentinel.watch(marker, {
       enter() {
         if (inside) return;
         inside = true;

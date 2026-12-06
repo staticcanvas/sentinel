@@ -1,40 +1,40 @@
-# Sentinal
+# Sentinel
 
-Sentinal is a framework-agnostic browser library for turning element visibility into application behavior.
+Sentinel is a framework-agnostic browser library for turning element visibility into application behavior.
 
-[![CI](https://img.shields.io/github/actions/workflow/status/staticcanvas/sentinal/ci.yml?branch=main)](https://github.com/staticcanvas/sentinal/actions/workflows/ci.yml)
-[![MIT license](https://img.shields.io/github/license/staticcanvas/sentinal)](LICENSE)
+[![CI](https://img.shields.io/github/actions/workflow/status/staticcanvas/sentinel/ci.yml?branch=main)](https://github.com/staticcanvas/sentinel/actions/workflows/ci.yml)
+[![MIT license](https://img.shields.io/github/license/staticcanvas/sentinel)](LICENSE)
 
 ## Overview
 
-Sentinal builds on `IntersectionObserver`. Use `watch()` with a selector, element, or iterable to receive enter, leave, or intersection-ratio updates in the viewport or a scroll container. Keep the returned cleanup function with the registration so static pages and dynamic apps can stop watching targets when they are removed or reused.
+Sentinel builds on `IntersectionObserver`. Use `watch()` with a selector, element, or iterable to receive enter, leave, or intersection-ratio updates in the viewport or a scroll container. Keep the returned cleanup function with the registration so static pages and dynamic apps can stop watching targets when they are removed or reused.
 
-Optional plugins load responsive images, track foreground visibility time, and cancel work when a target leaves view. Experimental plugins follow DOM changes, limit active work, and select the most visible item from the latest samples. [Stable plugins](https://staticcanvas.github.io/sentinal/plugins/) · [Experimental plugins](https://staticcanvas.github.io/sentinal/extra-plugins/)
+Optional plugins load responsive images, track foreground visibility time, and cancel work when a target leaves view. Experimental plugins follow DOM changes, limit active work, and select the most visible item from the latest samples. [Stable plugins](https://staticcanvas.github.io/sentinel/plugins/) · [Experimental plugins](https://staticcanvas.github.io/sentinel/extra-plugins/)
 
-The docs include a live playground, API reference, and release downloads. [Documentation](https://staticcanvas.github.io/sentinal/)
+The docs include a live playground, API reference, and release downloads. [Documentation](https://staticcanvas.github.io/sentinel/)
 
 ## Installation
 
 For a published release, install from npm or JSR.
 
 ```sh
-bun add @staticcanvas/sentinal
-npm install @staticcanvas/sentinal
-deno add jsr:@staticcanvas/sentinal
+bun add @staticcanvas/sentinel
+npm install @staticcanvas/sentinel
+deno add jsr:@staticcanvas/sentinel
 ```
 
-For a source build, run `bun install --frozen-lockfile` and `bun run build`. The staged package is in `dist/sentinal/`.
+For a source build, run `bun install --frozen-lockfile` and `bun run build`. The staged package is in `dist/sentinel/`.
 
 ## Quick start
 
 ```js
-import { Sentinal } from '@staticcanvas/sentinal';
+import { Sentinel } from '@staticcanvas/sentinel';
 
-const sentinal = new Sentinal({ threshold: 0.4 });
-const stop = sentinal.watch('.card', { inView: 'visible' });
+const sentinel = new Sentinel({ threshold: 0.4 });
+const stop = sentinel.watch('.card', { inView: 'visible' });
 ```
 
-Call `stop()` when the cards unmount and `sentinal.disconnect()` when the instance is no longer needed. In a dynamic app, pass each mounted element directly to `watch()` and keep its cleanup with the component. [Dynamic note-list recipe](https://staticcanvas.github.io/sentinal/recipes/#observe-a-dynamic-note-list)
+Call `stop()` when the cards unmount and `sentinel.disconnect()` when the instance is no longer needed. In a dynamic app, pass each mounted element directly to `watch()` and keep its cleanup with the component. [Dynamic note-list recipe](https://staticcanvas.github.io/sentinel/recipes/#observe-a-dynamic-note-list)
 
 ## Development
 
@@ -48,7 +48,7 @@ bun run test:coverage
 bun run docs:serve
 ```
 
-Open `http://127.0.0.1:4173/sentinal/` for the local docs. Run `bun run test:e2e` to build and test the docs under the GitHub Pages project path. Release commands and hosted setup are in the [CI guide](.github/CI.md).
+Open `http://127.0.0.1:4173/sentinel/` for the local docs. Run `bun run test:e2e` to build and test the docs under the GitHub Pages project path. Release commands and hosted setup are in the [CI guide](.github/CI.md).
 
 ## License
 
@@ -58,7 +58,7 @@ Open `http://127.0.0.1:4173/sentinal/` for the local docs. Run `bun run test:e2e
 
 | Call | Purpose |
 | --- | --- |
-| `new Sentinal(options?)` | Creates a browser observer with thresholds, a root, and native root and scroll margins. |
+| `new Sentinel(options?)` | Creates a browser observer with thresholds, a root, and native root and scroll margins. |
 | `watch(targets, options?)`, `once(targets, callback)` | Registers visibility behavior and returns a cleanup function. |
 | `observeOnce(targets, options?)` | Applies watch options and removes each registration at first entry. |
 | `reveal(targets, animation, options?)`, `scene(targets, options)` | Toggles animation classes or staggers child classes. |
@@ -66,6 +66,6 @@ Open `http://127.0.0.1:4173/sentinal/` for the local docs. Run `bun run test:e2e
 | `refresh()`, `setThreshold(value)` | Recreates observation for current targets. |
 | `unwatch(targets)`, `disconnect()` | Removes all main-observer watches on matching targets or tears down the instance and its pending work. |
 | `debug(enable?)`, `emit(name, detail?)` | Controls the viewport guide or dispatches a document event. |
-| `plugin(install)` | Installs optional instance-level effects. Import bundled installers from `@staticcanvas/sentinal/plugins`. |
+| `plugin(install)` | Installs optional instance-level effects. Import bundled installers from `@staticcanvas/sentinel/plugins`. |
 
-The source includes JSDoc for the constructor, methods, and public types. The package includes generated declarations for ESM and CommonJS consumers. [Full API reference](https://staticcanvas.github.io/sentinal/api/)
+The source includes JSDoc for the constructor, methods, and public types. The package includes generated declarations for ESM and CommonJS consumers. [Full API reference](https://staticcanvas.github.io/sentinel/api/)

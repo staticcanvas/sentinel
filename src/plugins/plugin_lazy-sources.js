@@ -1,8 +1,8 @@
 /** Hydrate responsive picture sources at the observation threshold. @module */
 
-/** @typedef {(targets: import('../sentinal.js').Targets) => import('../sentinal.js').WatchCleanup} LazySourcesHelper */
+/** @typedef {(targets: import('../sentinel.js').Targets) => import('../sentinel.js').WatchCleanup} LazySourcesHelper */
 
-/** @param {import('../sentinal.js').Sentinal} observer @returns {LazySourcesHelper} */
+/** @param {import('../sentinel.js').Sentinel} observer @returns {LazySourcesHelper} */
 export function lazySources(observer) {
   /** @param {Element} element @param {string} name */
   const copy = (element, name) => {

@@ -1,12 +1,12 @@
 /** Reconcile watches with a live selector inside a subtree. @module */
 
-/** @typedef {import('../sentinal.js').WatchOptions} LiveTargetsOptions */
+/** @typedef {import('../sentinel.js').WatchOptions} LiveTargetsOptions */
 /** @typedef {(root: ParentNode & Node, selector: string, options?: LiveTargetsOptions) => () => void} LiveTargetsHelper */
 
-/** @param {import('../sentinal.js').Sentinal} observer @returns {LiveTargetsHelper} */
+/** @param {import('../sentinel.js').Sentinel} observer @returns {LiveTargetsHelper} */
 export function liveTargets(observer) {
   return (root, selector, options = {}) => {
-    /** @type {Map<Element, import('../sentinal.js').WatchCleanup>} */
+    /** @type {Map<Element, import('../sentinel.js').WatchCleanup>} */
     const watching = new Map();
     let active = true;
 

@@ -10,7 +10,7 @@ import { pathToFileURL } from 'node:url';
 export function validateStagedReadme(projectRoot, packageRoot) {
   if (resolve(projectRoot) === resolve(packageRoot)) {
     throw new Error(
-      'Run publishing checks against the staged package in dist/sentinal.'
+      'Run publishing checks against the staged package in dist/sentinel.'
     );
   }
   const source = JSON.parse(readFileSync(resolve(projectRoot, 'package.json'), 'utf8'));
@@ -28,7 +28,7 @@ export function validateStagedReadme(projectRoot, packageRoot) {
   for (const file of ['README.md', 'README-npm.md']) {
     const readme = readFileSync(resolve(projectRoot, file), 'utf8');
     if (
-      /gitlab\.com\/staticcanvas\/sentinal|staticcanvas\.gitlab\.io\/sentinal|codecov\.io\/gl\/staticcanvas\/sentinal|img\.shields\.io\/gitlab\//.test(
+      /gitlab\.com\/staticcanvas\/sentin[ae]l|staticcanvas\.gitlab\.io\/sentin[ae]l|codecov\.io\/gl\/staticcanvas\/sentin[ae]l|img\.shields\.io\/gitlab\//.test(
         readme
       )
     ) {
@@ -57,9 +57,9 @@ export function validatePackedFiles(manifest, paths) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   const projectRoot = resolve(import.meta.dirname, '..');
-  const packageRoot = resolve(process.argv[2] || 'dist/sentinal');
+  const packageRoot = resolve(process.argv[2] || 'dist/sentinel');
   const manifest = validateStagedReadme(projectRoot, packageRoot);
-  const temporary = mkdtempSync(join(tmpdir(), 'sentinal-pack-check-'));
+  const temporary = mkdtempSync(join(tmpdir(), 'sentinel-pack-check-'));
   const run = (command, args, cwd = packageRoot) => {
     const result = spawnSync(command, args, { cwd, encoding: 'utf8' });
     if (result.error) throw result.error;
@@ -69,7 +69,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   };
 
   try {
-    const tarball = join(temporary, 'sentinal.tgz');
+    const tarball = join(temporary, 'sentinel.tgz');
     run(process.execPath, [
       'pm',
       'pack',
@@ -92,8 +92,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     run('tar', ['-xf', tarball, '-C', temporary]);
     const extracted = join(temporary, 'package');
     const checkAPI = `
-      if (typeof api.Sentinal !== 'function' || api.default !== api.Sentinal) {
-        throw new Error('Missing or inconsistent Sentinal exports.');
+      if (typeof api.Sentinel !== 'function' || api.default !== api.Sentinel || api.Sentinal !== api.Sentinel) {
+        throw new Error('Missing or inconsistent Sentinel exports.');
       }
     `;
     run(
@@ -135,14 +135,14 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     writeFileSync(
       join(extracted, 'consumer.mts'),
       `
-      import Sentinal, { type WatchCleanup, type WatchOptions } from '${manifest.name}';
+      import Sentinel, { type WatchCleanup, type WatchOptions } from '${manifest.name}';
       import { scrollSync, visibilityStore, visibleTime, viewTask, lazySources, hysteresis } from '${manifest.name}/plugins';
       import { liveTargets, pauseAnimations, viewBudget, exposureBatch, activeItem } from '${manifest.name}/plugins/extra';
       import { dwell, type DwellHelper, type DwellOptions } from '${manifest.name}/plugins/dwell';
       import { loadMore, type LoadMoreController, type LoadMoreOptions } from '${manifest.name}/plugins/extra/load-more';
       import { pauseMedia, type PauseMediaOptions } from '${manifest.name}/plugins/extra/pause-media';
       const options: WatchOptions = { enter(element, entry) { element.classList.toggle('visible', entry.isIntersecting); } };
-      const observer = new Sentinal({ threshold: [0.25, 0.75], scrollMargin: '12px' });
+      const observer = new Sentinel({ threshold: [0.25, 0.75], scrollMargin: '12px' });
       observer.watch('.card', options)();
       const release: WatchCleanup = observer.watch(document.body, { independent: true, ...options });
       release.unwatch(document.body);
@@ -183,8 +183,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     writeFileSync(
       join(extracted, 'consumer.cts'),
       `
-      import sentinal = require('${manifest.name}');
-      const observer = new sentinal.Sentinal();
+      import sentinel = require('${manifest.name}');
+      const observer = new sentinel.Sentinel();
       observer.once('.card', (element) => element.classList.add('seen'));
     `
     );
@@ -201,13 +201,14 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
       ],
       extracted
     );
-    for (const file of ['sentinal.js', 'sentinal.min.js']) {
+    for (const file of ['sentinel.js', 'sentinel.min.js']) {
       const browser = {};
       browser.window = browser;
       runInNewContext(readFileSync(join(extracted, 'dist', file), 'utf8'), browser);
       if (
-        typeof browser.sentinal?.Sentinal !== 'function' ||
-        browser.sentinal.default !== browser.sentinal.Sentinal
+        typeof browser.sentinel?.Sentinel !== 'function' ||
+        browser.sentinel.default !== browser.sentinel.Sentinel ||
+        browser.sentinel.Sentinal !== browser.sentinel.Sentinel
       ) {
         throw new Error(`Missing browser constructor in ${file}.`);
       }

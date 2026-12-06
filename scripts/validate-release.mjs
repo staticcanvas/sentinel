@@ -6,13 +6,13 @@ import { pathToFileURL } from 'node:url';
 import { parseJsrConfig } from './parse-jsr-config.mjs';
 
 export const bundleNames = [
-  'sentinal.js',
-  'sentinal.min.js',
-  'sentinal.esm.js',
-  'sentinal.esm.min.js',
-  'sentinal.cjs',
+  'sentinel.js',
+  'sentinel.min.js',
+  'sentinel.esm.js',
+  'sentinel.esm.min.js',
+  'sentinel.cjs',
 ];
-export const archiveNames = (version) => [`sentinal-${version}.zip`, `sentinal-${version}.tar.gz`];
+export const archiveNames = (version) => [`sentinel-${version}.zip`, `sentinel-${version}.tar.gz`];
 
 const semver = '(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)';
 const metadata = '(\\+[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?';
@@ -48,7 +48,7 @@ function validateArchive(file, bundleRoot, expectedBundles) {
   }
 }
 
-export function validateRelease(packageRoot = 'dist/sentinal') {
+export function validateRelease(packageRoot = 'dist/sentinel') {
   const manifest = JSON.parse(readFileSync('package.json', 'utf8'));
   const jsr = parseJsrConfig(readFileSync('jsr.jsonc', 'utf8'));
   const staged = JSON.parse(readFileSync(join(packageRoot, 'package.json'), 'utf8'));
@@ -76,7 +76,7 @@ export function validateRelease(packageRoot = 'dist/sentinal') {
   for (const file of bundleNames) {
     const bundle = readFileSync(join(bundleRoot, file));
     if (
-      !bundle.includes(`sentinal v${version}`) ||
+      !bundle.includes(`sentinel v${version}`) ||
       !bundle.includes(`sourceMappingURL=${file}.map`)
     ) {
       throw new Error(`${file} is missing its version banner or source map reference.`);

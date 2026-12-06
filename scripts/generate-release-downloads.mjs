@@ -80,7 +80,7 @@ export async function fetchReleases(repository, token, request = fetch) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
-  const repository = process.env.GITHUB_REPOSITORY || 'staticcanvas/sentinal';
+  const repository = process.env.GITHUB_REPOSITORY || 'staticcanvas/sentinel';
   const output = resolve(process.argv[2] || 'docs/data/releases.json');
   const releases = await fetchReleases(
     repository,

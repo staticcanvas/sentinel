@@ -13,9 +13,9 @@
  * @property {() => void} stop Stop observation and discard pending entries.
  */
 
-/** @typedef {(targets: import('../sentinal.js').Targets, options: ExposureBatchOptions) => ExposureBatchController} ExposureBatchHelper */
+/** @typedef {(targets: import('../sentinel.js').Targets, options: ExposureBatchOptions) => ExposureBatchController} ExposureBatchHelper */
 
-/** @param {import('../sentinal.js').Sentinal} observer @returns {ExposureBatchHelper} */
+/** @param {import('../sentinel.js').Sentinel} observer @returns {ExposureBatchHelper} */
 export function exposureBatch(observer) {
   return (targets, { onBatch, maxSize = 20, delay = 500 }) => {
     if (typeof onBatch !== 'function') throw new TypeError('ExposureBatch requires an onBatch callback.');

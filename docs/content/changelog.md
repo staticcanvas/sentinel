@@ -1,6 +1,6 @@
 +++
 title = "Changelog"
-description = "Changes to Sentinal and its distribution."
+description = "Changes to Sentinel and its distribution."
 +++
 
 {{% changelog %}}

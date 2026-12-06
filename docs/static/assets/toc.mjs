@@ -1,9 +1,9 @@
-import { Sentinal } from './library/sentinal.esm.js';
+import { Sentinel } from './library/sentinel.esm.js';
 
 const toc = document.querySelector('.doc-toc');
 const backToTop = document.querySelector('[data-back-to-top]');
 const observer = (toc || backToTop) && typeof IntersectionObserver === 'function'
-  ? new Sentinal({ threshold: 0 })
+  ? new Sentinel({ threshold: 0 })
   : null;
 
 if (observer && backToTop) {

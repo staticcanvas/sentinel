@@ -83,7 +83,7 @@ jobs:
         with:
           name: release-package
           path: |
-            dist/sentinal
+            dist/sentinel
             dist/release-artifacts
           if-no-files-found: error
 
@@ -134,7 +134,7 @@ jobs:
       - run: bun run validate:release
       - run: bun run check:package
       - name: Publish npm with trusted publishing
-        working-directory: dist/sentinal
+        working-directory: dist/sentinel
         run: |
           npm install --global npm@11.16.0
           name="$(node -p 'require("./package.json").name')"
@@ -149,11 +149,11 @@ jobs:
             exit 1
           fi
       - name: Publish JSR with GitHub OIDC
-        working-directory: dist/sentinal
+        working-directory: dist/sentinel
         run: |
           version="$(node -p 'encodeURIComponent(require("./package.json").version)')"
           status="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' \
-            "https://api.jsr.io/scopes/staticcanvas/packages/sentinal/versions/$version")"
+            "https://api.jsr.io/scopes/staticcanvas/packages/sentinel/versions/$version")"
           case "$status" in
             200) echo "JSR already has this version; skipping." ;;
             404) bun "$GITHUB_WORKSPACE/node_modules/jsr/dist/bin.js" publish --allow-dirty ;;

@@ -1,7 +1,7 @@
 (() => {
   const root = document.documentElement;
   const preference = matchMedia('(prefers-color-scheme: dark)');
-  const storageKey = 'sentinal-docs-theme';
+  const storageKey = 'sentinel-docs-theme';
   const codeStyles = document.querySelectorAll('[data-code-theme]');
   const applyTheme = (theme) => {
     root.dataset.theme = theme;
@@ -10,7 +10,7 @@
     }
   };
   try {
-    const saved = localStorage.getItem(storageKey);
+    const saved = localStorage.getItem(storageKey) ?? localStorage.getItem('sentinal-docs-theme');
     if (saved === 'light' || saved === 'dark') applyTheme(saved);
   } catch {
     // This visit can still use the system preference and the theme control.

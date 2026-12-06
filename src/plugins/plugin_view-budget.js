@@ -7,9 +7,9 @@
  * @property {(error: unknown, target: Element) => void} [onError] Receives a non-abort failure.
  */
 
-/** @typedef {(targets: import('../sentinal.js').Targets, options: ViewBudgetOptions) => import('../sentinal.js').WatchCleanup} ViewBudgetHelper */
+/** @typedef {(targets: import('../sentinel.js').Targets, options: ViewBudgetOptions) => import('../sentinel.js').WatchCleanup} ViewBudgetHelper */
 
-/** @param {import('../sentinal.js').Sentinal} observer @returns {ViewBudgetHelper} */
+/** @param {import('../sentinel.js').Sentinel} observer @returns {ViewBudgetHelper} */
 export function viewBudget(observer) {
   return (targets, { limit = 2, run, onError }) => {
     if (typeof run !== 'function') throw new TypeError('ViewBudget requires a run callback.');

@@ -3,7 +3,7 @@ title = "Recipes"
 description = "Build scroll reveals, preload assets, and observe mounted and recycled rows in scrolling panels."
 +++
 
-Each recipe uses a browser project with `@staticcanvas/sentinal` installed. Put the HTML in your page, the CSS in its stylesheet, and the JavaScript in its client-side module.
+Each recipe uses a browser project with `@staticcanvas/sentinel` installed. Put the HTML in your page, the CSS in its stylesheet, and the JavaScript in its client-side module.
 
 ## Reveal a group once
 
@@ -34,10 +34,10 @@ Use `scene()` when a single section should trigger a sequence across its childre
 ~~~
 
 ~~~js
-import { Sentinal } from '@staticcanvas/sentinal';
+import { Sentinel } from '@staticcanvas/sentinel';
 
-const sentinal = new Sentinal({ threshold: 0.25 });
-const stop = sentinal.scene('#features', {
+const sentinel = new Sentinel({ threshold: 0.25 });
+const stop = sentinel.scene('#features', {
   children: '.feature',
   addClass: 'is-revealed',
   stagger: 80,
@@ -64,13 +64,13 @@ A positive `rootMargin` extends the observation area. Use that extra space to st
 ~~~
 
 ~~~js
-import { Sentinal } from '@staticcanvas/sentinal';
+import { Sentinel } from '@staticcanvas/sentinel';
 
-const preload = new Sentinal({ threshold: 0, rootMargin: '200px 0px' });
+const preload = new Sentinel({ threshold: 0, rootMargin: '200px 0px' });
 preload.lazyLoad('[data-bg]');
 ~~~
 
-The browser requests the background after Sentinal sets `background-image`. Use an `<img>` with descriptive alternative text when the image conveys content.
+The browser requests the background after Sentinel sets `background-image`. Use an `<img>` with descriptive alternative text when the image conveys content.
 
 ## Observe a panel instead of the page viewport
 
@@ -95,11 +95,11 @@ Give the panel a fixed block size and pass the panel element as `root`. A thresh
 ~~~
 
 ~~~js
-import { Sentinal } from '@staticcanvas/sentinal';
+import { Sentinel } from '@staticcanvas/sentinel';
 
 const root = document.querySelector('.log-panel');
-const sentinal = new Sentinal({ root, threshold: 0.5 });
-sentinal.watch(root.querySelectorAll('.log-summary'), { inView: 'is-visible' });
+const sentinel = new Sentinel({ root, threshold: 0.5 });
+sentinel.watch(root.querySelectorAll('.log-summary'), { inView: 'is-visible' });
 ~~~
 
 Try changing the root threshold in the [live playground](../playground/) to see how it affects partially visible targets.
@@ -119,11 +119,11 @@ Create one observer with the scroll panel as its root. The app calls `bindRow()`
 ~~~
 
 ~~~js
-import { Sentinal } from '@staticcanvas/sentinal';
-import { dwell } from '@staticcanvas/sentinal/plugins/dwell';
+import { Sentinel } from '@staticcanvas/sentinel';
+import { dwell } from '@staticcanvas/sentinel/plugins/dwell';
 
 export function createNoteList(root, seen = new Set()) {
-  const visibility = new Sentinal({ root, threshold: 0.5 });
+  const visibility = new Sentinel({ root, threshold: 0.5 });
   const trackDwell = visibility.plugin(dwell);
   const cleanups = new Map();
 
@@ -198,12 +198,12 @@ Register several thresholds when you need more than enter and leave callbacks. T
 ~~~
 
 ~~~js
-import { Sentinal } from '@staticcanvas/sentinal';
-import { scrollSync } from '@staticcanvas/sentinal/plugins';
+import { Sentinel } from '@staticcanvas/sentinel';
+import { scrollSync } from '@staticcanvas/sentinel/plugins';
 
 const thresholds = Array.from({ length: 21 }, (_, index) => index / 20);
-const sentinal = new Sentinal({ threshold: thresholds });
-const sync = sentinal.plugin(scrollSync);
+const sentinel = new Sentinel({ threshold: thresholds });
+const sync = sentinel.plugin(scrollSync);
 
 sync('#preview', {
   target: '#preview-visibility',

@@ -3,33 +3,33 @@
  * @module
  */
 
-/** @type {WeakMap<import('../sentinal.js').Sentinal, WeakMap<Element, import('../sentinal.js').WatchCleanup>>} */
+/** @type {WeakMap<import('../sentinel.js').Sentinel, WeakMap<Element, import('../sentinel.js').WatchCleanup>>} */
 const registrations = new WeakMap();
 
 /**
  * @typedef {object} DwellOptions
- * @property {import('../sentinal.js').VisibilityCallback} onDwell Called once per target with the entry that made it eligible.
+ * @property {import('../sentinel.js').VisibilityCallback} onDwell Called once per target with the entry that made it eligible.
  * @property {number} [duration=1000] Continuous foreground milliseconds at or above the instance threshold. Use a positive integer no greater than 2147483647.
  */
 
 /**
  * @callback DwellHelper
- * @param {import('../sentinal.js').Targets} targets Targets to qualify individually.
+ * @param {import('../sentinel.js').Targets} targets Targets to qualify individually.
  * @param {DwellOptions} options Required callback and optional duration.
- * @returns {import('../sentinal.js').WatchCleanup} Stop these watches and discard their pending intervals, or release one owned target.
+ * @returns {import('../sentinel.js').WatchCleanup} Stop these watches and discard their pending intervals, or release one owned target.
  * @throws {TypeError} The callback is missing or is not a function.
  * @throws {RangeError} The duration is outside the supported integer range.
  */
 
 /**
- * Install a one-shot dwell helper on an existing Sentinal instance.
+ * Install a one-shot dwell helper on an existing Sentinel instance.
  * Leaving the threshold, hiding the page, or refreshing observation resets elapsed time.
  * A new dwell registration replaces the prior dwell for that target and leaves other watches active.
  *
- * @param {import('../sentinal.js').Sentinal} sentinal Instance whose root, margin, and thresholds apply.
+ * @param {import('../sentinel.js').Sentinel} sentinel Instance whose root, margin, and thresholds apply.
  * @returns {DwellHelper} Register independent dwell intervals for a set of targets.
  * @example
- * const track = sentinal.plugin(dwell);
+ * const track = sentinel.plugin(dwell);
  * const stop = track('[data-read]', {
  *   duration: 750,
  *   onDwell(element) {
@@ -37,9 +37,9 @@ const registrations = new WeakMap();
  *   },
  * });
  */
-export function dwell(sentinal) {
-  const active = registrations.get(sentinal) ?? new WeakMap();
-  registrations.set(sentinal, active);
+export function dwell(sentinel) {
+  const active = registrations.get(sentinel) ?? new WeakMap();
+  registrations.set(sentinel, active);
 
   /**
    * @typedef {object} PendingDwell
@@ -95,8 +95,8 @@ export function dwell(sentinal) {
       }
     }
 
-    const elements = sentinal['_resolveElements'](targets);
-    const stop = sentinal.watch(elements, {
+    const elements = sentinel['_resolveElements'](targets);
+    const stop = sentinel.watch(elements, {
       independent: true,
       enter(element, entry) {
         if (!pending.size) document.addEventListener('visibilitychange', visibilityChanged);
@@ -118,6 +118,6 @@ export function dwell(sentinal) {
     return stop;
   };
 
-  Object.assign(sentinal, { dwell: track });
+  Object.assign(sentinel, { dwell: track });
   return track;
 }

@@ -7,9 +7,9 @@
  * @property {() => void} stop Release watches and subscribers.
  */
 
-/** @typedef {(targets: import('../sentinal.js').Targets) => VisibilityStore} VisibilityStoreHelper */
+/** @typedef {(targets: import('../sentinel.js').Targets) => VisibilityStore} VisibilityStoreHelper */
 
-/** @param {import('../sentinal.js').Sentinal} observer @returns {VisibilityStoreHelper} */
+/** @param {import('../sentinel.js').Sentinel} observer @returns {VisibilityStoreHelper} */
 export function visibilityStore(observer) {
   return (targets) => {
     /** @type {Set<Element>} */

@@ -3,7 +3,7 @@
   "provider": "github",
   "scope": "project",
   "project": {
-    "description": "Sentinal is an IntersectionObserver utility for visibility, lazy loading, and scroll effects.",
+    "description": "Sentinel is an IntersectionObserver utility for visibility, lazy loading, and scroll effects.",
     "topics": [
       "javascript",
       "intersection-observer",

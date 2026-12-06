@@ -11,8 +11,8 @@ export default defineConfig({
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
     command:
-      `bun run docs:build --output public-e2e --base-url ${origin}/sentinal/ && bun scripts/serve-docs.mjs public-e2e`,
-    url: origin + '/sentinal/',
+      `bun run docs:build --output public-e2e --base-url ${origin}/sentinel/ && bun scripts/serve-docs.mjs public-e2e`,
+    url: origin + '/sentinel/',
     timeout: 60000,
     reuseExistingServer: false,
   },

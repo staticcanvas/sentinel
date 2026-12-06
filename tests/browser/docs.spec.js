@@ -12,10 +12,10 @@ test('real scrolling updates reveal, one-shot and lazy states in the playground'
 }) => {
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await page.goto('/sentinal/playground/');
+  await page.goto('/sentinel/playground/');
   const visibility = page.locator('#visibility');
   const count = page.locator('#once-count');
-  const image = page.getByAltText('Lazy-loaded Sentinal sample');
+  const image = page.getByAltText('Lazy-loaded Sentinel sample');
   await expect(visibility).toHaveText('Outside');
   await expect(image).not.toHaveAttribute('src', /./);
   await scrollTo(page, 'reveal');
@@ -26,7 +26,7 @@ test('real scrolling updates reveal, one-shot and lazy states in the playground'
   await expect(page.locator('#counter-value')).toHaveText('120');
   await expect(visibility).toHaveText('Outside');
   await scrollTo(page, 'lazy');
-  await expect(image).toHaveAttribute('src', '/sentinal/assets/lazy-sample.png');
+  await expect(image).toHaveAttribute('src', '/sentinel/assets/lazy-sample.png');
   await expect(page.locator('#lazy-state')).toHaveText('Loaded');
   await scrollTo(page, 'once');
   await expect(page.locator('#events').getByText('One-shot fired')).toHaveCount(1);
@@ -40,7 +40,7 @@ test('real scrolling updates reveal, one-shot and lazy states in the playground'
 test('changing the real observer threshold re-evaluates a partially visible target', async ({
   page,
 }) => {
-  await page.goto('/sentinal/playground/');
+  await page.goto('/sentinel/playground/');
   const slider = page.getByRole('slider', { name: /threshold/i });
   await slider.press('End');
   await expect(page.locator('#threshold-value')).toHaveText('90%');
@@ -54,8 +54,8 @@ test('changing the real observer threshold re-evaluates a partially visible targ
 });
 
 test('Foxin Search opens from the keyboard and navigates to a heading under the project path', async ({ page }) => {
-  await page.goto('/sentinal/');
-  const request = page.waitForResponse('/sentinal/search.json');
+  await page.goto('/sentinel/');
+  const request = page.waitForResponse('/sentinel/search.json');
   await page.getByRole('button', { name: 'Search docs' }).focus();
   await page.keyboard.press('Control+k');
   const palette = page.getByRole('dialog', { name: 'Search docs' });
@@ -65,20 +65,20 @@ test('Foxin Search opens from the keyboard and navigates to a heading under the 
   expect((await request).ok()).toBe(true);
   await expect(palette.getByRole('link', { name: /Get started/ })).toBeVisible();
   await input.fill('independent watches');
-  const result = palette.locator('a[href="/sentinal/api/#independent-watches"]');
+  const result = palette.locator('a[href="/sentinel/api/#independent-watches"]');
   await expect(result).toBeVisible();
   await input.press('ArrowDown');
   await expect(palette.getByRole('link').first()).toBeFocused();
   await page.keyboard.press('ArrowUp');
   await expect(input).toBeFocused();
   await result.click();
-  await expect(page).toHaveURL(/\/sentinal\/api\/#independent-watches$/);
+  await expect(page).toHaveURL(/\/sentinel\/api\/#independent-watches$/);
   await expect(page.getByRole('heading', { name: 'Independent watches' })).toBeVisible();
 });
 
 test('the search palette can retry a failed index and restores focus when dismissed', async ({ page }) => {
-  await page.route('**/sentinal/search.json', (route) => route.fulfill({ status: 503 }), { times: 1 });
-  await page.goto('/sentinal/plugins/');
+  await page.route('**/sentinel/search.json', (route) => route.fulfill({ status: 503 }), { times: 1 });
+  await page.goto('/sentinel/plugins/');
   const trigger = page.getByRole('button', { name: 'Search docs' });
   await trigger.click();
   const palette = page.getByRole('dialog', { name: 'Search docs' });
@@ -86,7 +86,7 @@ test('the search palette can retry a failed index and restores focus when dismis
   await palette.getByRole('button', { name: 'Retry' }).click();
   const input = palette.getByRole('searchbox', { name: 'Search docs' });
   await input.fill('rootMargin');
-  const result = palette.locator('a[href="/sentinal/api/#constructor"]');
+  const result = palette.locator('a[href="/sentinel/api/#constructor"]');
   await expect(result).toBeVisible();
   await input.press('Escape');
   await expect(palette).toBeHidden();
@@ -97,7 +97,7 @@ test('mobile pages expose navigation and usable controls without horizontal scro
   page,
 }) => {
   await page.setViewportSize({ width: 375, height: 812 });
-  await page.goto('/sentinal/');
+  await page.goto('/sentinel/');
   const nav = page.getByRole('navigation', { name: 'Documentation' });
   await nav.getByRole('link', { name: 'Playground' }).click();
   await expect(page.getByRole('heading', { name: 'Live playground' })).toBeVisible();
@@ -106,22 +106,22 @@ test('mobile pages expose navigation and usable controls without horizontal scro
   await nav.getByRole('link', { name: 'Downloads' }).click();
   await expect(page.getByRole('heading', { name: 'Downloads' })).toBeVisible();
   await nav.getByRole('link', { name: 'Changelog' }).click();
-  await expect(page.getByText('Establish Sentinal', { exact: false })).toBeVisible();
+  await expect(page.getByText('Use Sentinel for the constructor', { exact: false })).toBeVisible();
   const contents = page.getByRole('complementary', { name: 'On this page' });
   await expect(contents.getByRole('link', { name: 'Unreleased' })).toHaveAttribute('href', '#unreleased');
 });
 
 test('docs follow the system theme and keep an explicit choice across guides', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' });
-  await page.goto('/sentinal/');
+  await page.goto('/sentinel/');
   const theme = page.getByRole('button', { name: 'Use light theme' });
   await expect(theme).toBeVisible();
   await expect(theme.locator('[data-theme-icon="light"] svg')).toBeVisible();
   await expect(theme.locator('[data-theme-icon="dark"]')).toBeHidden();
-  const github = page.getByRole('banner').getByRole('link', { name: 'Sentinal on GitHub' });
+  const github = page.getByRole('banner').getByRole('link', { name: 'Sentinel on GitHub' });
   await expect(github).toHaveAttribute('href', 'https://github.com/staticcanvas/sentinel');
   await expect(github.locator('svg')).toBeVisible();
-  const splash = page.getByRole('heading', { name: 'Sentinal.js', exact: true });
+  const splash = page.getByRole('heading', { name: 'Sentinel.js', exact: true });
   await expect(splash).toBeVisible();
   await expect(splash.locator('.heading-suffix')).toHaveCSS('color', 'rgb(237, 170, 133)');
   await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(0, 0, 0)');
@@ -140,12 +140,12 @@ test('docs follow the system theme and keep an explicit choice across guides', a
 });
 
 test('the splash title fits on one line across screen sizes', async ({ page }) => {
-  await page.goto('/sentinal/');
-  const title = page.getByRole('heading', { name: 'Sentinal.js', exact: true });
+  await page.goto('/sentinel/');
+  const title = page.getByRole('heading', { name: 'Sentinel.js', exact: true });
   await expect(title).toHaveAttribute('id', 'page-title');
   await expect(page.locator('.hero-copy .heading-anchor')).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'Link to Watch an element' })).toHaveAttribute('href', '#watch-an-element');
-  const mark = '/sentinal/assets/sentinal-mark.svg';
+  const mark = '/sentinel/assets/sentinel-mark.svg';
   await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href', mark);
   await expect(page.locator('.wordmark .brand-mark')).toHaveAttribute('src', mark);
   await expect(page.locator('.hero-copy .brand-mark')).toHaveJSProperty('naturalWidth', 64);
@@ -165,7 +165,7 @@ test('the splash title fits on one line across screen sizes', async ({ page }) =
 test('the plugin catalog groups signatures and callouts and shows back to top after scrolling', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setViewportSize({ width: 375, height: 812 });
-  await page.goto('/sentinal/plugins/');
+  await page.goto('/sentinel/plugins/');
   const nav = page.getByRole('navigation', { name: 'Documentation' });
   const plugins = nav.getByRole('link', { name: 'Plugins', exact: true });
   await expect(plugins).toHaveAttribute('aria-current', 'page');
@@ -200,13 +200,13 @@ test('the plugin catalog groups signatures and callouts and shows back to top af
 
 test('the playground counter respects reduced motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/sentinal/playground/');
+  await page.goto('/sentinel/playground/');
   await scrollTo(page, 'once');
   await expect(page.locator('#counter-value')).toHaveText('120');
 });
 
 test('the playground marks a dwell target as seen and clears it on reset', async ({ page }) => {
-  await page.goto('/sentinal/playground/');
+  await page.goto('/sentinel/playground/');
   const state = page.locator('#dwell-state');
   const target = page.locator('#dwell');
   await expect(state).toHaveText('Waiting');
@@ -225,13 +225,13 @@ test('the playground marks a dwell target as seen and clears it on reset', async
 });
 
 test('an independent watch added to a stationary visible target receives a fresh sample', async ({ page }) => {
-  await page.goto('/sentinal/');
+  await page.goto('/sentinel/');
   await page.evaluate(async () => {
-    const { Sentinal } = await import('/sentinal/assets/library/sentinal.esm.js');
+    const { Sentinel } = await import('/sentinel/assets/library/sentinel.esm.js');
     const target = document.createElement('div');
     target.style.cssText = 'position: fixed; top: 0; left: 0; width: 30px; height: 30px';
     document.body.append(target);
-    const observer = new Sentinal();
+    const observer = new Sentinel();
     observer.watch(target, { inView: 'first-watch' });
     await new Promise((resolve) => {
       const waitForPrimary = () => {
@@ -248,17 +248,17 @@ test('an independent watch added to a stationary visible target receives a fresh
 test('recipes link to their examples and copy runnable code', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.setViewportSize({ width: 375, height: 812 });
-  await page.goto('/sentinal/');
+  await page.goto('/sentinel/');
   await page.locator('.guide-card').filter({ hasText: 'Recipes' }).click();
   const contents = page.getByRole('complementary', { name: 'On this page' });
   await contents.getByRole('link', { name: 'Reveal a group once' }).click();
   await expect(page).toHaveURL(/\/recipes\/#reveal-a-group-once$/);
 
-  const example = page.locator('.code-example').filter({ hasText: 'sentinal.scene' });
+  const example = page.locator('.code-example').filter({ hasText: 'sentinel.scene' });
   await example.getByRole('button', { name: 'Copy code' }).click();
   await expect(example.getByRole('status')).toHaveText('Copied');
   expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(
-    "const stop = sentinal.scene('#features', {"
+    "const stop = sentinel.scene('#features', {"
   );
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
 });
@@ -266,7 +266,7 @@ test('recipes link to their examples and copy runnable code', async ({ page, con
 test('heading links and the contents track fragment navigation and scrolling', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setViewportSize({ width: 1440, height: 860 });
-  await page.goto('/sentinal/recipes/#observe-a-dynamic-note-list');
+  await page.goto('/sentinel/recipes/#observe-a-dynamic-note-list');
   const contents = page.getByRole('complementary', { name: 'On this page' });
   const notes = page.getByRole('heading', { name: 'Observe a dynamic note list' });
   const noteLink = contents.getByRole('link', { name: 'Observe a dynamic note list' });
@@ -313,7 +313,7 @@ test('cross-page motion follows the reduced-motion preference', async ({ page })
     });
   });
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.goto('/sentinal/');
+  await page.goto('/sentinel/');
   await expect(page.locator('html')).toHaveCSS('scroll-behavior', 'smooth');
   await page.locator('.hero-actions').getByRole('link', { name: 'Get started' }).click();
   await expect(page.getByRole('heading', { name: 'Get started' })).toBeVisible();
@@ -328,8 +328,8 @@ test('cross-page motion follows the reduced-motion preference', async ({ page })
 
 test('code tokens follow the system theme and the saved theme', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' });
-  await page.goto('/sentinal/recipes/');
-  const example = page.locator('.code-example').filter({ hasText: 'sentinal.scene' });
+  await page.goto('/sentinel/recipes/');
+  const example = page.locator('.code-example').filter({ hasText: 'sentinel.scene' });
   const string = example.locator('.chroma .s1').first();
   await expect(string).toHaveCSS('color', 'rgb(165, 214, 255)');
   await page.getByRole('button', { name: 'Use light theme' }).click();
@@ -340,16 +340,16 @@ test('code tokens follow the system theme and the saved theme', async ({ page })
 });
 
 test('the note-list recipe handles mounted, recycled, and removed rows', async ({ page }) => {
-  await page.goto('/sentinal/recipes/#observe-a-dynamic-note-list');
+  await page.goto('/sentinel/recipes/#observe-a-dynamic-note-list');
   const recipe = await page.locator('pre').filter({ hasText: 'export function createNoteList' }).innerText();
   await page.route('**/note-list-under-test.mjs', (route) => route.fulfill({
     contentType: 'text/javascript',
     body: recipe
-      .replace("'@staticcanvas/sentinal'", "'/sentinal/assets/library/sentinal.esm.js'")
-      .replace("'@staticcanvas/sentinal/plugins/dwell'", "'/sentinal/assets/plugins/plugin_dwell.js'"),
+      .replace("'@staticcanvas/sentinel'", "'/sentinel/assets/library/sentinel.esm.js'")
+      .replace("'@staticcanvas/sentinel/plugins/dwell'", "'/sentinel/assets/plugins/plugin_dwell.js'"),
   }));
   await page.evaluate(async () => {
-    const { createNoteList } = await import('/sentinal/note-list-under-test.mjs');
+    const { createNoteList } = await import('/sentinel/note-list-under-test.mjs');
     const panel = document.createElement('ul');
     panel.style.cssText = 'height: 120px; overflow: auto';
     document.body.replaceChildren(panel);
@@ -407,11 +407,11 @@ test('the note-list recipe handles mounted, recycled, and removed rows', async (
 });
 
 test('a real scroll marker and a manual button share one feed request', async ({ page }) => {
-  await page.goto('/sentinal/');
+  await page.goto('/sentinel/');
   await page.evaluate(async () => {
-    const [{ Sentinal }, { loadMore }] = await Promise.all([
-      import('/sentinal/assets/library/sentinal.esm.js'),
-      import('/sentinal/assets/plugins/plugin_load-more.js'),
+    const [{ Sentinel }, { loadMore }] = await Promise.all([
+      import('/sentinel/assets/library/sentinel.esm.js'),
+      import('/sentinel/assets/plugins/plugin_load-more.js'),
     ]);
     document.body.innerHTML = [
       '<button type="button">Load more</button><p id="requests">0</p>',
@@ -421,7 +421,7 @@ test('a real scroll marker and a manual button share one feed request', async ({
     const root = document.querySelector('#feed');
     const marker = document.querySelector('#marker');
     const count = document.querySelector('#requests');
-    const observer = new Sentinal({ root, threshold: 0.5 });
+    const observer = new Sentinel({ root, threshold: 0.5 });
     const pager = observer.plugin(loadMore)(marker, {
       async loadPage() {
         count.textContent = String(Number(count.textContent) + 1);
@@ -443,11 +443,11 @@ test('a real scroll marker and a manual button share one feed request', async ({
 });
 
 test('inline video pauses after scrolling out of its observer root', async ({ page }) => {
-  await page.goto('/sentinal/');
+  await page.goto('/sentinel/');
   await page.evaluate(async () => {
-    const [{ Sentinal }, { pauseMedia }] = await Promise.all([
-      import('/sentinal/assets/library/sentinal.esm.js'),
-      import('/sentinal/assets/plugins/plugin_pause-media.js'),
+    const [{ Sentinel }, { pauseMedia }] = await Promise.all([
+      import('/sentinel/assets/library/sentinel.esm.js'),
+      import('/sentinel/assets/plugins/plugin_pause-media.js'),
     ]);
     document.body.innerHTML = [
       '<div id="feed" style="height: 140px; overflow: auto">',
@@ -459,7 +459,7 @@ test('inline video pauses after scrolling out of its observer root', async ({ pa
     const canvas = document.createElement('canvas');
     video.srcObject = canvas.captureStream();
     canvas.getContext('2d').fillRect(0, 0, 10, 10);
-    const observer = new Sentinal({ root, threshold: 0.5 });
+    const observer = new Sentinel({ root, threshold: 0.5 });
     observer.plugin(pauseMedia)(video);
     await video.play();
   });
@@ -476,21 +476,21 @@ test('inline video pauses after scrolling out of its observer root', async ({ pa
 });
 
 test('scrollMargin reaches items clipped by a nested scroller according to native geometry', async ({ page }) => {
-  await page.goto('/sentinal/');
+  await page.goto('/sentinel/');
   test.skip(!(await page.evaluate(() => 'scrollMargin' in IntersectionObserver.prototype)),
     'The engine does not support native scrollMargin.');
   const explicitRatio = await page.evaluate(async () => {
-    const { Sentinal } = await import('/sentinal/assets/library/sentinal.esm.js');
+    const { Sentinel } = await import('/sentinel/assets/library/sentinel.esm.js');
     const root = document.createElement('div');
     root.style.cssText = 'width: 300px; height: 100px; overflow: auto';
     root.innerHTML = '<div style="width:100px;height:50px;overflow:auto">' +
       '<div style="display:flex;width:200px;padding-left:115px"><span style="width:10px;height:10px"></span></div></div>';
     document.body.replaceChildren(root);
     const target = root.querySelector('span');
-    new Sentinal({ root, threshold: 0.5 }).watch(target, { outView: 'outside' });
+    new Sentinel({ root, threshold: 0.5 }).watch(target, { outView: 'outside' });
     const scrollMargin = '0px 30px';
-    new Sentinal({ threshold: 0.5, scrollMargin }).watch(target, { inView: 'nearby' });
-    new Sentinal({ root, threshold: 0.5, scrollMargin }).watch(target, {
+    new Sentinel({ threshold: 0.5, scrollMargin }).watch(target, { inView: 'nearby' });
+    new Sentinel({ root, threshold: 0.5, scrollMargin }).watch(target, {
       progress(element, ratio) { element.setAttribute('data-explicit-root-ratio', String(ratio)); },
     });
     return await new Promise((resolve) => {
@@ -507,12 +507,12 @@ test('scrollMargin reaches items clipped by a nested scroller according to nativ
 });
 
 test('lazySources loads a responsive picture and liveTargets reconciles inserted and updated nodes', async ({ page }) => {
-  await page.goto('/sentinal/');
+  await page.goto('/sentinel/');
   await page.evaluate(async () => {
-    const [{ Sentinal }, { lazySources }, { liveTargets }] = await Promise.all([
-      import('/sentinal/assets/library/sentinal.esm.js'),
-      import('/sentinal/assets/plugins/plugins.js'),
-      import('/sentinal/assets/plugins/extra.js'),
+    const [{ Sentinel }, { lazySources }, { liveTargets }] = await Promise.all([
+      import('/sentinel/assets/library/sentinel.esm.js'),
+      import('/sentinel/assets/plugins/plugins.js'),
+      import('/sentinel/assets/plugins/extra.js'),
     ]);
     const panel = document.createElement('div');
     panel.style.cssText = 'height:90px;overflow:auto';
@@ -526,7 +526,7 @@ test('lazySources loads a responsive picture and liveTargets reconciles inserted
     );
     source.dataset.srcset = svg('purple');
     img.dataset.src = svg('orange');
-    const observer = new Sentinal({ root: panel, threshold: 0.5 });
+    const observer = new Sentinel({ root: panel, threshold: 0.5 });
     observer.plugin(lazySources)(picture);
     observer.plugin(liveTargets)(panel, '[data-result]', { inView: 'in-view' });
     window.addObservedRow = (id) => {

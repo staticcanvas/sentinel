@@ -1,4 +1,4 @@
-/** @typedef {import('../sentinal.js').Targets} Targets */
+/** @typedef {import('../sentinel.js').Targets} Targets */
 /**
  * @typedef {object} ScrollSyncOptions
  * @property {string | Element} target Output element or selector.
@@ -14,18 +14,18 @@
 /**
  * Install an instance helper that forwards native intersection ratio updates.
  * Set multiple instance thresholds to receive updates at finer ratio steps.
- * @param {import('../sentinal.js').Sentinal} sentinal Instance receiving the helper.
+ * @param {import('../sentinel.js').Sentinel} sentinel Instance receiving the helper.
  * @returns {ScrollSyncHelper} Register a ratio callback and get its cleanup function.
  */
-export function scrollSync(sentinal) {
+export function scrollSync(sentinel) {
   /** @type {ScrollSyncHelper} */
   const sync = (selector, { target, update }) => {
     const output = typeof target === 'string' ? document.querySelector(target) : target;
     if (!output || typeof update !== 'function') return () => {};
-    return sentinal.watch(selector, {
+    return sentinel.watch(selector, {
       progress: (element, ratio) => update(ratio, element, output),
     });
   };
-  Object.assign(sentinal, { scrollSync: sync });
+  Object.assign(sentinel, { scrollSync: sync });
   return sync;
 }

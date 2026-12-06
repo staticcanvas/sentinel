@@ -27,7 +27,7 @@ if (!existsSync(jsrCli)) {
   throw new Error(`Pinned JSR CLI is not installed: ${jsrCli}`);
 }
 
-const cleanRoom = mkdtempSync(join(tmpdir(), 'sentinal-jsr-check-'));
+const cleanRoom = mkdtempSync(join(tmpdir(), 'sentinel-jsr-check-'));
 const isolatedPackage = join(cleanRoom, basename(sourceRoot));
 const denoCache = join(cleanRoom, '.deno-cache');
 

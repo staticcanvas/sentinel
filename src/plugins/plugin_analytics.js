@@ -1,4 +1,4 @@
-/** @typedef {import('../sentinal.js').Targets} Targets */
+/** @typedef {import('../sentinel.js').Targets} Targets */
 /**
  * @callback CountHelper
  * @param {Targets} targets Elements with a finite numeric `data-target`.
@@ -9,10 +9,10 @@
 /**
  * Install a one-shot counter that interpolates from zero to the data-target value.
  * Reduced-motion preferences display the final value at first entry.
- * @param {import('../sentinal.js').Sentinal} sentinal Instance receiving the helper.
+ * @param {import('../sentinel.js').Sentinel} sentinel Instance receiving the helper.
  * @returns {CountHelper} Register counters with the given animation duration.
  */
-export function counterUp(sentinal) {
+export function counterUp(sentinel) {
   /** @type {CountHelper} */
   const count = (targets, duration = 1200) => {
     let active = true;
@@ -29,7 +29,7 @@ export function counterUp(sentinal) {
       frames.clear();
       release();
     };
-    const stop = sentinal.once(targets, (element) => {
+    const stop = sentinel.once(targets, (element) => {
       const value = element.getAttribute('data-target');
       const target = Number(value);
       if (!value?.trim() || !Number.isFinite(target)) return;
@@ -44,7 +44,7 @@ export function counterUp(sentinal) {
       /** @type {number | undefined} */
       let start;
       const queue = () => {
-        unregister ??= sentinal['_onDisconnect'](cancelFrames);
+        unregister ??= sentinel['_onDisconnect'](cancelFrames);
         const id = requestAnimationFrame((timestamp) => {
           frames.delete(id);
           if (!active) return;
@@ -63,6 +63,6 @@ export function counterUp(sentinal) {
       stop();
     };
   };
-  Object.assign(sentinal, { counterUp: count });
+  Object.assign(sentinel, { counterUp: count });
   return count;
 }

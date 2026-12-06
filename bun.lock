@@ -3,7 +3,7 @@
   "configVersion": 0,
   "workspaces": {
     "": {
-      "name": "@staticcanvas/sentinal",
+      "name": "@staticcanvas/sentinel",
       "devDependencies": {
         "@eslint/js": "^9.17.0",
         "@playwright/test": "1.62.1",

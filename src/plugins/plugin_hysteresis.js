@@ -4,13 +4,13 @@
  * @typedef {object} HysteresisOptions
  * @property {number} enterRatio Ratio at or above which a target enters.
  * @property {number} exitRatio Ratio below which a target leaves. Must be lower than enterRatio.
- * @property {import('../sentinal.js').VisibilityCallback} [enter] Receives the entering target.
- * @property {import('../sentinal.js').VisibilityCallback} [leave] Receives a target that previously entered.
+ * @property {import('../sentinel.js').VisibilityCallback} [enter] Receives the entering target.
+ * @property {import('../sentinel.js').VisibilityCallback} [leave] Receives a target that previously entered.
  */
 
-/** @typedef {(targets: import('../sentinal.js').Targets, options: HysteresisOptions) => import('../sentinal.js').WatchCleanup} HysteresisHelper */
+/** @typedef {(targets: import('../sentinel.js').Targets, options: HysteresisOptions) => import('../sentinel.js').WatchCleanup} HysteresisHelper */
 
-/** @param {import('../sentinal.js').Sentinal} observer @returns {HysteresisHelper} */
+/** @param {import('../sentinel.js').Sentinel} observer @returns {HysteresisHelper} */
 export function hysteresis(observer) {
   return (targets, { enterRatio, exitRatio, enter, leave }) => {
     if (!Number.isFinite(enterRatio) || !Number.isFinite(exitRatio) ||

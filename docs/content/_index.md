@@ -1,16 +1,16 @@
 +++
-title = "Sentinal"
-description = "Sentinal is a framework-agnostic browser library that runs code when elements enter or leave the viewport or a scroll container."
+title = "Sentinel"
+description = "Sentinel is a framework-agnostic browser library that runs code when elements enter or leave the viewport or a scroll container."
 linkTitle = "Overview"
 +++
 
 ## Watch an element
 
 ~~~js
-import { Sentinal } from '@staticcanvas/sentinal';
+import { Sentinel } from '@staticcanvas/sentinel';
 
-const sentinal = new Sentinal({ threshold: 0.5 });
-const stop = sentinal.watch('.card', { inView: 'is-visible' });
+const sentinel = new Sentinel({ threshold: 0.5 });
+const stop = sentinel.watch('.card', { inView: 'is-visible' });
 ~~~
 
 The `is-visible` class follows whether at least half the card is in view. Call `stop()` when the card is removed or reused.

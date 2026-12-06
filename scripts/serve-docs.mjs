@@ -4,7 +4,7 @@ import { extname, resolve, sep } from 'node:path';
 
 const directory = resolve(process.argv[2] || 'public');
 const port = Number(process.env.PORT || 4173);
-const base = '/sentinal/';
+const base = '/sentinel/';
 const types = {
   '.html': 'text/html',
   '.css': 'text/css',

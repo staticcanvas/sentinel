@@ -1,4 +1,4 @@
-# Sentinal DevTracker and Agent Instructions
+# Sentinel DevTracker and Agent Instructions
 
 ## Bugkb
 
@@ -91,7 +91,7 @@ If a feature is complete, commit and push outstanding changes.
 
 ### Initial migration
 
-- [x] Make Sentinal the package, class, and bundle name. Keep the original source import path available.
+- [x] Make Sentinel the package, class, and bundle name. Keep the original source import path available.
 - [x] Fix observer cleanup, refresh, and one-shot callbacks. Connect the implemented plugins to the public API.
 - [x] Adapt Hawk’s full CI, including package checks, browser tests, coverage, releases, and GitHub Pages. Add Rivet configuration.
 - [x] Build searchable Hugo documentation with a live playground and exercise it with real browser tests. Add extensive unit coverage and update both READMEs.
@@ -173,4 +173,4 @@ Keep the package root independent of plugins. Ship five additions through `/plug
 - [x] 🟠 🌟 ✅ 8️⃣ **ViewBudget** — Limit how many visible targets can hold active work at a time.
 - [x] 🟠 🌟 ✅ 7️⃣ **ExposureBatch** — Qualify impressions and deliver them in bounded batches.
 - [x] 🟠 🌟 ✅ 8️⃣ **ActiveItem** — Select a target by its last sampled visible ratio with predictable tie-breaking.
-- [x] 🟠 ✅ 9️⃣ **Toolkit acceptance** — Verified installed ESM plugin groups, typed consumers, CommonJS and UMD core exports, release archives, and a JSR dry run. Passed 43 unit tests and 22 browser tests. Chromium and Firefox expanded nested clips for both viewport and explicit roots in the fixture. WebKit expanded them with the viewport root only. Sentinal matched the native observer in each engine.
+- [x] 🟠 ✅ 9️⃣ **Toolkit acceptance** — Verified installed ESM plugin groups, typed consumers, CommonJS and UMD core exports, release archives, and a JSR dry run. Passed 43 unit tests and 22 browser tests. Chromium and Firefox expanded nested clips for both viewport and explicit roots in the fixture. WebKit expanded them with the viewport root only. Sentinel matched the native observer in each engine.

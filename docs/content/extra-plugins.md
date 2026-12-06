@@ -5,7 +5,7 @@ plugin_sections = true
 api_reference = true
 +++
 
-Import the experimental installers from `@staticcanvas/sentinal/plugins/extra`. LoadMore and PauseMedia also have [dedicated entry points](../getting-started/#install). They use the same installer pattern as [stable plugins](../plugins/). Their APIs may change while they are tested in different applications. LoadMore and PauseMedia use the default watch on their targets. Use `independent: true` for regular watches you want to keep on those targets. The other extras use independent watches.
+Import the experimental installers from `@staticcanvas/sentinel/plugins/extra`. LoadMore and PauseMedia also have [dedicated entry points](../getting-started/#install). They use the same installer pattern as [stable plugins](../plugins/). Their APIs may change while they are tested in different applications. LoadMore and PauseMedia use the default watch on their targets. Use `independent: true` for regular watches you want to keep on those targets. The other extras use independent watches.
 
 ## Load another page
 
@@ -28,15 +28,15 @@ The JavaScript below expects `/api/feed?page=2` to return JSON with an `items` a
 ~~~
 
 ~~~js
-import { Sentinal } from '@staticcanvas/sentinal';
-import { loadMore } from '@staticcanvas/sentinal/plugins/extra/load-more';
+import { Sentinel } from '@staticcanvas/sentinel';
+import { loadMore } from '@staticcanvas/sentinel/plugins/extra/load-more';
 
 const results = document.querySelector('#results');
 const button = document.querySelector('#load-more');
 const status = document.querySelector('#feed-status');
 let page = 2;
 
-const observer = new Sentinal({ threshold: 0, rootMargin: '160px 0px' });
+const observer = new Sentinel({ threshold: 0, rootMargin: '160px 0px' });
 const pager = observer.plugin(loadMore)(document.querySelector('#feed-marker'), {
   async loadPage(signal) {
     status.textContent = 'Loading more results…';
@@ -79,10 +79,10 @@ Use this in a scrolling video feed where scrolling away should leave playback pa
 ~~~
 
 ~~~js
-import { Sentinal } from '@staticcanvas/sentinal';
-import { pauseMedia } from '@staticcanvas/sentinal/plugins/extra/pause-media';
+import { Sentinel } from '@staticcanvas/sentinel';
+import { pauseMedia } from '@staticcanvas/sentinel/plugins/extra/pause-media';
 
-const observer = new Sentinal({ threshold: 0.1 });
+const observer = new Sentinel({ threshold: 0.1 });
 const stop = observer.plugin(pauseMedia)('video[data-inline]');
 // Call stop() when removing the feed.
 ~~~
@@ -93,15 +93,15 @@ The helper rechecks visibility when playback starts or returns inline. Standard 
 
 {{< signature "observer.plugin(liveTargets)(root, selector, options?)" "() => void" >}}
 
-The following examples use an `observer` created with `new Sentinal()`.
+The following examples use an `observer` created with `new Sentinel()`.
 
-Watch a selector within a component subtree and reconcile when nodes or attributes change. The helper matches descendants of the supplied root, including elements that become eligible after attribute changes. Pass the subtree to `liveTargets()` to scope the selector. Pass a scroll root to the Sentinal constructor to scope intersection geometry. The returned function stops both DOM and visibility observation.
+Watch a selector within a component subtree and reconcile when nodes or attributes change. The helper matches descendants of the supplied root, including elements that become eligible after attribute changes. Pass the subtree to `liveTargets()` to scope the selector. Pass a scroll root to the Sentinel constructor to scope intersection geometry. The returned function stops both DOM and visibility observation.
 
 > [!WARNING]
 > Keep the selector independent of the classes your watch toggles. A watch that changes whether its own target matches can repeatedly register and remove that target.
 
 ~~~js
-import { liveTargets } from '@staticcanvas/sentinal/plugins/extra';
+import { liveTargets } from '@staticcanvas/sentinel/plugins/extra';
 
 const results = document.querySelector('#results');
 const stop = results && observer.plugin(liveTargets)(results, '[data-result]', { inView: 'visible' });
@@ -114,7 +114,7 @@ const stop = results && observer.plugin(liveTargets)(results, '[data-result]', {
 Pause running Web Animations on the first out-of-view sample or on exit. Resume only animations the helper paused. Register the element that owns the animations, or provide `getAnimations(element)` to select the animations. The default calls `element.getAnimations()` when available.
 
 ~~~js
-import { pauseAnimations } from '@staticcanvas/sentinal/plugins/extra';
+import { pauseAnimations } from '@staticcanvas/sentinel/plugins/extra';
 
 const stop = observer.plugin(pauseAnimations)('.animated-card');
 // Call stop() to release the watches and resume their paused animations.
@@ -127,7 +127,7 @@ const stop = observer.plugin(pauseAnimations)('.animated-card');
 Limit active work slots for visible targets. Candidates wait in entry order. When a slot opens, the next eligible candidate starts. `run(element, signal, entry)` starts the work. A slot lasts until the target leaves or the registration ends, unless the work fails. Resolving a promise successfully keeps the slot active. Use `onError(error, element)` to handle a failure. The work must honor its abort signal to stop when a slot is released.
 
 ~~~js
-import { viewBudget } from '@staticcanvas/sentinal/plugins/extra';
+import { viewBudget } from '@staticcanvas/sentinel/plugins/extra';
 
 const stop = observer.plugin(viewBudget)('.preview', {
   limit: 2,
@@ -145,7 +145,7 @@ const stop = observer.plugin(viewBudget)('.preview', {
 Batch the first threshold entry for each target. `onBatch(entries)` receives native entries in delivery order. A batch flushes when its size or wait limit is reached. Call `flush()` before `stop()` if you want to deliver the last partial batch. Cleanup discards records still buffered.
 
 ~~~js
-import { exposureBatch } from '@staticcanvas/sentinal/plugins/extra';
+import { exposureBatch } from '@staticcanvas/sentinel/plugins/extra';
 
 const impressions = observer.plugin(exposureBatch)('.item', {
   maxSize: 20,
@@ -163,7 +163,7 @@ const impressions = observer.plugin(exposureBatch)('.item', {
 Select the element with the highest reported intersection ratio. Ties keep the current item when it is still eligible. Supply several native thresholds for finer samples. Selection updates after each batch. `getActive()` returns an element or `null`. When the selection changes, `onChange(current, previous)` receives the new and prior elements, either of which can be `null`.
 
 ~~~js
-import { activeItem } from '@staticcanvas/sentinal/plugins/extra';
+import { activeItem } from '@staticcanvas/sentinel/plugins/extra';
 
 const selection = observer.plugin(activeItem)('.slide', (current, previous) => {
   previous?.removeAttribute('aria-current');

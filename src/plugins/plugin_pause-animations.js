@@ -5,9 +5,9 @@
  * @property {(target: Element) => Iterable<Animation>} [getAnimations] Select animations to manage. Defaults to animations on the target.
  */
 
-/** @typedef {(targets: import('../sentinal.js').Targets, options?: PauseAnimationsOptions) => import('../sentinal.js').WatchCleanup} PauseAnimationsHelper */
+/** @typedef {(targets: import('../sentinel.js').Targets, options?: PauseAnimationsOptions) => import('../sentinel.js').WatchCleanup} PauseAnimationsHelper */
 
-/** @param {import('../sentinal.js').Sentinal} observer @returns {PauseAnimationsHelper} */
+/** @param {import('../sentinel.js').Sentinel} observer @returns {PauseAnimationsHelper} */
 export function pauseAnimations(observer) {
   /** @param {Element} target */
   const getTargetAnimations = (target) => target.getAnimations?.() ?? [];

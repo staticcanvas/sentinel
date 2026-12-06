@@ -6,7 +6,7 @@ const args = process.argv.slice(2);
 const flag = (name) => (args.includes(name) ? args[args.indexOf(name) + 1] : undefined);
 const output = resolve(flag('--output') || 'public');
 const baseURL =
-  flag('--base-url') || process.env.HUGO_BASEURL || 'https://staticcanvas.github.io/sentinal/';
+  flag('--base-url') || process.env.HUGO_BASEURL || 'https://staticcanvas.github.io/sentinel/';
 const run = (command, values) => execFileSync(command, values, { stdio: 'inherit' });
 
 if (!args.includes('--skip-library')) {
@@ -26,8 +26,8 @@ run('hugo', [
   '--minify',
   '--cleanDestinationDir',
 ]);
-cpSync('dist/sentinal/dist', join(output, 'assets/library'), { recursive: true });
-cpSync('dist/sentinal/src/plugins', join(output, 'assets/plugins'), {
+cpSync('dist/sentinel/dist', join(output, 'assets/library'), { recursive: true });
+cpSync('dist/sentinel/src/plugins', join(output, 'assets/plugins'), {
   recursive: true,
   filter: (source) => !source.endsWith('.d.ts'),
 });

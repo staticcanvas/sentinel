@@ -14,10 +14,10 @@
 /**
  * Install a helper that manages inline transform and shadow styles on entry and exit.
  * Sticky positioning itself is set by the page's CSS.
- * @param {import('../sentinal.js').Sentinal} sentinal Instance receiving the helper.
+ * @param {import('../sentinel.js').Sentinel} sentinel Instance receiving the helper.
  * @returns {StickyHelper} Register a styled target and get a cleanup function.
  */
-export function stickyManager(sentinal) {
+export function stickyManager(sentinel) {
   /** @type {StickyHelper} */
   const apply = (selector, { shrink = false, scale = 1, shadow = true } = {}) => {
     const element = document.querySelector(selector);
@@ -28,7 +28,7 @@ export function stickyManager(sentinal) {
       style.transform = transform;
       style.boxShadow = boxShadow;
     };
-    const stop = sentinal.watch(element, {
+    const stop = sentinel.watch(element, {
       enter() {
         if (shrink) style.transform = `scale(${scale})`;
         if (shadow) style.boxShadow = '0 4px 20px rgba(0,0,0,0.2)';
@@ -40,6 +40,6 @@ export function stickyManager(sentinal) {
       restore();
     };
   };
-  Object.assign(sentinal, { stickyManager: apply });
+  Object.assign(sentinel, { stickyManager: apply });
   return apply;
 }

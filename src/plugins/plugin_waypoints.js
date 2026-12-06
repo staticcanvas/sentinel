@@ -5,21 +5,21 @@
  */
 /**
  * @callback WaypointHelper
- * @param {import('../sentinal.js').Targets} targets Sections with IDs.
+ * @param {import('../sentinel.js').Targets} targets Sections with IDs.
  * @param {WaypointOptions} [options] Navigation links and active class.
  * @returns {() => void} Stop observing these sections. The current class remains on the link.
  */
 
 /**
  * Install a helper that highlights the navigation link of the last section to enter view.
- * @param {import('../sentinal.js').Sentinal} sentinal Instance receiving the helper.
+ * @param {import('../sentinel.js').Sentinel} sentinel Instance receiving the helper.
  * @returns {WaypointHelper} Register sections and get their cleanup function.
  */
-export function waypoints(sentinal) {
+export function waypoints(sentinel) {
   /** @type {WaypointHelper} */
   const highlight = (selector, { nav = 'nav a', active = 'active' } = {}) => {
     const links = document.querySelectorAll(nav);
-    return sentinal.watch(selector, {
+    return sentinel.watch(selector, {
       enter(element) {
         if (!element.id) return;
         for (const link of links) {
@@ -28,6 +28,6 @@ export function waypoints(sentinal) {
       },
     });
   };
-  Object.assign(sentinal, { waypoints: highlight });
+  Object.assign(sentinel, { waypoints: highlight });
   return highlight;
 }

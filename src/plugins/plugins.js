@@ -1,4 +1,4 @@
-/** Optional, instance-scoped plugins for Sentinal. @module */
+/** Optional, instance-scoped plugins for Sentinel. @module */
 export { counterUp } from './plugin_analytics.js';
 export { dwell } from './plugin_dwell.js';
 export { hysteresis } from './plugin_hysteresis.js';

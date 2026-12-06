@@ -1,5 +1,5 @@
-baseURL = 'https://staticcanvas.github.io/sentinal/'
-title = 'Sentinal'
+baseURL = 'https://staticcanvas.github.io/sentinel/'
+title = 'Sentinel'
 defaultContentLanguage = 'en'
 disableKinds = ['taxonomy', 'term']
 enableRobotsTXT = true

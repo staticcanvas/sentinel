@@ -6,9 +6,9 @@
  * @property {() => void} stop Release the selection and its watches.
  */
 
-/** @typedef {(targets: import('../sentinal.js').Targets, onChange: (current: Element | null, previous: Element | null) => void) => ActiveItemController} ActiveItemHelper */
+/** @typedef {(targets: import('../sentinel.js').Targets, onChange: (current: Element | null, previous: Element | null) => void) => ActiveItemController} ActiveItemHelper */
 
-/** @param {import('../sentinal.js').Sentinal} observer @returns {ActiveItemHelper} */
+/** @param {import('../sentinel.js').Sentinel} observer @returns {ActiveItemHelper} */
 export function activeItem(observer) {
   return (targets, onChange) => {
     if (typeof onChange !== 'function') throw new TypeError('ActiveItem requires an onChange callback.');

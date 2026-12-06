@@ -6,9 +6,9 @@
  * @property {() => void} stop End measurement and retain elapsed time for targets still held by the caller.
  */
 
-/** @typedef {(targets: import('../sentinal.js').Targets) => VisibleTimeTracker} VisibleTimeHelper */
+/** @typedef {(targets: import('../sentinel.js').Targets) => VisibleTimeTracker} VisibleTimeHelper */
 
-/** @param {import('../sentinal.js').Sentinal} observer @returns {VisibleTimeHelper} */
+/** @param {import('../sentinel.js').Sentinel} observer @returns {VisibleTimeHelper} */
 export function visibleTime(observer) {
   return (targets) => {
     /** @type {Map<Element, number | undefined>} */

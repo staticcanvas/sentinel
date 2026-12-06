@@ -6,9 +6,9 @@
  * @property {(error: unknown, target: Element) => void} [onError] Receives non-abort errors. Defaults to browser error reporting.
  */
 
-/** @typedef {(targets: import('../sentinal.js').Targets, options: ViewTaskOptions) => import('../sentinal.js').WatchCleanup} ViewTaskHelper */
+/** @typedef {(targets: import('../sentinel.js').Targets, options: ViewTaskOptions) => import('../sentinel.js').WatchCleanup} ViewTaskHelper */
 
-/** @param {import('../sentinal.js').Sentinal} observer @returns {ViewTaskHelper} */
+/** @param {import('../sentinel.js').Sentinel} observer @returns {ViewTaskHelper} */
 export function viewTask(observer) {
   return (targets, { run, onError }) => {
     if (typeof run !== 'function') throw new TypeError('ViewTask requires a run callback.');

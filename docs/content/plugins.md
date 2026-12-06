@@ -1,15 +1,15 @@
 +++
 title = "Plugins"
-description = "Add dwell timing, counters, visibility meters, navigation highlighting, and focus effects to a Sentinal instance."
+description = "Add dwell timing, counters, visibility meters, navigation highlighting, and focus effects to a Sentinel instance."
 plugin_sections = true
 api_reference = true
 +++
 
-Import installers from the optional ESM entry `@staticcanvas/sentinal/plugins`. Call `sentinal.plugin(installer)` to get a typed helper for that instance. Call the helper’s cleanup function before removing its targets or when you need to restore plugin-managed styles.
+Import installers from the optional ESM entry `@staticcanvas/sentinel/plugins`. Call `sentinel.plugin(installer)` to get a typed helper for that instance. Call the helper’s cleanup function before removing its targets or when you need to restore plugin-managed styles.
 
 This is the stable plugin collection. The [extra plugins](../extra-plugins/) use separate imports and can evolve as their APIs are tested in more applications.
 
-Counter, ScrollSync, Waypoints, Spotlight, and StickyManager use the default watch on a target. To combine one of them with a regular watch, set `independent: true` on the regular watch. To combine two helpers that use the default watch, use separate Sentinal instances. Dwell and the other stable helpers register independently or use a dedicated observer. [Watch ownership](../api/#independent-watches)
+Counter, ScrollSync, Waypoints, Spotlight, and StickyManager use the default watch on a target. To combine one of them with a regular watch, set `independent: true` on the regular watch. To combine two helpers that use the default watch, use separate Sentinel instances. Dwell and the other stable helpers register independently or use a dedicated observer. [Watch ownership](../api/#independent-watches)
 
 Put the sample HTML in your page, CSS in its stylesheet, and JavaScript in its browser module. Use [Get started](../getting-started/) to set up the package and [Recipes](../recipes/) for core effects.
 
@@ -24,17 +24,17 @@ This counter shows the final number without JavaScript. When it enters view, the
 ~~~
 
 ~~~js
-import { Sentinal } from '@staticcanvas/sentinal';
-import { counterUp } from '@staticcanvas/sentinal/plugins';
+import { Sentinel } from '@staticcanvas/sentinel';
+import { counterUp } from '@staticcanvas/sentinel/plugins';
 
-const sentinal = new Sentinal({ threshold: 0.5 });
-const count = sentinal.plugin(counterUp);
+const sentinel = new Sentinel({ threshold: 0.5 });
+const count = sentinel.plugin(counterUp);
 const stopCounting = count('.counter', 800);
 
 // Call stopCounting() to cancel pending animation frames before unmounting.
 ~~~
 
-The returned cleanup and `sentinal.disconnect()` both cancel active animation frames. Reset the [live playground](../playground/) to run the one-shot demo again.
+The returned cleanup and `sentinel.disconnect()` both cancel active animation frames. Reset the [live playground](../playground/) to run the one-shot demo again.
 
 ## Dwell
 
@@ -51,11 +51,11 @@ Use `dwell` when briefly scrolling past an element should leave its state unchan
 ~~~
 
 ~~~js
-import { Sentinal } from '@staticcanvas/sentinal';
-import { dwell } from '@staticcanvas/sentinal/plugins/dwell';
+import { Sentinel } from '@staticcanvas/sentinel';
+import { dwell } from '@staticcanvas/sentinel/plugins/dwell';
 
-const sentinal = new Sentinal({ threshold: 0.5 });
-const track = sentinal.plugin(dwell);
+const sentinel = new Sentinel({ threshold: 0.5 });
+const track = sentinel.plugin(dwell);
 const stop = track('#summary', {
   duration: 750,
   onDwell(element) {
@@ -102,11 +102,11 @@ nav a.is-current { font-weight: bold; }
 ~~~
 
 ~~~js
-import { Sentinal } from '@staticcanvas/sentinal';
-import { waypoints } from '@staticcanvas/sentinal/plugins';
+import { Sentinel } from '@staticcanvas/sentinel';
+import { waypoints } from '@staticcanvas/sentinel/plugins';
 
-const sentinal = new Sentinal({ threshold: 0.2 });
-sentinal.plugin(waypoints)('.chapter', { nav: 'nav a', active: 'is-current' });
+const sentinel = new Sentinel({ threshold: 0.2 });
+sentinel.plugin(waypoints)('.chapter', { nav: 'nav a', active: 'is-current' });
 ~~~
 
 The active class persists until another matching section enters. The cleanup stops observation and leaves the current class on the link.
@@ -128,11 +128,11 @@ The active class persists until another matching section enters. The cleanup sto
 ~~~
 
 ~~~js
-import { Sentinal } from '@staticcanvas/sentinal';
-import { spotlight } from '@staticcanvas/sentinal/plugins';
+import { Sentinel } from '@staticcanvas/sentinel';
+import { spotlight } from '@staticcanvas/sentinel/plugins';
 
-const sentinal = new Sentinal({ threshold: 0.65 });
-const stopSpotlight = sentinal.plugin(spotlight)('.gallery-frame', { dimOpacity: 0.55 });
+const sentinel = new Sentinel({ threshold: 0.65 });
+const stopSpotlight = sentinel.plugin(spotlight)('.gallery-frame', { dimOpacity: 0.55 });
 
 // Call stopSpotlight() to restore the original inline opacity.
 ~~~
@@ -156,11 +156,11 @@ Set sticky positioning in CSS. The plugin observes the first element matched by 
 ~~~
 
 ~~~js
-import { Sentinal } from '@staticcanvas/sentinal';
-import { stickyManager } from '@staticcanvas/sentinal/plugins';
+import { Sentinel } from '@staticcanvas/sentinel';
+import { stickyManager } from '@staticcanvas/sentinel/plugins';
 
-const sentinal = new Sentinal();
-const stopStyling = sentinal.plugin(stickyManager)('.section-banner', { shadow: true });
+const sentinel = new Sentinel();
+const stopStyling = sentinel.plugin(stickyManager)('.section-banner', { shadow: true });
 
 // Call stopStyling() to restore the original inline shadow and transform.
 ~~~
@@ -169,17 +169,17 @@ If you need to detect exactly when a header becomes pinned, watch a separate mar
 
 ## Write an installer
 
-An installer receives one Sentinal instance. Return a registration helper that passes the cleanup function through to the caller.
+An installer receives one Sentinel instance. Return a registration helper that passes the cleanup function through to the caller.
 
 ~~~js
-import { Sentinal } from '@staticcanvas/sentinal';
+import { Sentinel } from '@staticcanvas/sentinel';
 
 function markVisited(instance) {
   return (targets) => instance.observeOnce(targets, { independent: true, addClass: 'was-visited' });
 }
 
-const sentinal = new Sentinal();
-const stop = sentinal.plugin(markVisited)('article');
+const sentinel = new Sentinel();
+const stop = sentinel.plugin(markVisited)('article');
 ~~~
 
 Use [`independent: true`](../api/#independent-watches) in custom installers when their watches need to coexist with other effects on the same target. Return the cleanup from `watch()` so the caller can release that installer’s registrations.
@@ -188,12 +188,12 @@ Use [`independent: true`](../api/#independent-watches) in custom installers when
 
 {{< signature "observer.plugin(visibilityStore)(targets)" "{ getSnapshot, subscribe, stop }" >}}
 
-The following examples use an `observer` created with `new Sentinal()`. Pass a scroll panel as `root` when the targets are inside one.
+The following examples use an `observer` created with `new Sentinel()`. Pass a scroll panel as `root` when the targets are inside one.
 
 Read the currently visible elements from a cached, read-only array ordered by entry. `subscribe(listener)` coalesces notifications and returns an unsubscribe function. Call `getSnapshot()` to read the initial state, and call `stop()` to release the watches and listeners.
 
 ~~~js
-import { visibilityStore } from '@staticcanvas/sentinal/plugins';
+import { visibilityStore } from '@staticcanvas/sentinel/plugins';
 
 const store = observer.plugin(visibilityStore)('.card');
 const unsubscribe = store.subscribe(() => {
@@ -209,7 +209,7 @@ const unsubscribe = store.subscribe(() => {
 Measure cumulative time at the instance threshold while the document is visible. `getMilliseconds(element)` includes any interval in progress and returns `0` before any measured exposure. `stop()` ends measurement and keeps the total available for elements the caller still holds.
 
 ~~~js
-import { visibleTime } from '@staticcanvas/sentinal/plugins';
+import { visibleTime } from '@staticcanvas/sentinel/plugins';
 
 const tracker = observer.plugin(visibleTime)('.article');
 const article = document.querySelector('.article');
@@ -221,13 +221,13 @@ if (article) console.log(tracker.getMilliseconds(article));
 
 {{< signature "observer.plugin(viewTask)(targets, { run, onError? })" "WatchCleanup" >}}
 
-Start `run(element, signal, entry)` when a target enters. The signal aborts on exit, refresh, or cleanup. Supply `onError(error, element)` to handle failures from work that has not been aborted. Otherwise, Sentinal reports them to the browser.
+Start `run(element, signal, entry)` when a target enters. The signal aborts on exit, refresh, or cleanup. Supply `onError(error, element)` to handle failures from work that has not been aborted. Otherwise, Sentinel reports them to the browser.
 
 > [!WARNING]
 > Pass the signal to the operation and check it again before using the result. Code that ignores the signal can keep running after the target leaves.
 
 ~~~js
-import { viewTask } from '@staticcanvas/sentinal/plugins';
+import { viewTask } from '@staticcanvas/sentinel/plugins';
 
 const stop = observer.plugin(viewTask)('[data-preview]', {
   async run(element, signal) {
@@ -255,7 +255,7 @@ Apply deferred source attributes to `<picture>` and `<img>` elements once. A pic
 ~~~
 
 ~~~js
-import { lazySources } from '@staticcanvas/sentinal/plugins';
+import { lazySources } from '@staticcanvas/sentinel/plugins';
 
 const stop = observer.plugin(lazySources)('picture[data-deferred], img[data-deferred]');
 // Write data-srcset, data-sizes, and data-src on the relevant elements.
@@ -268,7 +268,7 @@ const stop = observer.plugin(lazySources)('picture[data-deferred], img[data-defe
 Enter at or above the higher ratio and leave below the lower ratio or when intersection ends. The gap avoids repeated toggles near a single threshold. Each call uses its own observer for the ratio pair and inherits the instance's root and margins. Use the returned cleanup, its `unwatch(element)` method, or `disconnect()` to release it. Instance `unwatch()`, `refresh()`, and `setThreshold()` affect the main observer only.
 
 ~~~js
-import { hysteresis } from '@staticcanvas/sentinal/plugins';
+import { hysteresis } from '@staticcanvas/sentinel/plugins';
 
 const stop = observer.plugin(hysteresis)('.preview', {
   enterRatio: 0.65,

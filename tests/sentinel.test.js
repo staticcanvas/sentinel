@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import Sentinal, { Sentinal as Constructor } from '../src/sentinal.js';
-import PreviousPath from '../src/sentinel.js';
+import Sentinel, { Sentinel as Constructor } from '../src/sentinel.js';
+import PreviousPath, { Sentinal as PreviousName } from '../src/sentinal.js';
 import {
   activeItem,
   exposureBatch,
@@ -149,7 +149,7 @@ function browser(t, selectors = {}) {
 
 test('visibilityStore caches snapshots, coalesces updates, and drops listeners on disconnect', async (t) => {
   const { observers, entry } = browser(t);
-  const observer = new Sentinal();
+  const observer = new Sentinel();
   const first = element();
   const second = element();
   const store = observer.plugin(visibilityStore)([first, second]);
@@ -171,7 +171,7 @@ test('visibleTime accumulates visible intervals and excludes time when the docum
   const target = element();
   let now = 0;
   t.mock.method(performance, 'now', () => now);
-  const observer = new Sentinal();
+  const observer = new Sentinel();
   const tracker = observer.plugin(visibleTime)(target);
   observers[0].emit({ ...entry(target, 1), time: now });
   now = 40;
@@ -193,7 +193,7 @@ test('visibleTime accumulates visible intervals and excludes time when the docum
 test('viewTask aborts before starting and during a watch, and reports live failures', async (t) => {
   const { observers, entry } = browser(t);
   const target = element();
-  const observer = new Sentinal();
+  const observer = new Sentinel();
   const signals = [];
   const errors = [];
   const stop = observer.plugin(viewTask)(target, {
@@ -220,7 +220,7 @@ test('viewTask aborts before starting and during a watch, and reports live failu
 
 test('lazySources assigns picture sources before the fallback and runs only once', (t) => {
   const { observers, entry } = browser(t);
-  const observer = new Sentinal();
+  const observer = new Sentinel();
   const writes = [];
   const img = Object.assign(element({ 'data-sizes': '100vw', 'data-srcset': 'card.webp 1200w', 'data-src': 'card.png' }), {
     localName: 'img',
@@ -249,7 +249,7 @@ test('lazySources assigns picture sources before the fallback and runs only once
 
 test('hysteresis keeps the previous state in the gap and cleans up its native observer', (t) => {
   const { observers, entry } = browser(t);
-  const observer = new Sentinal();
+  const observer = new Sentinel();
   const target = element();
   const events = [];
   const track = observer.plugin(hysteresis);
@@ -277,7 +277,7 @@ test('liveTargets batches additions, removes unmatched targets, and stops on dis
     disconnect() { disconnected = true; }
   };
   t.after(() => { delete globalThis.MutationObserver; });
-  const observer = new Sentinal();
+  const observer = new Sentinel();
   const first = element();
   const second = element();
   let matches = [first];
@@ -298,7 +298,7 @@ test('liveTargets batches additions, removes unmatched targets, and stops on dis
 
 test('pauseAnimations resumes only animations it paused and releases them on teardown', (t) => {
   const { observers, entry } = browser(t);
-  const observer = new Sentinal();
+  const observer = new Sentinel();
   const target = element();
   const running = {
     playState: 'running',
@@ -319,7 +319,7 @@ test('pauseAnimations resumes only animations it paused and releases them on tea
 
 test('viewBudget drains visible candidates in order and aborts slots at teardown', async (t) => {
   const { observers, entry } = browser(t);
-  const observer = new Sentinal();
+  const observer = new Sentinel();
   const first = element();
   const canceled = element();
   const third = element();
@@ -344,7 +344,7 @@ test('viewBudget drains visible candidates in order and aborts slots at teardown
 test('exposureBatch flushes by count or delay and drops queued data on disconnect', (t) => {
   t.mock.timers.enable({ apis: ['setTimeout'] });
   const { observers, entry } = browser(t);
-  const observer = new Sentinal();
+  const observer = new Sentinel();
   const elements = Array.from({ length: 4 }, () => element());
   const batches = [];
   observer.plugin(exposureBatch)(elements, {
@@ -364,7 +364,7 @@ test('exposureBatch flushes by count or delay and drops queued data on disconnec
 
 test('activeItem batches ratio changes, keeps the selected item on ties, and clears it on stop', async (t) => {
   const { observers, entry } = browser(t);
-  const observer = new Sentinal({ threshold: [0.25, 0.5, 0.75] });
+  const observer = new Sentinel({ threshold: [0.25, 0.5, 0.75] });
   const first = element();
   const second = element();
   const changes = [];
@@ -382,15 +382,16 @@ test('activeItem batches ratio changes, keeps the selected item on ties, and cle
   assert.equal(selection.getActive(), null);
 });
 
-test('default and old-path constructors preserve the Sentinal identity', () => {
-  assert.equal(Sentinal, Constructor);
+test('default and old-path constructors preserve the Sentinel identity', () => {
+  assert.equal(Sentinel, Constructor);
   assert.equal(PreviousPath, Constructor);
-  assert.throws(() => new Sentinal(), /requires IntersectionObserver/);
+  assert.equal(PreviousName, Constructor);
+  assert.throws(() => new Sentinel(), /requires IntersectionObserver/);
 });
 
 test('forwards nested scroll margins through observer refresh and ignores non-target values', (t) => {
   const { observers } = browser(t);
-  const instance = new Sentinal({ scrollMargin: '12px 0px' });
+  const instance = new Sentinel({ scrollMargin: '12px 0px' });
   const target = element();
   instance.watch([null, 42, target]);
   instance.watch(42)();
@@ -406,9 +407,9 @@ test('dwell counts a continuous foreground interval once for each target', (t) =
   const first = element();
   const second = element();
   const { observers, entry, setHidden, visibilityListeners } = browser(t);
-  const sentinal = new Sentinal({ threshold: 0.5 });
+  const sentinel = new Sentinel({ threshold: 0.5 });
   const hits = [];
-  sentinal.plugin(dwell)([first, second], {
+  sentinel.plugin(dwell)([first, second], {
     duration: 100,
     onDwell: (target, sample) => hits.push([target, sample]),
   });
@@ -444,14 +445,14 @@ test('dwell releases timers on refresh, replacement, unwatch, and disconnect', (
   t.mock.timers.enable({ apis: ['setTimeout'] });
   const target = element();
   const { observers, entry, visibilityListeners } = browser(t);
-  const sentinal = new Sentinal();
-  const track = sentinal.plugin(dwell);
+  const sentinel = new Sentinel();
+  const track = sentinel.plugin(dwell);
   const hits = [];
   const options = { onDwell: (value) => hits.push(value) };
   track(target, options);
   observers[0].emit(entry(target, 0.9));
   t.mock.timers.tick(999);
-  sentinal.setThreshold(0.75);
+  sentinel.setThreshold(0.75);
   t.mock.timers.tick(1);
   assert.deepEqual(hits, []);
   assert.equal(visibilityListeners.size, 0);
@@ -461,7 +462,7 @@ test('dwell releases timers on refresh, replacement, unwatch, and disconnect', (
 
   const stale = track(target, options);
   observers[1].emit(entry(target, 1));
-  const replacement = sentinal.plugin(dwell)(target, options);
+  const replacement = sentinel.plugin(dwell)(target, options);
   t.mock.timers.tick(1000);
   assert.equal(hits.length, 1);
   stale();
@@ -472,10 +473,10 @@ test('dwell releases timers on refresh, replacement, unwatch, and disconnect', (
   replacement();
   track(target, options);
   observers[1].emit(entry(target, 1));
-  sentinal.unwatch(target);
+  sentinel.unwatch(target);
   track(target, options);
   observers[1].emit(entry(target, 1));
-  sentinal.disconnect();
+  sentinel.disconnect();
   t.mock.timers.tick(1000);
   assert.equal(hits.length, 1);
   assert.equal(visibilityListeners.size, 0);
@@ -485,8 +486,8 @@ test('dwell rejects invalid intervals and skips targets detached before completi
   t.mock.timers.enable({ apis: ['setTimeout'] });
   const target = element();
   const { observers, entry, visibilityListeners } = browser(t);
-  const sentinal = new Sentinal();
-  const track = sentinal.plugin(dwell);
+  const sentinel = new Sentinel();
+  const track = sentinel.plugin(dwell);
   assert.throws(() => track(target, {}), TypeError);
   for (const duration of [0, 1.5, NaN, Infinity, 2_147_483_648]) {
     assert.throws(() => track(target, { duration, onDwell() {} }), RangeError);
@@ -503,9 +504,9 @@ test('dwell rejects invalid intervals and skips targets detached before completi
 test('loadMore joins concurrent requests, preserves its state on refresh, and stops at the last page', async (t) => {
   const marker = element();
   const { observers, entry } = browser(t);
-  const sentinal = new Sentinal();
+  const sentinel = new Sentinel();
   const requests = [];
-  const pager = sentinal.plugin(loadMore)(marker, {
+  const pager = sentinel.plugin(loadMore)(marker, {
     loadPage(signal) {
       const page = Promise.withResolvers();
       requests.push({ ...page, signal });
@@ -524,7 +525,7 @@ test('loadMore joins concurrent requests, preserves its state on refresh, and st
   requests[0].resolve(true);
   await first;
 
-  sentinal.refresh();
+  sentinel.refresh();
   observers[1].emit(entry(marker, 1));
   await Promise.resolve();
   assert.equal(requests.length, 1);
@@ -543,11 +544,11 @@ test('loadMore joins concurrent requests, preserves its state on refresh, and st
 test('loadMore exposes errors for manual retry and aborts pending work on teardown', async (t) => {
   const marker = element();
   const { observers, entry } = browser(t);
-  const sentinal = new Sentinal();
+  const sentinel = new Sentinel();
   const errors = [];
   const request = Promise.withResolvers();
   let signal;
-  const install = sentinal.plugin(loadMore);
+  const install = sentinel.plugin(loadMore);
   assert.throws(() => install(null, { loadPage() {}, onError() {} }), TypeError);
   const pager = install(marker, {
     loadPage: (received) => {
@@ -563,7 +564,7 @@ test('loadMore exposes errors for manual retry and aborts pending work on teardo
   const retry = pager.load();
   await Promise.resolve();
   assert.equal(signal.aborted, false);
-  sentinal.disconnect();
+  sentinel.disconnect();
   assert.equal(signal.aborted, true);
   await pager.load();
   request.reject(new Error('aborted'));
@@ -586,8 +587,8 @@ test('pauseMedia respects presentation modes, reacts to visibility, and releases
   });
   const other = element();
   const { observers, entry } = browser(t, { '.feed': [video, other] });
-  const sentinal = new Sentinal();
-  const protect = sentinal.plugin(pauseMedia);
+  const sentinel = new Sentinel();
+  const protect = sentinel.plugin(pauseMedia);
   protect('.feed');
   const [observer] = observers;
   observer.emit(entry(video, 1), entry(other, 0));
@@ -621,7 +622,7 @@ test('pauseMedia respects presentation modes, reacts to visibility, and releases
   doc.fullscreenElement = null;
   doc.dispatchEvent(new Event('fullscreenchange'));
   assert.equal(video.paused, true);
-  sentinal.disconnect();
+  sentinel.disconnect();
   video.paused = false;
   doc.dispatchEvent(new Event('visibilitychange'));
   video.dispatchEvent(new Event('leavepictureinpicture'));
@@ -645,7 +646,7 @@ test('explicit re-registration observes appended cards without replacing sibling
   const inserted = element();
   const cards = [first];
   const { observers, entry } = browser(t, { '.card': cards });
-  const feed = new Sentinal();
+  const feed = new Sentinel();
   feed.watch('.card', { inView: 'visible' });
   cards.push(inserted);
   feed.refresh();
@@ -663,8 +664,8 @@ test('watches selectors and toggles each requested class at the threshold', (t) 
   const root = element();
   const { observers, entry } = browser(t, { '.card': [card] });
   const transitions = [];
-  const sentinal = new Sentinal({ root, threshold: 0.5, rootMargin: '20px' });
-  sentinal.watch('.card', {
+  const sentinel = new Sentinel({ root, threshold: 0.5, rootMargin: '20px' });
+  sentinel.watch('.card', {
     addClass: 'active emphasis',
     inView: 'visible',
     outView: 'external',
@@ -689,29 +690,29 @@ test('cleanup functions affect only registrations they created', (t) => {
   const first = element();
   const second = element();
   const { observers } = browser(t);
-  const sentinal = new Sentinal();
-  const stale = sentinal.on(new Set([first, second, null]));
-  const current = sentinal.toggle(first);
+  const sentinel = new Sentinel();
+  const stale = sentinel.on(new Set([first, second, null]));
+  const current = sentinel.toggle(first);
   stale();
   assert.deepEqual([...observers[0].observed], [first]);
   current();
   assert.equal(observers[0].observed.size, 0);
-  sentinal.watch(null)();
+  sentinel.watch(null)();
 });
 
 test('independent watches share an observer and survive default replacement and scoped cleanup', (t) => {
   const card = element();
   const other = element();
   const { observers, entry } = browser(t);
-  const sentinal = new Sentinal();
+  const sentinel = new Sentinel();
   const calls = [];
-  const original = sentinal.watch(card, { enter: () => calls.push('original') });
-  const sideEffect = sentinal.watch([card, other], {
+  const original = sentinel.watch(card, { enter: () => calls.push('original') });
+  const sideEffect = sentinel.watch([card, other], {
     independent: true,
     addClass: 'visible',
     enter: (target) => calls.push(target === card ? 'card' : 'other'),
   });
-  const replacement = sentinal.observeOnce(card, { enter: () => calls.push('new default') });
+  const replacement = sentinel.observeOnce(card, { enter: () => calls.push('new default') });
   original();
   const [observer] = observers;
   observer.emit(entry(card, 1), entry(other, 1));
@@ -721,30 +722,30 @@ test('independent watches share an observer and survive default replacement and 
   replacement();
   sideEffect.unwatch(card);
   assert.deepEqual([...observer.observed], [other]);
-  sentinal.unwatch(other);
+  sentinel.unwatch(other);
   assert.equal(observer.observed.size, 0);
 });
 
 test('already queued entries and callback mutations cannot reach new or removed watches', async (t) => {
   const card = element();
   const { observers, entry } = browser(t);
-  const sentinal = new Sentinal();
+  const sentinel = new Sentinel();
   const hits = [];
-  sentinal.watch(card, { enter: () => hits.push('existing') });
+  sentinel.watch(card, { enter: () => hits.push('existing') });
   const [observer] = observers;
   observer.records.push(entry(card, 1));
-  sentinal.watch(card, {
+  sentinel.watch(card, {
     independent: true,
     progress(_target, ratio) {
       hits.push(`progress ${ratio}`);
       if (ratio === 1) {
         removed();
-        sentinal.watch(card, { independent: true, enter: () => hits.push('added') });
+        sentinel.watch(card, { independent: true, enter: () => hits.push('added') });
       }
     },
     enter: () => hits.push('independent'),
   });
-  const removed = sentinal.observeOnce(card, {
+  const removed = sentinel.observeOnce(card, {
     independent: true,
     enter: () => hits.push('removed'),
   });
@@ -763,16 +764,16 @@ test('adding a watch does not postpone a sibling transition and resets release b
   const spacer = element();
   const card = element();
   const { observers, entry } = browser(t);
-  const sentinal = new Sentinal();
+  const sentinel = new Sentinel();
   const hits = [];
-  const defaultWatch = sentinal.watch([spacer, card], {
+  const defaultWatch = sentinel.watch([spacer, card], {
     delay: 100,
     enter: () => hits.push('default'),
     reset: (_target, reason) => hits.push(`default ${reason}`),
   });
   observers[0].emit(entry(card, 1));
   t.mock.timers.tick(75);
-  const independent = sentinal.observeOnce([spacer, card], {
+  const independent = sentinel.observeOnce([spacer, card], {
     independent: true,
     delay: 100,
     enter: () => hits.push('one-shot'),
@@ -781,7 +782,7 @@ test('adding a watch does not postpone a sibling transition and resets release b
   observers[0].emit(entry(card, 1));
   t.mock.timers.tick(25);
   assert.deepEqual(hits, ['default']);
-  sentinal.refresh();
+  sentinel.refresh();
   t.mock.timers.tick(100);
   assert.deepEqual(hits, [
     'default', 'default refresh', 'one-shot refresh', 'default refresh', 'one-shot refresh',
@@ -792,7 +793,7 @@ test('adding a watch does not postpone a sibling transition and resets release b
   assert.deepEqual(hits.slice(-3), ['default remove', 'one-shot remove', 'one-shot']);
   assert.equal(observers[1].observed.has(card), false);
   independent();
-  sentinal.disconnect();
+  sentinel.disconnect();
   assert.deepEqual(hits.slice(-2), ['one-shot remove', 'default remove']);
 });
 
@@ -801,13 +802,13 @@ test('dwell coexists with a default watch on the same target in either registrat
   const first = element();
   const second = element();
   const { observers, entry } = browser(t);
-  const sentinal = new Sentinal();
+  const sentinel = new Sentinel();
   const seen = [];
-  const track = sentinal.plugin(dwell);
+  const track = sentinel.plugin(dwell);
   const options = { duration: 10, onDwell: (element) => seen.push(element) };
-  sentinal.watch(first, { inView: 'visible' });
+  sentinel.watch(first, { inView: 'visible' });
   track([first, second], options);
-  sentinal.watch(second, { inView: 'visible' });
+  sentinel.watch(second, { inView: 'visible' });
   const [observer] = observers;
   observer.emit(entry(first, 1), entry(second, 1));
   assert.equal(first.classList.contains('visible'), true);
@@ -825,21 +826,21 @@ test('refresh preserves current watches and ignores entries from the retired obs
   const removed = element();
   const current = element();
   const { observers, entry } = browser(t);
-  const sentinal = new Sentinal();
+  const sentinel = new Sentinel();
   const hits = [];
-  sentinal.once(one, () => hits.push('once'));
-  sentinal.watch(removed, { enter: () => hits.push('removed') });
-  sentinal.watch(current, { enter: () => hits.push('current') });
+  sentinel.once(one, () => hits.push('once'));
+  sentinel.watch(removed, { enter: () => hits.push('removed') });
+  sentinel.watch(current, { enter: () => hits.push('current') });
   observers[0].emit(entry(one, 1));
-  sentinal.unwatch(removed);
-  sentinal.refresh();
+  sentinel.unwatch(removed);
+  sentinel.refresh();
   assert.deepEqual([...observers[1].observed], [current]);
   observers[0].emit(entry(current, 1));
   observers[1].emit(entry(current, 1), entry(one, 1));
   assert.deepEqual(hits, ['once', 'current']);
-  assert.throws(() => sentinal.setThreshold(2), RangeError);
+  assert.throws(() => sentinel.setThreshold(2), RangeError);
   assert.deepEqual([...observers[1].observed], [current]);
-  sentinal.setThreshold([0.2, 0.6, 1]);
+  sentinel.setThreshold([0.2, 0.6, 1]);
   assert.deepEqual(observers[2].thresholds, [0.2, 0.6, 1]);
 });
 
@@ -848,9 +849,9 @@ test('rapid observer notifications schedule a delayed one-shot only once', (t) =
   const first = element();
   const second = element();
   const { observers, entry } = browser(t);
-  const sentinal = new Sentinal();
+  const sentinel = new Sentinel();
   const hits = [];
-  sentinal.observeOnce([first, second], { delay: 30, enter: (target) => hits.push(target) });
+  sentinel.observeOnce([first, second], { delay: 30, enter: (target) => hits.push(target) });
   observers[0].emit(entry(first, 1), entry(second, 1), entry(second, 0), entry(second, 1));
   assert.deepEqual(hits, [first]);
   t.mock.timers.tick(30);
@@ -863,19 +864,19 @@ test('outdated delayed changes are canceled by a reversal, unwatch, or disconnec
   const first = element();
   const card = element();
   const { observers, entry } = browser(t);
-  const sentinal = new Sentinal();
+  const sentinel = new Sentinel();
   const hits = [];
   const watch = () =>
-    sentinal.stagger([first, card], { delay: 20, enter: () => hits.push('enter') });
+    sentinel.stagger([first, card], { delay: 20, enter: () => hits.push('enter') });
   watch();
   observers[0].emit(entry(card, 1), entry(card, 0));
   t.mock.timers.tick(30);
   observers[0].emit(entry(card, 1));
-  sentinal.unwatch(card);
+  sentinel.unwatch(card);
   t.mock.timers.tick(30);
   watch();
   observers[0].emit(entry(card, 1));
-  sentinal.disconnect();
+  sentinel.disconnect();
   t.mock.timers.tick(30);
   assert.deepEqual(hits, []);
   assert.equal(observers[0].observed.size, 0);
@@ -885,15 +886,15 @@ test('progress uses native ratios and reports application errors without losing 
   const card = element();
   const next = element();
   const { observers, entry, errors } = browser(t);
-  const sentinal = new Sentinal();
+  const sentinel = new Sentinel();
   const ratios = [];
-  sentinal.watch(card, {
+  sentinel.watch(card, {
     progress: (_element, ratio) => ratios.push(ratio),
     enter() {
       throw new Error('consumer callback');
     },
   });
-  sentinal.reveal(next, 'fade');
+  sentinel.reveal(next, 'fade');
   observers[0].emit(entry(card, 0.9), entry(card, 1), entry(next, 1));
   assert.deepEqual(ratios, [0.9, 1]);
   assert.equal(next.classList.contains('animate-fade'), true);
@@ -903,18 +904,18 @@ test('progress uses native ratios and reports application errors without losing 
 test('plugins can change observer registrations during progress without applying stale effects', (t) => {
   const card = element();
   const { observers, entry } = browser(t);
-  const sentinal = new Sentinal();
-  sentinal.watch(card, {
+  const sentinel = new Sentinel();
+  sentinel.watch(card, {
     progress() {
-      sentinal.unwatch(card);
+      sentinel.unwatch(card);
     },
     inView: 'stale',
   });
   observers[0].emit(entry(card, 1));
   assert.equal(card.classList.contains('stale'), false);
-  sentinal.watch(card, {
+  sentinel.watch(card, {
     progress() {
-      sentinal.setThreshold(0.8);
+      sentinel.setThreshold(0.8);
     },
     inView: 'retired',
   });
@@ -932,9 +933,9 @@ test('scene staggering is cancelable and lazy loading uses source attributes onc
     'data-bg': '/back.png',
   });
   const { observers, entry } = browser(t);
-  const sentinal = new Sentinal();
-  sentinal.scene(scene, { children: 'span', addClass: 'ready', stagger: 20 });
-  sentinal.lazyLoad(image);
+  const sentinel = new Sentinel();
+  sentinel.scene(scene, { children: 'span', addClass: 'ready', stagger: 20 });
+  sentinel.lazyLoad(image);
   observers[0].emit(entry(scene, 1), entry(image, 1));
   t.mock.timers.tick(1);
   assert.equal(children[0].classList.contains('ready'), true);
@@ -942,15 +943,15 @@ test('scene staggering is cancelable and lazy loading uses source attributes onc
   assert.equal(image.getAttribute('src'), '/main.png');
   assert.equal(image.getAttribute('srcset'), '/retina.png 2x');
   assert.equal(image.style.backgroundImage, 'url("/back.png")');
-  sentinal.disconnect();
+  sentinel.disconnect();
   t.mock.timers.tick(25);
   assert.equal(children[1].classList.contains('ready'), false);
 });
 
 test('debug overlays belong to their own instances and custom events preserve detail', (t) => {
   const { overlays, events } = browser(t);
-  const first = new Sentinal({ debug: true });
-  const second = new Sentinal({ debug: true });
+  const first = new Sentinel({ debug: true });
+  const second = new Sentinel({ debug: true });
   first.setThreshold(0.5);
   assert.equal(overlays[0].removed, true);
   assert.equal(overlays[1].removed, undefined);
@@ -968,16 +969,16 @@ test('waypoints and scroll sync respond to native visibility and ratio updates',
   const other = element({ href: '#two' });
   const output = element();
   const { observers, entry } = browser(t, { 'nav a': [link, other], '#progress': [output] });
-  const sentinal = new Sentinal();
-  const highlight = sentinal.plugin(waypoints);
-  assert.equal(highlight, sentinal.waypoints);
-  assert.throws(() => sentinal.plugin(null), /must be a function/);
+  const sentinel = new Sentinel();
+  const highlight = sentinel.plugin(waypoints);
+  assert.equal(highlight, sentinel.waypoints);
+  assert.throws(() => sentinel.plugin(null), /must be a function/);
   highlight(section);
   observers[0].emit(entry(section, 1));
   assert.equal(link.classList.contains('active'), true);
   assert.equal(other.classList.contains('active'), false);
   const updates = [];
-  scrollSync(sentinal)(section, { target: '#progress', update: (...args) => updates.push(args) });
+  scrollSync(sentinel)(section, { target: '#progress', update: (...args) => updates.push(args) });
   observers[0].emit(entry(section, 0.3), entry(section, 0.7));
   assert.deepEqual(updates, [
     [0.3, section, output],
@@ -991,13 +992,13 @@ test('spotlight and sticky manager restore prior inline styles on exit', (t) => 
   other.style.opacity = '0.8';
   target.style.transform = 'translateY(3px)';
   const { observers, entry } = browser(t, { '.item': [target, other], '.sticky': [target] });
-  const sentinal = new Sentinal();
-  spotlight(sentinal)('.item');
+  const sentinel = new Sentinel();
+  spotlight(sentinel)('.item');
   observers[0].emit(entry(target, 1));
   assert.equal(other.style.opacity, '0.2');
   observers[0].emit(entry(target, 0));
   assert.equal(other.style.opacity, '0.8');
-  stickyManager(sentinal)('.sticky', { shrink: true, scale: 0.9 });
+  stickyManager(sentinel)('.sticky', { shrink: true, scale: 0.9 });
   observers[0].emit(entry(target, 1));
   assert.equal(target.style.transform, 'scale(0.9)');
   assert.match(target.style.boxShadow, /20px/);
@@ -1008,8 +1009,8 @@ test('spotlight and sticky manager restore prior inline styles on exit', (t) => 
 test('counter uses time-based frames and supports negative targets', (t) => {
   const target = element({ 'data-target': '-20' });
   const { observers, entry, nextFrame, pendingFrameCount } = browser(t);
-  const sentinal = new Sentinal();
-  counterUp(sentinal)(target, 200);
+  const sentinel = new Sentinel();
+  counterUp(sentinel)(target, 200);
   observers[0].emit(entry(target, 1));
   nextFrame(0);
   nextFrame(100);
@@ -1023,15 +1024,15 @@ test('disconnect cancels counter frames after their one-shot watches have ended'
   const first = element({ 'data-target': '20' });
   const second = element({ 'data-target': '40' });
   const { observers, entry, nextFrame, pendingFrameCount } = browser(t);
-  const sentinal = new Sentinal();
-  const count = sentinal.plugin(counterUp);
+  const sentinel = new Sentinel();
+  const count = sentinel.plugin(counterUp);
   count([first, second], 200);
   observers[0].emit(entry(first, 1), entry(second, 1));
   nextFrame(0);
   nextFrame(100);
   assert.equal(observers[0].observed.size, 0);
   assert.equal(pendingFrameCount(), 2);
-  sentinal.disconnect();
+  sentinel.disconnect();
   assert.equal(pendingFrameCount(), 0);
   nextFrame(200);
   assert.equal(first.textContent, '10');
@@ -1050,9 +1051,9 @@ test('scene cleanup cancels scheduled children without affecting another watch',
   const scene = element({}, children);
   const other = element();
   const { observers, entry } = browser(t);
-  const sentinal = new Sentinal();
-  const cancel = sentinal.scene(scene, { children: 'span', addClass: 'ready', stagger: 30 });
-  sentinal.watch(other, { addClass: 'visible' });
+  const sentinel = new Sentinel();
+  const cancel = sentinel.scene(scene, { children: 'span', addClass: 'ready', stagger: 30 });
+  sentinel.watch(other, { addClass: 'visible' });
   observers[0].emit(entry(scene, 1), entry(other, 1));
   cancel();
   t.mock.timers.tick(50);
@@ -1067,18 +1068,18 @@ test('ended watches release targets held by a retained cleanup handle', (t) => {
   const released = element();
   const remaining = element();
   const { observers, entry } = browser(t);
-  const sentinal = new Sentinal();
-  const stop = sentinal.observeOnce([completed, removed, replaced, released, remaining]);
-  const [registration] = sentinal.targets.get(completed);
+  const sentinel = new Sentinel();
+  const stop = sentinel.observeOnce([completed, removed, replaced, released, remaining]);
+  const [registration] = sentinel.targets.get(completed);
   const { owner } = registration;
 
   observers[0].emit(entry(completed, 1));
-  sentinal.unwatch(removed);
-  sentinal.watch(replaced);
+  sentinel.unwatch(removed);
+  sentinel.watch(replaced);
   stop.unwatch(released);
   assert.deepEqual([...owner.keys()], [remaining]);
 
-  sentinal.disconnect();
+  sentinel.disconnect();
   assert.equal(owner.size, 0);
   stop();
 });

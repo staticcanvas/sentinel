@@ -1,4 +1,4 @@
-name: Set up Sentinal
+name: Set up Sentinel
 description: Install Bun, the Node compatibility runtime, dependencies, and optionally Hugo Extended.
 inputs:
   hugo:

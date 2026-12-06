@@ -1,28 +1,28 @@
 {
-  "name": "@staticcanvas/sentinal",
+  "name": "@staticcanvas/sentinel",
   "version": "0.1.0",
   "packageManager": "bun@1.3.14",
   "description": "IntersectionObserver utilities for visibility, scroll effects, and lazy loading.",
   "license": "MIT",
   "type": "module",
-  "main": "./dist/sentinal.cjs",
-  "module": "./dist/sentinal.esm.js",
-  "jsdelivr": "dist/sentinal.js",
-  "unpkg": "dist/sentinal.js",
+  "main": "./dist/sentinel.cjs",
+  "module": "./dist/sentinel.esm.js",
+  "jsdelivr": "dist/sentinel.js",
+  "unpkg": "dist/sentinel.js",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/staticcanvas/sentinal.git"
+    "url": "git+https://github.com/staticcanvas/sentinel.git"
   },
-  "homepage": "https://staticcanvas.github.io/sentinal/",
+  "homepage": "https://staticcanvas.github.io/sentinel/",
   "exports": {
     ".": {
       "import": {
-        "types": "./src/sentinal.d.ts",
-        "default": "./dist/sentinal.esm.js"
+        "types": "./src/sentinel.d.ts",
+        "default": "./dist/sentinel.esm.js"
       },
       "require": {
-        "types": "./src/sentinal.d.cts",
-        "default": "./dist/sentinal.cjs"
+        "types": "./src/sentinel.d.cts",
+        "default": "./dist/sentinel.cjs"
       }
     },
     "./plugins": {
@@ -59,8 +59,8 @@
   "author": {
     "name": "Garvey K. Snow",
     "email": "sgkens@gmail.com",
-    "url": "https://github.com/staticcanvas/sentinal",
-    "github": "https://github.com/staticcanvas/sentinal"
+    "url": "https://github.com/staticcanvas/sentinel",
+    "github": "https://github.com/staticcanvas/sentinel"
   },
   "keywords": [
     "intersection-observer",
@@ -80,11 +80,11 @@
     "validate:release": "bun scripts/validate-release.mjs",
     "build:archives": "bun scripts/build-archives.mjs",
     "release:preview": "bun scripts/publish-github-release.mjs --preview",
-    "prepublishOnly": "bun -e \"throw new Error('Publish from dist/sentinal after package validation.')\"",
+    "prepublishOnly": "bun -e \"throw new Error('Publish from dist/sentinel after package validation.')\"",
     "test:coverage": "node -e \"require('node:fs').mkdirSync('coverage', { recursive: true })\" && node --test --experimental-test-coverage --test-coverage-include=\"src/**/*.js\" --test-coverage-lines=85 --test-coverage-branches=75 --test-reporter=spec --test-reporter=lcov --test-reporter-destination=stdout --test-reporter-destination=coverage/lcov.info tests/*.test.js",
     "test:e2e": "bun --bun playwright test",
     "docs:build": "bun scripts/build-docs.mjs",
-    "docs:serve": "bun run docs:build --base-url http://127.0.0.1:4173/sentinal/ && bun scripts/serve-docs.mjs public",
+    "docs:serve": "bun run docs:build --base-url http://127.0.0.1:4173/sentinel/ && bun scripts/serve-docs.mjs public",
     "docs:downloads": "bun scripts/generate-release-downloads.mjs",
     "check:types": "bun --bun tsc -p tsconfig.json --noEmit --emitDeclarationOnly false"
   },
@@ -106,8 +106,8 @@
   "engines": {
     "node": ">=18.0.0"
   },
-  "types": "./src/sentinal.d.ts",
+  "types": "./src/sentinel.d.ts",
   "bugs": {
-    "url": "https://github.com/staticcanvas/sentinal/issues"
+    "url": "https://github.com/staticcanvas/sentinel/issues"
   }
 }

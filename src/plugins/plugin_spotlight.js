@@ -11,10 +11,10 @@
 
 /**
  * Install a helper that dims other matching elements while a target is visible.
- * @param {import('../sentinal.js').Sentinal} sentinal Instance receiving the helper.
+ * @param {import('../sentinel.js').Sentinel} sentinel Instance receiving the helper.
  * @returns {SpotlightHelper} Register targets and get a function that restores their styles.
  */
-export function spotlight(sentinal) {
+export function spotlight(sentinel) {
   /** @type {SpotlightHelper} */
   const highlight = (selector, { dimOpacity = 0.2 } = {}) => {
     const items = Array.from(document.querySelectorAll(selector)).filter((item) => 'style' in item);
@@ -27,7 +27,7 @@ export function spotlight(sentinal) {
           visible.size && !visible.has(item) ? String(dimOpacity) : original[index];
       });
     };
-    const stop = sentinal.watch(items, {
+    const stop = sentinel.watch(items, {
       enter(item) {
         visible.add(item);
         update();
@@ -43,6 +43,6 @@ export function spotlight(sentinal) {
       update();
     };
   };
-  Object.assign(sentinal, { spotlight: highlight });
+  Object.assign(sentinel, { spotlight: highlight });
   return highlight;
 }

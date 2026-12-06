@@ -1,14 +1,14 @@
 {
   "project": {
-    "name": "sentinal",
-    "displayName": "Sentinal",
+    "name": "sentinel",
+    "displayName": "Sentinel",
     "namespace": "staticcanvas",
-    "path": "staticcanvas/sentinal",
-    "artifactPath": "staticcanvas/sentinal",
+    "path": "staticcanvas/sentinel",
+    "artifactPath": "staticcanvas/sentinel",
     "defaultBranch": "main",
-    "npmPackage": "@staticcanvas/sentinal",
-    "jsrPackage": "@staticcanvas/sentinal",
-    "documentationUrl": "https://staticcanvas.github.io/sentinal/",
+    "npmPackage": "@staticcanvas/sentinel",
+    "jsrPackage": "@staticcanvas/sentinel",
+    "documentationUrl": "https://staticcanvas.github.io/sentinel/",
     "bannerUrl": ""
   },
   "readmeHeader": {
