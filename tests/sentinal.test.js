@@ -140,6 +140,19 @@ test('default and old-path constructors preserve the Sentinal identity', () => {
   assert.throws(() => new Sentinal(), /requires IntersectionObserver/);
 });
 
+test('forwards nested scroll margins through observer refresh and ignores non-target values', (t) => {
+  const { observers } = browser(t);
+  const instance = new Sentinal({ scrollMargin: '12px 0px' });
+  const target = element();
+  instance.watch([null, 42, target]);
+  instance.watch(42)();
+  instance.unwatch(true);
+  instance.refresh();
+  assert.deepEqual([...observers[1].observed], [target]);
+  assert.equal(observers[0].config.scrollMargin, '12px 0px');
+  assert.equal(observers[1].config.scrollMargin, '12px 0px');
+});
+
 test('dwell counts a continuous foreground interval once for each target', (t) => {
   t.mock.timers.enable({ apis: ['setTimeout'] });
   const first = element();
