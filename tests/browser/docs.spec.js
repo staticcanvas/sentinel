@@ -108,7 +108,10 @@ test('mobile pages expose navigation and usable controls without horizontal scro
   await nav.getByRole('link', { name: 'Changelog' }).click();
   await expect(page.getByText('Use Sentinel for the constructor', { exact: false })).toBeVisible();
   const contents = page.getByRole('complementary', { name: 'On this page' });
-  await expect(contents.getByRole('link', { name: 'Unreleased' })).toHaveAttribute('href', '#unreleased');
+  const latestEntry = page.getByRole('heading', { level: 2 }).first();
+  await expect(latestEntry).toHaveAttribute('id', /\S/);
+  const entryLink = contents.getByRole('link', { name: await latestEntry.innerText(), exact: true });
+  await expect(entryLink).toHaveAttribute('href', `#${await latestEntry.getAttribute('id')}`);
 });
 
 test('docs follow the system theme and keep an explicit choice across guides', async ({ page }) => {

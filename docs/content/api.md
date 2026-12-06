@@ -33,7 +33,7 @@ To inspect the options and native observer, read `instance.config` and `instance
 
 ## Styled diagnostics with Logcad
 
-The adapter is available in builds from this checkout. Use a source build until a release includes it.
+The adapter is included in Sentinel 0.3.0. To try it before the release, install a tarball built from this checkout.
 
 Install Logcad alongside Sentinel and pass the adapter to the instance where you want verbose console output.
 
