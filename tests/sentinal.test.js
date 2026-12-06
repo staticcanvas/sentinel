@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import Sentinal, { Sentinal as Constructor } from '../src/sentinal.js';
 import PreviousPath from '../src/sentinel.js';
+import { hysteresis } from '../src/plugins/plugins.js';
 import { lazySources } from '../src/plugins/plugins.js';
 import { viewTask } from '../src/plugins/plugins.js';
 import { visibleTime } from '../src/plugins/plugins.js';
@@ -232,6 +233,26 @@ test('lazySources assigns picture sources before the fallback and runs only once
   assert.deepEqual(writes, ['source:srcset', 'img:sizes', 'img:srcset', 'img:src']);
   assert.equal(enters, 1);
   assert.equal(observers[0].observed.has(picture), true);
+});
+
+test('hysteresis keeps the previous state in the gap and cleans up its native observer', (t) => {
+  const { observers, entry } = browser(t);
+  const observer = new Sentinal();
+  const target = element();
+  const events = [];
+  const track = observer.plugin(hysteresis);
+  assert.throws(() => track(target, { enterRatio: 0.3, exitRatio: 0.6 }), RangeError);
+  track(target, {
+    enterRatio: 0.6, exitRatio: 0.3,
+    enter: () => events.push('enter'), leave: () => events.push('leave'),
+  });
+  const native = observers[1];
+  native.emit(entry(target, 0.4), entry(target, 0.6), entry(target, 0.3), entry(target, 0.2));
+  assert.deepEqual(events, ['enter', 'leave']);
+  observer.disconnect();
+  native.emit(entry(target, 1));
+  assert.equal(native.observed.size, 0);
+  assert.deepEqual(events, ['enter', 'leave']);
 });
 
 test('default and old-path constructors preserve the Sentinal identity', () => {

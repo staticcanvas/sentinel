@@ -14,7 +14,11 @@ export { viewTask } from './plugin_view-task.js';
 
 export { lazySources } from './plugin_lazy-sources.js';
 
+export { hysteresis } from './plugin_hysteresis.js';
+
 /** @typedef {import('./plugin_analytics.js').CountHelper} CountHelper */
+/** @typedef {import('./plugin_hysteresis.js').HysteresisOptions} HysteresisOptions */
+/** @typedef {import('./plugin_hysteresis.js').HysteresisHelper} HysteresisHelper */
 /** @typedef {import('./plugin_lazy-sources.js').LazySourcesHelper} LazySourcesHelper */
 /** @typedef {import('./plugin_view-task.js').ViewTaskOptions} ViewTaskOptions */
 /** @typedef {import('./plugin_view-task.js').ViewTaskHelper} ViewTaskHelper */
