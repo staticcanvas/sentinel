@@ -12,7 +12,10 @@ export { visibleTime } from './plugin_visible-time.js';
 
 export { viewTask } from './plugin_view-task.js';
 
+export { lazySources } from './plugin_lazy-sources.js';
+
 /** @typedef {import('./plugin_analytics.js').CountHelper} CountHelper */
+/** @typedef {import('./plugin_lazy-sources.js').LazySourcesHelper} LazySourcesHelper */
 /** @typedef {import('./plugin_view-task.js').ViewTaskOptions} ViewTaskOptions */
 /** @typedef {import('./plugin_view-task.js').ViewTaskHelper} ViewTaskHelper */
 /** @typedef {import('./plugin_visible-time.js').VisibleTimeTracker} VisibleTimeTracker */

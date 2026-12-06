@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import Sentinal, { Sentinal as Constructor } from '../src/sentinal.js';
 import PreviousPath from '../src/sentinel.js';
+import { lazySources } from '../src/plugins/plugins.js';
 import { viewTask } from '../src/plugins/plugins.js';
 import { visibleTime } from '../src/plugins/plugins.js';
 import { visibilityStore } from '../src/plugins/plugins.js';
@@ -206,6 +207,31 @@ test('viewTask aborts before starting and during a watch, and reports live failu
   assert.deepEqual(errors, ['task failed']);
   stop();
   assert.equal(signals[1].aborted, true);
+});
+
+test('lazySources assigns picture sources before the fallback and runs only once', (t) => {
+  const { observers, entry } = browser(t);
+  const observer = new Sentinal();
+  const writes = [];
+  const img = Object.assign(element({ 'data-sizes': '100vw', 'data-srcset': 'card.webp 1200w', 'data-src': 'card.png' }), {
+    localName: 'img',
+    setAttribute(name) { writes.push('img:' + name); },
+  });
+  const source = Object.assign(element({ 'data-srcset': 'card.avif 1200w' }), {
+    setAttribute(name) { writes.push('source:' + name); },
+  });
+  const picture = Object.assign(element(), {
+    localName: 'picture',
+    querySelector: () => img,
+    querySelectorAll: () => [source],
+  });
+  let enters = 0;
+  observer.watch(picture, { enter() { enters++; } });
+  observer.plugin(lazySources)(picture);
+  observers[0].emit(entry(picture, 1), entry(picture, 1));
+  assert.deepEqual(writes, ['source:srcset', 'img:sizes', 'img:srcset', 'img:src']);
+  assert.equal(enters, 1);
+  assert.equal(observers[0].observed.has(picture), true);
 });
 
 test('default and old-path constructors preserve the Sentinal identity', () => {

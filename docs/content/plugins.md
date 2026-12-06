@@ -204,6 +204,17 @@ const stop = observer.plugin(viewTask)('[data-preview]', {
 });
 ~~~
 
+## LazySources
+
+Apply deferred source attributes to `<picture>` and `<img>` elements once. Copy source sizes and `srcset` before assigning the image fallback. Keep meaningful image alternative text in the HTML.
+
+~~~js
+import { lazySources } from '@staticcanvas/sentinal/plugins';
+
+const stop = observer.plugin(lazySources)('picture[data-deferred], img[data-deferred]');
+// Write data-srcset, data-sizes, and data-src on the relevant elements.
+~~~
+
 ## API reference
 
 | Installer | Helper input | Defaults |
