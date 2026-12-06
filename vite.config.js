@@ -18,6 +18,7 @@ const sources = [
   'plugins/plugin_visible-time.js',
   'plugins/plugin_visibility-store.js',
   'plugins/extra.js',
+  'plugins/plugin_live-targets.js',
   'plugins/plugin_analytics.js',
   'plugins/plugin_dwell.js',
   'plugins/plugin_load-more.js',

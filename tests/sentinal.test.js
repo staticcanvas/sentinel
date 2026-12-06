@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import Sentinal, { Sentinal as Constructor } from '../src/sentinal.js';
 import PreviousPath from '../src/sentinel.js';
+import { liveTargets } from '../src/plugins/extra.js';
 import { hysteresis } from '../src/plugins/plugins.js';
 import { lazySources } from '../src/plugins/plugins.js';
 import { viewTask } from '../src/plugins/plugins.js';
@@ -253,6 +254,35 @@ test('hysteresis keeps the previous state in the gap and cleans up its native ob
   native.emit(entry(target, 1));
   assert.equal(native.observed.size, 0);
   assert.deepEqual(events, ['enter', 'leave']);
+});
+
+test('liveTargets batches additions, removes unmatched targets, and stops on disconnect', (t) => {
+  const { observers, entry } = browser(t);
+  let mutate;
+  let disconnected = false;
+  globalThis.MutationObserver = class {
+    constructor(callback) { mutate = callback; }
+    observe() {}
+    disconnect() { disconnected = true; }
+  };
+  t.after(() => { delete globalThis.MutationObserver; });
+  const observer = new Sentinal();
+  const first = element();
+  const second = element();
+  let matches = [first];
+  const root = { querySelectorAll: () => matches };
+  const entered = [];
+  observer.plugin(liveTargets)(root, '.result', { enter: (target) => entered.push(target) });
+  assert.deepEqual([...observers[0].observed], [first]);
+  matches = [second];
+  mutate();
+  observers[0].emit(entry(first, 1), entry(second, 1));
+  assert.deepEqual(entered, [second]);
+  observer.disconnect();
+  matches = [first];
+  mutate();
+  assert.equal(disconnected, true);
+  assert.equal(observers[0].observed.size, 0);
 });
 
 test('default and old-path constructors preserve the Sentinal identity', () => {

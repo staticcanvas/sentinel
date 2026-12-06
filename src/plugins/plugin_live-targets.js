@@ -1,0 +1,44 @@
+/** Reconcile watches with a live selector inside a subtree. @module */
+
+/** @typedef {import('../sentinal.js').WatchOptions} LiveTargetsOptions */
+/** @typedef {(root: ParentNode & Node, selector: string, options?: LiveTargetsOptions) => () => void} LiveTargetsHelper */
+
+/** @param {import('../sentinal.js').Sentinal} observer @returns {LiveTargetsHelper} */
+export function liveTargets(observer) {
+  return (root, selector, options = {}) => {
+    /** @type {Map<Element, import('../sentinal.js').WatchCleanup>} */
+    const watching = new Map();
+    let active = true;
+
+    function reconcile() {
+      const matches = new Set(root.querySelectorAll(selector));
+      for (const [element, release] of watching) {
+        if (matches.has(element)) continue;
+        watching.delete(element);
+        release.unwatch(element);
+        if (!active) return;
+      }
+      const added = [...matches].filter((element) => !watching.has(element));
+      if (!added.length) return;
+      const release = observer.watch(added, { ...options, independent: true });
+      for (const element of added) watching.set(element, release);
+    }
+
+    const mutations = new MutationObserver(() => {
+      if (active) reconcile();
+    });
+    reconcile();
+    mutations.observe(root, { childList: true, subtree: true, attributes: true });
+    const unregister = observer['_onDisconnect'](stop);
+
+    function stop() {
+      if (!active) return;
+      active = false;
+      unregister();
+      mutations.disconnect();
+      for (const [element, release] of watching) release.unwatch(element);
+      watching.clear();
+    }
+    return stop;
+  };
+}

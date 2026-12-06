@@ -80,6 +80,18 @@ const stop = observer.plugin(pauseMedia)('video[data-inline]');
 
 The helper rechecks visibility when playback starts or returns inline. Standard Picture-in-Picture and fullscreen, plus reported WebKit video presentation modes, are exempt while active. Browser-owned playback modes that the page cannot detect need application-specific testing.
 
+## LiveTargets
+
+Watch a selector within a component subtree and reconcile when nodes or attributes change. Use a selector that stays stable when watch effects run. The returned function stops both DOM and visibility observation.
+
+~~~js
+import { liveTargets } from '@staticcanvas/sentinal/plugins/extra';
+
+const stop = observer.plugin(liveTargets)(document.querySelector('#results'), '[data-result]', {
+  inView: 'visible',
+});
+~~~
+
 ## API reference
 
 | Installer | Helper input | Return |
