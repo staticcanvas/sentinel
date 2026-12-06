@@ -103,6 +103,19 @@ const stop = observer.plugin(pauseAnimations)('.animated-card');
 // Call stop() to release the watches and resume their paused animations.
 ~~~
 
+## ViewBudget
+
+Limit how many visible elements can run work at the same time. Visible candidates wait in entry order. When a slot opens, the next eligible candidate starts. A slot lasts until the target leaves or the registration ends, unless the work fails.
+
+~~~js
+import { viewBudget } from '@staticcanvas/sentinal/plugins/extra';
+
+const stop = observer.plugin(viewBudget)('.preview', {
+  limit: 2,
+  run: (element, signal) => mountPreview(element, { signal }),
+});
+~~~
+
 ## API reference
 
 | Installer | Helper input | Return |
