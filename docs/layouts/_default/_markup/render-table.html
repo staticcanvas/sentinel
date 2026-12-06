@@ -1,0 +1,29 @@
+{{ $reference := .Page.Params.api_reference }}
+{{ $wide := and $reference .THead (ge (len (index .THead 0)) 4) }}
+{{ if $reference }}
+  {{ if $wide }}<p class="reference-scroll-hint">Scroll to see all columns.</p>{{ end }}
+  <div class="reference-table{{ if $wide }} reference-table-wide{{ end }}"{{ if $wide }} role="region" aria-label="API table" tabindex="0"{{ end }}>
+{{ end }}
+<table>
+  <thead>
+    {{ range .THead }}
+      <tr>
+        {{ range . }}<th scope="col"{{ with .Alignment }} class="align-{{ . }}"{{ end }}>{{ .Text }}</th>{{ end }}
+      </tr>
+    {{ end }}
+  </thead>
+  <tbody>
+    {{ range .TBody }}
+      <tr>
+        {{ range $index, $cell := . }}
+          {{ if and $reference (eq $index 0) }}
+            <th scope="row"{{ with $cell.Alignment }} class="align-{{ . }}"{{ end }}>{{ $cell.Text }}</th>
+          {{ else }}
+            <td{{ with $cell.Alignment }} class="align-{{ . }}"{{ end }}>{{ $cell.Text }}</td>
+          {{ end }}
+        {{ end }}
+      </tr>
+    {{ end }}
+  </tbody>
+</table>
+{{ if $reference }}</div>{{ end }}

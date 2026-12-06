@@ -1,0 +1,10 @@
+{{ if eq .Type "alert" }}
+  {{ $label := .AlertTitle | default (title .AlertType) }}
+  {{ $icon := cond (in (slice "warning" "caution") .AlertType) "warning" "note" }}
+  <aside class="callout callout-{{ .AlertType }}" aria-label="{{ $label | plainify }}">
+    <p class="callout-label">{{ partial "icon.html" $icon }} {{ $label }}</p>
+    {{ .Text }}
+  </aside>
+{{ else }}
+  <blockquote>{{ .Text }}</blockquote>
+{{ end }}

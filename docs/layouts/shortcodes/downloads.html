@@ -1,0 +1,15 @@
+{{ with hugo.Data.releases.versions }}
+  {{ range . }}
+  <section class="release">
+    {{ partial "doc-heading.html" (dict "level" 2 "id" (printf "release-%s" (anchorize .tag)) "text" .name "label" .name "url" .release_url) }}
+    <p><a href="{{ .source_url }}">Tagged source</a></p>
+    <ul>
+      {{ range .assets }}
+      <li><a href="{{ .url }}">{{ .name }}</a>{{ with .checksum }}<code class="checksum">{{ . }}</code>{{ end }}</li>
+      {{ end }}
+    </ul>
+  </section>
+  {{ end }}
+{{ else }}
+  <p>Release files appear here after the first publication. See <a href="https://github.com/staticcanvas/sentinel/releases">GitHub Releases</a>.</p>
+{{ end }}

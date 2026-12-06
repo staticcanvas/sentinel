@@ -1,0 +1,22 @@
+{{- $pins := slice -}}
+{{- range slice "/getting-started" "/recipes" "/api" -}}
+  {{- with site.GetPage . -}}
+    {{- $pins = $pins | append (dict "title" .Title "url" .RelPermalink "excerpt" .Description) -}}
+  {{- end -}}
+{{- end -}}
+<dialog id="docs-search" class="search-palette" aria-labelledby="search-label"
+  data-index="{{ (site.Home.OutputFormats.Get "json").RelPermalink }}" data-pins="{{ $pins | jsonify }}">
+  <div class="search-panel">
+    <header class="search-heading">
+      <label id="search-label" for="search-query">Search docs</label>
+      <form method="dialog"><button type="submit">Close</button></form>
+    </header>
+    <input id="search-query" type="search" placeholder="Search APIs, recipes, and plugins"
+      autocomplete="off" spellcheck="false" autofocus>
+    <div id="search-results"></div>
+    <footer class="search-footer">
+      <p id="search-status" role="status"></p>
+      <button class="search-retry" type="button" hidden>Retry</button>
+    </footer>
+  </div>
+</dialog>

@@ -1,0 +1,117 @@
+/* ===== THEME VARIABLES ===== */
+:root {
+    --bg: #0e1218;
+    --panel: #131922;
+    --aqua: #1be6c2;
+    --text: #cfd8e3;
+    --muted: #778090;
+    --border: #1a1f28;
+    --accent: #00ffd9;
+    --code-bg: #181f29;
+}
+
+/* ☀️ LIGHT THEME (Solar Dawn) */
+[data-theme='light'] {
+    --bg: #f9fafb;
+    --panel: #ffffff;
+    --aqua: #007f73;
+    --text: #1c1f23;
+    --muted: #606770;
+    --border: #d8dee9;
+    --accent: #009b8c;
+    --code-bg: #f4f6f8;
+}
+
+/* ===== BASE STRUCTURE ===== */
+body {
+    margin: 0;
+    display: flex;
+    font-family: 'Inter', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    transition: background 0.3s, color 0.3s;
+}
+
+/* ===== SIDEBAR ===== */
+.sidebar {
+    background: var(--panel);
+    width: 220px;
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: fixed;
+    height: 100vh;
+    border-right: 1px solid var(--border);
+    transition: background 0.3s;
+}
+
+.logo {
+    font-weight: 700;
+    color: var(--aqua);
+    font-size: 1.3rem;
+}
+
+.logo span {
+    color: var(--muted);
+}
+
+/* ===== TOGGLE BUTTON ===== */
+.theme-toggle {
+    background: transparent;
+    color: var(--aqua);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0.4rem 0.6rem;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.3s;
+    margin: 0.5rem 0 1rem;
+}
+
+.theme-toggle:hover {
+    background: var(--aqua);
+    color: var(--bg);
+}
+
+/* ===== CONTENT AREA ===== */
+.content {
+    margin-left: 240px;
+    padding: 2rem 3rem;
+    width: 100%;
+    max-width: 960px;
+    transition: background 0.3s;
+}
+
+.markdown-body h1,
+.markdown-body h2,
+.markdown-body h3 {
+    color: var(--aqua);
+}
+
+.markdown-body code {
+    background: var(--code-bg);
+    padding: 0.15rem 0.35rem;
+    border-radius: 4px;
+    color: var(--aqua);
+}
+
+.markdown-body pre {
+    background: var(--code-bg);
+    padding: 1rem;
+    border-radius: 8px;
+    overflow-x: auto;
+    border: 1px solid var(--border);
+}
+
+/* ===== MOBILE ===== */
+@media (max-width: 800px) {
+    .sidebar {
+        display: none;
+    }
+
+    .content {
+        margin: 0;
+        padding: 1rem;
+    }
+}

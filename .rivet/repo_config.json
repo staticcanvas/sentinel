@@ -1,0 +1,180 @@
+{
+  "project": {
+    "name": "sentinel",
+    "displayName": "Sentinel",
+    "namespace": "staticcanvas",
+    "path": "staticcanvas/sentinel",
+    "artifactPath": "staticcanvas/sentinel",
+    "defaultBranch": "main",
+    "npmPackage": "@staticcanvas/sentinel",
+    "jsrPackage": "@staticcanvas/sentinel",
+    "documentationUrl": "https://staticcanvas.github.io/sentinel/",
+    "bannerUrl": ""
+  },
+  "readmeHeader": {
+    "alignment": "left",
+    "badgeStyle": "flat",
+    "badgeColor": "#0000af",
+    "labelColor": "#00ffff",
+    "logoColor": "#ffffff",
+    "codecovToken": ""
+  },
+  "readme": {
+    "requiredHeadings": [
+      {
+        "level": 2,
+        "name": "Overview"
+      },
+      {
+        "level": 2,
+        "name": "Installation"
+      },
+      {
+        "level": 2,
+        "name": "Quick start"
+      },
+      {
+        "level": 2,
+        "name": "API reference"
+      },
+      {
+        "level": 2,
+        "name": "Development"
+      },
+      {
+        "level": 2,
+        "name": "License"
+      }
+    ]
+  },
+  "commit": {
+    "defaultType": "feat",
+    "defaultScope": "core",
+    "defaultDescription": "improve observer behavior",
+    "types": [
+      {
+        "name": "feat",
+        "description": "add or change user-facing behavior"
+      },
+      {
+        "name": "fix",
+        "description": "correct defective behavior"
+      },
+      {
+        "name": "docs",
+        "description": "change documentation only"
+      },
+      {
+        "name": "refactor",
+        "description": "restructure without behavior changes"
+      },
+      {
+        "name": "perf",
+        "description": "improve runtime performance"
+      },
+      {
+        "name": "test",
+        "description": "add or correct tests"
+      },
+      {
+        "name": "build",
+        "description": "change build or dependencies"
+      },
+      {
+        "name": "ci",
+        "description": "change continuous integration"
+      },
+      {
+        "name": "chore",
+        "description": "perform repository maintenance"
+      },
+      {
+        "name": "revert",
+        "description": "revert an earlier commit"
+      }
+    ],
+    "scopes": [
+      {
+        "name": "rivet",
+        "description": "repository metadata automation",
+        "paths": [
+          ".rivet/**"
+        ]
+      },
+      {
+        "name": "core",
+        "description": "logging and debug history",
+        "paths": [
+          "src/**",
+          "tests/**"
+        ]
+      },
+      {
+        "name": "build",
+        "description": "Vite build and dependencies",
+        "paths": [
+          "vite.config.js",
+          "tsconfig.json",
+          "package.json",
+          "bun.lock",
+          "jsr.jsonc",
+          ".nvmrc"
+        ]
+      },
+      {
+        "name": "docs",
+        "description": "documentation and examples",
+        "paths": [
+          "README*.md",
+          "docs/**"
+        ]
+      },
+      {
+        "name": "release",
+        "description": "release notes and assets",
+        "paths": [
+          "CHANGELOG.md",
+          "release-notes.md",
+          ".github/release-body-template.md",
+          "scripts/**"
+        ]
+      },
+      {
+        "name": "ci",
+        "description": "pipeline and quality checks",
+        "paths": [
+          ".github/workflows/*.yml",
+          ".github/actions/**",
+          ".github/CI.md"
+        ]
+      },
+      {
+        "name": "none",
+        "description": "omit the commit scope",
+        "paths": [
+          "**"
+        ]
+      }
+    ],
+    "preview": {
+      "maxDiffLines": 240
+    }
+  },
+  "authors": {
+    "mappings": []
+  },
+  "tagging": {
+    "prefix": "v",
+    "releaseSuffix": "-release",
+    "remote": "origin"
+  },
+  "gitlab": {
+    "baseUri": "https://gitlab.com",
+    "projectId": "",
+    "tokenEnvironmentVariable": "GITLAB_API_KEY"
+  },
+  "metadataSource": "repo_meta.json",
+  "labelScope": "project",
+  "defaultTextColor": "#FFFFFF",
+  "requestTimeoutSeconds": 30
+}

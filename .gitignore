@@ -1,0 +1,17 @@
+/node_modules/
+/dist/
+/public/
+/public-e2e/
+/coverage/
+/test-results/
+/playwright-report/
+/docs/data/releases.json
+/docs/static/data/releases.json
+/docs/.hugo_build.lock
+/.rivet/cache/
+.env*
+.npmrc
+/docs/data/changelog.json
+gx/
+rivet/
+context-source/

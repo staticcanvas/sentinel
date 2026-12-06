@@ -1,0 +1,31 @@
+{{ define "main" }}
+{{ $toc := .TableOfContents }}
+{{ $hasToc := in $toc "<li>" }}
+<article class="doc-page{{ if $hasToc }} has-toc{{ end }}">
+  <header class="doc-header">
+    {{ partial "doc-heading.html" (dict "level" 1 "id" "page-title" "text" .Title "label" .Title) }}
+    {{ with .Description }}<p class="doc-lead">{{ . }}</p>{{ end }}
+  </header>
+  {{ if $hasToc }}
+    <aside class="doc-toc" aria-label="On this page">
+      <p>On this page</p>
+      {{ $toc }}
+    </aside>
+  {{ end }}
+  <div class="doc-content{{ if .Params.plugin_sections }} plugin-guide{{ end }}">
+    {{ if .Params.plugin_sections }}
+      {{ $sections := split .Content "<!--plugin-section-->" }}
+      {{ index $sections 0 | safeHTML }}
+      {{ range after 1 $sections }}
+        <section class="plugin-section">{{ . | safeHTML }}</section>
+      {{ end }}
+    {{ else }}
+      {{ .Content }}
+    {{ end }}
+  </div>
+</article>
+{{ partial "adjacent-guides.html" . }}
+<a class="back-to-top icon-control" href="#page-title" aria-label="Back to top" title="Back to top" data-back-to-top hidden>
+  {{ partial "icon.html" "up" }}
+</a>
+{{ end }}

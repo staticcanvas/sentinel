@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{{ page.title }} | Vladimir</title>
+    <link rel="stylesheet" href="{{ '/assets/css/midnight-aqua.css' | relative_url }}">
+    <script src="{{ '/assets/js/smooth-scroll.js' | relative_url }}" defer></script>
+</head>
+
+<body>
+    <aside class="sidebar">
+        <div class="logo">Vladimir<span>.js</span></div>
+
+        <button id="theme-toggle" class="theme-toggle" aria-label="Toggle theme">
+            🌌 Midnight Aqua
+        </button>
+
+        <nav>
+            <a href="{{ '/index.html' | relative_url }}">🏠 Home</a>
+            <a href="{{ '/api.html' | relative_url }}">🧩 API Reference</a>
+            <hr />
+            <p class="footer">© 2025 Garvey Snow</p>
+        </nav>
+    </aside>
+
+    <main class="content">
+        <article class="markdown-body">
+            {{ content }}
+        </article>
+    </main>
+    <script src="{{ '/assets/js/theme-toggle.js' | relative_url }}" defer></script>
+</body>
+
+</html>

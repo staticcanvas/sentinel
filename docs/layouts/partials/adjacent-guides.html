@@ -1,0 +1,22 @@
+{{- $pages := slice -}}
+{{- range site.Menus.main -}}
+  {{- with .Page -}}
+    {{- if not .IsHome -}}{{- $pages = $pages | append . -}}{{- end -}}
+  {{- end -}}
+{{- end -}}
+{{ range $i, $page := $pages }}
+  {{ if eq $page $ }}
+    <nav class="page-links" aria-label="Adjacent guides">
+      {{ if gt $i 0 }}
+        {{ with index $pages (sub $i 1) }}
+          <a href="{{ .RelPermalink }}"><span>Previous</span><strong>{{ .Title }}</strong></a>
+        {{ end }}
+      {{ end }}
+      {{ if lt (add $i 1) (len $pages) }}
+        {{ with index $pages (add $i 1) }}
+          <a class="next-guide" href="{{ .RelPermalink }}"><span>Next</span><strong>{{ .Title }}</strong></a>
+        {{ end }}
+      {{ end }}
+    </nav>
+  {{ end }}
+{{ end }}

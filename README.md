@@ -1,93 +1,105 @@
-# sentinal
+<div align="center">
 
+<img src="docs/static/assets/sentinel-mark.svg" width="128" height="128" alt="Sentinel logo" />
 
+# **Sentinel**
 
-## Getting started
+_A framework-agnostic browser library for responding to changes in element visibility._
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+[![MIT License](https://img.shields.io/badge/license-MIT-8c4026?style=flat-square&logo=github&labelColor=151515&logoColor=edaa85)](LICENSE)
+[![GitHub Actions](https://img.shields.io/github/actions/workflow/status/staticcanvas/sentinel/ci.yml?branch=main&style=flat-square&logo=githubactions&labelColor=151515&logoColor=edaa85)](https://github.com/staticcanvas/sentinel/actions/workflows/ci.yml)
+[![GitHub issues](https://img.shields.io/github/issues/staticcanvas/sentinel?style=flat-square&logo=github&labelColor=151515&color=8c4026&logoColor=edaa85)](https://github.com/staticcanvas/sentinel/issues)
+[![GitHub releases](https://img.shields.io/badge/GitHub-Releases-8c4026?style=flat-square&logo=github&labelColor=151515&logoColor=edaa85)](https://github.com/staticcanvas/sentinel/releases)
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+[![npm version](https://img.shields.io/npm/v/@staticcanvas/sentinel?style=flat-square&logo=npm&labelColor=151515&color=8c4026&logoColor=edaa85)](https://www.npmjs.com/package/@staticcanvas/sentinel)
+[![npm weekly downloads](https://img.shields.io/npm/dw/@staticcanvas/sentinel?style=flat-square&logo=npm&labelColor=151515&color=8c4026&logoColor=edaa85)](https://www.npmjs.com/package/@staticcanvas/sentinel)
+[![JSR version](https://img.shields.io/jsr/v/%40staticcanvas/sentinel?style=flat-square&logo=jsr&labelColor=151515&color=8c4026&logoColor=edaa85)](https://jsr.io/@staticcanvas/sentinel)
+[![jsDelivr](https://img.shields.io/badge/CDN-jsDelivr-8c4026?style=flat-square&logo=jsdelivr&labelColor=151515&logoColor=edaa85)](https://www.jsdelivr.com/package/npm/@staticcanvas/sentinel)
 
-## Add your files
+[![Documentation](https://img.shields.io/badge/docs-get_started-8c4026?style=flat-square&labelColor=151515)](docs/content/getting-started.md)
+[![API reference](https://img.shields.io/badge/docs-API_reference-8c4026?style=flat-square&labelColor=151515)](docs/content/api.md)
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+</div>
 
+---
+
+## **Overview**
+
+Sentinel builds on `IntersectionObserver`. Use `watch()` with a selector, element, or iterable to receive enter, leave, or intersection-ratio updates in the viewport or a scroll container. Keep the returned cleanup function with the registration so static pages and dynamic apps can stop watching targets when they are removed or reused.
+
+Optional plugins load responsive images, track foreground visibility time, and cancel work when a target leaves view. Experimental plugins follow DOM changes, limit active work, and select the most visible item from the latest samples. [Stable plugins](https://staticcanvas.github.io/sentinel/plugins/) · [Experimental plugins](https://staticcanvas.github.io/sentinel/extra-plugins/)
+
+The docs include a live playground, API reference, and release downloads. [Documentation](https://staticcanvas.github.io/sentinel/)
+
+Pass an optional logger to inspect watch registration, visibility changes, and cleanup. The Logcad adapter provides styled DevTools output. [Styled diagnostics](docs/content/api.md#styled-diagnostics-with-logcad)
+
+<details>
+<summary><strong>Table of contents</strong></summary>
+
+- [Overview](#overview)
+- [Installation](#installation)
+- [Quick start](#quick-start)
+- [API reference](#api-reference)
+- [Development](#development)
+- [License](#license)
+
+</details>
+
+## **Installation**
+
+For a published release, install from npm or JSR.
+
+```sh
+bun add @staticcanvas/sentinel
+npm install @staticcanvas/sentinel
+deno add jsr:@staticcanvas/sentinel
 ```
-cd existing_repo
-git remote add origin https://gitlab.com/staticcanvas/sentinal.git
-git branch -M main
-git push -uf origin main
+
+For a source build, run `bun install --frozen-lockfile` and `bun run build`. The staged package is in `dist/sentinel/`.
+
+## **Quick start**
+
+```js
+import { Sentinel } from '@staticcanvas/sentinel';
+
+const sentinel = new Sentinel({ threshold: 0.4 });
+const stop = sentinel.watch('.card', { inView: 'visible' });
 ```
 
-## Integrate with your tools
+Call `stop()` when the cards unmount and `sentinel.disconnect()` when the instance is no longer needed. In a dynamic app, pass each mounted element directly to `watch()` and keep its cleanup with the component. [Dynamic note-list recipe](https://staticcanvas.github.io/sentinel/recipes/#observe-a-dynamic-note-list)
 
-- [ ] [Set up project integrations](https://gitlab.com/staticcanvas/sentinal/-/settings/integrations)
+## **API reference**
 
-## Collaborate with your team
+| Call | Purpose |
+| --- | --- |
+| `new Sentinel(options?)` | Creates a browser observer with thresholds, a root, and native root and scroll margins. |
+| `watch(targets, options?)`, `once(targets, callback)` | Registers visibility behavior and returns a cleanup function. |
+| `observeOnce(targets, options?)` | Applies watch options and removes each registration at first entry. |
+| `reveal(targets, animation, options?)`, `scene(targets, options)` | Toggles animation classes or staggers child classes. |
+| `lazyLoad(targets)` | Assigns sources or backgrounds when targets enter view. |
+| `refresh()`, `setThreshold(value)` | Recreates observation for current targets. |
+| `unwatch(targets)`, `disconnect()` | Removes all main-observer watches on matching targets or tears down the instance and its pending work. |
+| `debug(enable?)`, `emit(name, detail?)` | Controls the viewport guide or dispatches a document event. |
+| `plugin(install)` | Installs optional instance-level effects. Import bundled installers from `@staticcanvas/sentinel/plugins`. |
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+The source includes JSDoc for the constructor, methods, and public types. The package includes generated declarations for ESM and CommonJS consumers. [Full API reference](https://staticcanvas.github.io/sentinel/api/)
 
-## Test and Deploy
+## **Development**
 
-Use the built-in continuous integration in GitLab.
+Use the Bun version in `package.json` and the Node version in `.nvmrc` for unit tests and coverage. The docs require Hugo 0.156.0 or later. Install Chromium for the browser suite with `bun --bun playwright install chromium`.
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+```sh
+bun install --frozen-lockfile
+bun run lint
+bun run check:types
+bun run test:coverage
+bun run docs:serve
+```
 
-***
+Open `http://127.0.0.1:4173/sentinel/` for the local docs. Run `bun run test:e2e` to build and test the docs under the GitHub Pages project path.
 
-# Editing this README
+Run `bun run release:npm` to build and validate the staged package and save the npm tarball to `dist/`. The manual publish procedure and hosted setup are in the [CI guide](.github/CI.md#publish-npm-manually).
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+## **License**
 
-## Suggestions for a good README
-
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
-
-## Name
-Choose a self-explaining name for your project.
-
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
-
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
-
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
-
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
-
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
-
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
-
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
-
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+[MIT](LICENSE)

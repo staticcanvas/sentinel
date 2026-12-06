@@ -1,0 +1,60 @@
+/** Reconcile watches with a live selector inside a subtree. @module */
+
+/** @typedef {import('../sentinel.js').WatchCleanup} WatchCleanup */
+/** @typedef {string | number | null | undefined} RecordKey */
+/**
+ * @typedef {import('../sentinel.js').WatchOptions & {
+ *   getKey?: (element: Element) => RecordKey
+ * }} LiveTargetsOptions
+ */
+/** @typedef {(root: ParentNode & Node, selector: string, options?: LiveTargetsOptions) => () => void} LiveTargetsHelper */
+
+/** @param {import('../sentinel.js').Sentinel} observer @returns {LiveTargetsHelper} */
+export function liveTargets(observer) {
+  return (root, selector, { getKey, ...options } = {}) => {
+    /** @type {Map<Element, { key: RecordKey, release: WatchCleanup }>} */
+    const watching = new Map();
+    let active = true;
+
+    function readMatches() {
+      return new Map(Array.from(root.querySelectorAll(selector), (element) => [element, getKey?.(element)]));
+    }
+
+    /** @param {Map<Element, RecordKey>} matches */
+    function reconcile(matches) {
+      for (const [element, { key, release }] of watching) {
+        if (matches.has(element) && Object.is(key, matches.get(element))) continue;
+        watching.delete(element);
+        release.unwatch(element);
+        if (!active) return;
+      }
+      const added = [...matches.keys()].filter((element) => !watching.has(element));
+      if (!added.length) return;
+      const release = observer.watch(added, { ...options, independent: true });
+      for (const element of added) watching.set(element, { key: matches.get(element), release });
+    }
+
+    const initial = readMatches();
+    const mutations = new MutationObserver(() => {
+      if (active) reconcile(readMatches());
+    });
+    mutations.observe(root, { childList: true, subtree: true, attributes: true });
+    const unregister = observer['_onDisconnect'](stop);
+    try {
+      reconcile(initial);
+    } catch (error) {
+      stop();
+      throw error;
+    }
+
+    function stop() {
+      if (!active) return;
+      active = false;
+      unregister();
+      mutations.disconnect();
+      for (const [element, { release }] of watching) release.unwatch(element);
+      watching.clear();
+    }
+    return stop;
+  };
+}

@@ -1,0 +1,31 @@
+{
+  "compilerOptions": {
+    "target": "ESNext",
+    "module": "ESNext",
+    "lib": [
+      "ESNext",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "allowJs": true,
+    "checkJs": true,
+    "strict": true,
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "rootDir": "src",
+    "outDir": "dist"
+  },
+  "include": [
+    "src/sentinal.js",
+    "src/sentinel.js",
+    "src/adapters/logcad.js",
+    "src/plugins/plugins.js",
+    "src/plugins/extra.js",
+    "src/plugins/plugin_*.js"
+  ],
+  "exclude": [
+    "src/plugins/plugin_counter.js",
+    "src/plugins/plugin_progress-vars.js",
+    "src/plugins/plugin_theme.js"
+  ]
+}

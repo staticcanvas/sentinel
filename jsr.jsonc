@@ -1,0 +1,17 @@
+{
+  "$schema": "https://jsr.io/schema/config-file.v1.json",
+  "name": "@staticcanvas/sentinel",
+  "version": "0.3.0",
+  "exports": {
+    ".": "./src/sentinel.js",
+    "./adapters/logcad": "./src/adapters/logcad.js",
+    "./plugins": "./src/plugins/plugins.js",
+    "./plugins/dwell": "./src/plugins/plugin_dwell.js",
+    "./plugins/extra": "./src/plugins/extra.js",
+    "./plugins/extra/load-more": "./src/plugins/plugin_load-more.js",
+    "./plugins/extra/pause-media": "./src/plugins/plugin_pause-media.js",
+  },
+  "publish": {
+    "include": ["src/**", "dist/**", "package.json", "README.md", "LICENSE"],
+  },
+}

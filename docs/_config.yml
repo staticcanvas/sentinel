@@ -1,0 +1,12 @@
+title: Vladimir
+description: Intersection Observer Utility for Static Sites
+theme: null
+markdown: kramdown
+highlighter: rouge
+baseurl: ""
+url: ""
+defaults:
+  - scope:
+      path: ""
+    values:
+      layout: default

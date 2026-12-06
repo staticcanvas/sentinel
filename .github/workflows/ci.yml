@@ -1,0 +1,245 @@
+name: CI
+on:
+  pull_request:
+    branches: [main, develop]
+  push:
+    branches: [main, develop]
+    # The release validator checks that the tag matches the package version.
+    tags: ['v*-release', 'v*-release+*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
+
+jobs:
+  checks:
+    name: ${{ matrix.check }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        check: [lint, unit]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - if: matrix.check == 'lint'
+        run: bun run lint && bun run check:types
+      - if: matrix.check == 'unit'
+        run: bun run test:coverage
+
+  browser:
+    name: browser
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    container:
+      # Match the pinned Playwright dependency in bun.lock.
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --ipc=host
+    steps:
+      - name: Install unzip for Bun setup
+        run: apt-get update && apt-get install -y --no-install-recommends unzip
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+        with:
+          hugo: 'true'
+      - run: bun run test:e2e
+      - name: Browser failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: browser-failure
+          path: |
+            test-results/
+            playwright-report/
+          retention-days: 3
+          if-no-files-found: ignore
+
+  build:
+    name: Build and validate packages
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          hugo: 'true'
+      - run: bun run build
+      - run: bun run build:archives
+      - run: bun run validate:release
+      - run: bun run check:package
+      - run: bun run check:jsr
+      - run: bun run docs:build --skip-library
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-package
+          path: |
+            dist/sentinel
+            dist/release-artifacts
+          if-no-files-found: error
+
+  coverage:
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: [checks, browser, build]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: bun run test:coverage
+      - uses: codecov/codecov-action@v7
+        with:
+          use_oidc: true
+          files: coverage/lcov.info
+          flags: unit
+          fail_ci_if_error: true
+
+  release:
+    name: Publish packages and GitHub release
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: [checks, browser, build, coverage]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: release
+    concurrency:
+      group: package-release
+      queue: max
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+      - uses: actions/download-artifact@v8
+        with:
+          name: release-package
+          path: dist
+      - run: bun run validate:release
+      - run: bun run check:package
+      - name: Publish npm with trusted publishing
+        working-directory: dist/sentinel
+        run: |
+          npm install --global npm@11.16.0
+          name="$(node -p 'require("./package.json").name')"
+          version="$(node -p 'require("./package.json").version')"
+          npm pack --ignore-scripts --json --pack-destination "$RUNNER_TEMP" > "$RUNNER_TEMP/npm-pack.json"
+          if npm view "$name@$version" version dist.integrity --json > "$RUNNER_TEMP/npm-version.json" 2> "$RUNNER_TEMP/npm-error.txt"; then
+            node --input-type=module - "$RUNNER_TEMP/npm-pack.json" "$RUNNER_TEMP/npm-version.json" "$version" <<'JS'
+          import assert from 'node:assert/strict';
+          import { readFileSync } from 'node:fs';
+          const [packFile, versionFile, version] = process.argv.slice(2);
+          const [pack] = JSON.parse(readFileSync(packFile, 'utf8'));
+          const published = JSON.parse(readFileSync(versionFile, 'utf8'));
+          assert.equal(published.version, version);
+          assert.equal(published['dist.integrity'], pack.integrity, 'npm already holds different bytes for this version.');
+          JS
+            echo "$name@$version is already published with matching integrity."
+          elif node -e 'if (require(process.argv[1]).error?.code !== "E404") process.exit(1)' "$RUNNER_TEMP/npm-version.json"; then
+            archive="$(node -p 'require(process.argv[1])[0].filename' "$RUNNER_TEMP/npm-pack.json")"
+            npm publish "$RUNNER_TEMP/$archive" --access public
+          else
+            cat "$RUNNER_TEMP/npm-error.txt" >&2
+            exit 1
+          fi
+      - name: Publish JSR with GitHub OIDC
+        working-directory: dist/sentinel
+        run: |
+          version="$(node -p 'encodeURIComponent(require("./package.json").version)')"
+          status="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' \
+            "https://api.jsr.io/scopes/staticcanvas/packages/sentinel/versions/$version")"
+          case "$status" in
+            200)
+              curl --fail --silent --show-error \
+                "https://jsr.io/@staticcanvas/sentinel/${version}_meta.json" \
+                --output "$RUNNER_TEMP/jsr-version.json"
+              node --input-type=module - "$RUNNER_TEMP/jsr-version.json" <<'JS'
+          import assert from 'node:assert/strict';
+          import { createHash } from 'node:crypto';
+          import { readdirSync, readFileSync } from 'node:fs';
+          import { join } from 'node:path';
+          const { manifest } = JSON.parse(readFileSync(process.argv[2], 'utf8'));
+          const files = readdirSync('.', { recursive: true, withFileTypes: true })
+            .filter((entry) => entry.isFile())
+            .map((entry) => join(entry.parentPath, entry.name));
+          assert.deepEqual(Object.keys(manifest).sort(), files.map((file) => '/' + file).sort(), 'JSR package file list differs.');
+          for (const file of files) {
+            const bytes = readFileSync(file);
+            const checksum = 'sha256-' + createHash('sha256').update(bytes).digest('hex');
+            assert.equal(manifest['/' + file].checksum, checksum, `JSR already holds different bytes for ${file}.`);
+          }
+          JS
+              echo "JSR already has this version with matching checksums."
+              ;;
+            404) bun "$GITHUB_WORKSPACE/node_modules/jsr/dist/bin.js" publish --allow-dirty ;;
+            *) echo "JSR version lookup failed with HTTP $status" >&2; exit 1 ;;
+          esac
+      - name: Publish GitHub release attachments
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: bun scripts/publish-github-release.mjs
+
+  pages-build:
+    if: >-
+      github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [checks, browser, build]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          hugo: 'true'
+      - uses: actions/configure-pages@v6
+        id: pages
+      - name: Fetch GitHub release downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bun run docs:downloads
+      - name: Build Hugo and Foxin Search
+        env:
+          HUGO_BASEURL: ${{ steps.pages.outputs.base_url }}/
+        run: bun run docs:build
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: public
+
+  pages-deploy:
+    if: always() && needs.pages-build.result == 'success'
+    needs: pages-build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
+    steps:
+      - uses: actions/deploy-pages@v5
+        id: deployment

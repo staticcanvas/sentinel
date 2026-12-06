@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="{{ .Description | default "Sentinel IntersectionObserver documentation and browser playground." }}">
+  <title>{{ if .IsHome }}Sentinel documentation{{ else }}{{ .Title }} | Sentinel{{ end }}</title>
+  <link rel="icon" href="{{ "assets/sentinel-mark.svg" | relURL }}" type="image/svg+xml" sizes="any">
+  <link rel="stylesheet" href="{{ "assets/chroma-light.css" | relURL }}" media="not (prefers-color-scheme: dark)" data-code-theme="light">
+  <link rel="stylesheet" href="{{ "assets/chroma-dark.css" | relURL }}" media="(prefers-color-scheme: dark)" data-code-theme="dark">
+  <script src="{{ "assets/theme.js" | relURL }}"></script>
+  <link rel="stylesheet" href="{{ "assets/site.css" | relURL }}">
+  <script type="module" src="{{ "assets/search.mjs" | relURL }}"></script>
+  <script type="module" src="{{ "assets/code-copy.mjs" | relURL }}"></script>
+  <script type="module" src="{{ "assets/toc.mjs" | relURL }}"></script>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="site-header">
+    <div class="shell header-layout">
+      <a class="wordmark" href="{{ site.Home.RelPermalink }}">
+        <img class="brand-mark" src="{{ "assets/sentinel-mark.svg" | relURL }}" width="64" height="64" alt="">
+        Sentinel<span>Docs</span>
+      </a>
+      <button type="button" class="search-trigger" data-search-trigger aria-controls="docs-search"
+        aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K" hidden>
+        <span>Search docs</span><kbd aria-hidden="true">Ctrl K</kbd>
+      </button>
+      <div class="header-actions">
+        <button type="button" class="icon-control theme-toggle" data-theme-toggle aria-label="Use dark theme" hidden>
+          <span data-theme-icon="light" hidden>{{ partial "icon.html" "sun" }}</span>
+          <span data-theme-icon="dark">{{ partial "icon.html" "moon" }}</span>
+        </button>
+        <a class="icon-control source" href="https://github.com/staticcanvas/sentinel" aria-label="Sentinel on GitHub" title="Sentinel on GitHub">
+          {{ partial "icon.html" "github" }}
+        </a>
+      </div>
+    </div>
+  </header>
+  <div class="shell {{ if .IsHome }}home-layout{{ else }}site-layout{{ end }}">
+    {{ if not .IsHome }}
+    <aside class="site-sidebar">
+      <nav aria-label="Documentation">
+        {{ range .Site.Menus.main }}
+        {{ $icon := .Identifier }}
+        {{ with .Page }}<a href="{{ .RelPermalink }}" {{ if eq .RelPermalink $.RelPermalink }}aria-current="page"{{ end }}>{{ partial "icon.html" $icon }}<span>{{ .LinkTitle }}</span></a>{{ end }}
+        {{ end }}
+      </nav>
+    </aside>
+    {{ end }}
+    <main id="content" tabindex="-1">
+      {{ block "main" . }}{{ end }}
+    </main>
+  </div>
+  <footer class="site-footer shell">
+    <a class="footer-name" href="{{ site.Home.RelPermalink }}">Sentinel</a>
+    <nav aria-label="Project links">
+      <a href="{{ "changelog/" | relURL }}">Changelog</a>
+      <a href="https://github.com/staticcanvas/sentinel/issues">Report an issue</a>
+      <a class="footer-source" href="https://github.com/staticcanvas/sentinel">{{ partial "icon.html" "github" }} Source on GitHub</a>
+    </nav>
+  </footer>
+  {{ partial "search.html" . }}
+</body>
+</html>
