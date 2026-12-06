@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import Sentinal, { Sentinal as Constructor } from '../src/sentinal.js';
 import PreviousPath from '../src/sentinel.js';
+import { visibleTime } from '../src/plugins/plugins.js';
 import { visibilityStore } from '../src/plugins/plugins.js';
 import { loadMore, pauseMedia } from '../src/plugins/extra.js';
 import {
@@ -152,6 +153,30 @@ test('visibilityStore caches snapshots, coalesces updates, and drops listeners o
   assert.deepEqual(store.getSnapshot(), []);
   await Promise.resolve();
   assert.equal(changes.length, 1);
+});
+
+test('visibleTime accumulates visible intervals and excludes time when the document is hidden', (t) => {
+  const { observers, entry, setHidden, visibilityListeners } = browser(t);
+  const target = element();
+  let now = 0;
+  t.mock.method(performance, 'now', () => now);
+  const observer = new Sentinal();
+  const tracker = observer.plugin(visibleTime)(target);
+  observers[0].emit({ ...entry(target, 1), time: now });
+  now = 40;
+  setHidden(true);
+  now = 100;
+  assert.equal(tracker.getMilliseconds(target), 40);
+  setHidden(false);
+  now = 125;
+  observers[0].emit({ ...entry(target, 0), time: now });
+  now = 150;
+  observers[0].emit({ ...entry(target, 1), time: now });
+  now = 160;
+  observer.disconnect();
+  now = 500;
+  assert.equal(tracker.getMilliseconds(target), 75);
+  assert.equal(visibilityListeners.size, 0);
 });
 
 test('default and old-path constructors preserve the Sentinal identity', () => {

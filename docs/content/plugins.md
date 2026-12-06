@@ -176,6 +176,18 @@ const unsubscribe = store.subscribe(() => {
 // On unmount, call unsubscribe() and store.stop().
 ~~~
 
+## VisibleTime
+
+Measure cumulative time at the instance threshold while the document is visible. Read milliseconds for a target during or after observation. The timer measures exposure on this page.
+
+~~~js
+import { visibleTime } from '@staticcanvas/sentinal/plugins';
+
+const tracker = observer.plugin(visibleTime)('.article');
+console.log(tracker.getMilliseconds(document.querySelector('.article')));
+// Call tracker.stop() to end measurement.
+~~~
+
 ## API reference
 
 | Installer | Helper input | Defaults |
