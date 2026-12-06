@@ -8,7 +8,11 @@ export { waypoints } from './plugin_waypoints.js';
 
 export { visibilityStore } from './plugin_visibility-store.js';
 
+export { visibleTime } from './plugin_visible-time.js';
+
 /** @typedef {import('./plugin_analytics.js').CountHelper} CountHelper */
+/** @typedef {import('./plugin_visible-time.js').VisibleTimeTracker} VisibleTimeTracker */
+/** @typedef {import('./plugin_visible-time.js').VisibleTimeHelper} VisibleTimeHelper */
 /** @typedef {import('./plugin_visibility-store.js').VisibilityStore} VisibilityStore */
 /** @typedef {import('./plugin_visibility-store.js').VisibilityStoreHelper} VisibilityStoreHelper */
 /** @typedef {import('./plugin_dwell.js').DwellHelper} DwellHelper */
