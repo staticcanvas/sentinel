@@ -215,6 +215,21 @@ const stop = observer.plugin(lazySources)('picture[data-deferred], img[data-defe
 // Write data-srcset, data-sizes, and data-src on the relevant elements.
 ~~~
 
+## Hysteresis
+
+Enter at the higher ratio and leave below the lower ratio. Use the gap to avoid repeated toggles near a single threshold. Each call uses one observer for its ratio pair and inherits the instance's root and margins.
+
+~~~js
+import { hysteresis } from '@staticcanvas/sentinal/plugins';
+
+const stop = observer.plugin(hysteresis)('.preview', {
+  enterRatio: 0.65,
+  exitRatio: 0.35,
+  enter: (element) => element.classList.add('engaged'),
+  leave: (element) => element.classList.remove('engaged'),
+});
+~~~
+
 ## API reference
 
 | Installer | Helper input | Defaults |
