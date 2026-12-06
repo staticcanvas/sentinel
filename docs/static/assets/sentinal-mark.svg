@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title id="title">Sentinal</title>
+  <rect x="1" y="1" width="62" height="62" rx="14" fill="#211713" stroke="#74503e" stroke-width="2"/>
+  <path d="M25 15h-6a4 4 0 0 0-4 4v6m21-10h6a4 4 0 0 1 4 4v4M15 39v6a4 4 0 0 0 4 4h6m11 0h6a4 4 0 0 0 4-4v-3" fill="none" stroke="#f4ede7" stroke-linecap="round" stroke-width="3.5"/>
+  <path d="M36 26h10v13H36a4 4 0 0 1-4-4v-5a4 4 0 0 1 4-4Z" fill="#edaa85"/>
+  <rect x="32" y="26" width="22" height="13" rx="4" fill="none" stroke="#edaa85" stroke-width="3"/>
+</svg>

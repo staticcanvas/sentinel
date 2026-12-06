@@ -74,6 +74,8 @@ a:hover { text-decoration-thickness: .12em; }
   font-weight: 500;
   letter-spacing: 0;
 }
+.brand-mark { display: block; block-size: auto; flex: none; }
+.wordmark .brand-mark { inline-size: 1.65rem; align-self: center; }
 .header-actions { grid-column: 3; justify-self: end; display: flex; align-items: center; gap: .4rem; }
 .ui-icon { inline-size: 1.15rem; block-size: 1.15rem; flex: none; }
 .icon-control {
@@ -137,6 +139,7 @@ input[type='search'] { min-width: 0; width: 100%; }
   gap: clamp(1.75rem, 6vw, 6rem);
 }
 .hero-copy { container-type: inline-size; }
+.hero-copy .brand-mark { inline-size: clamp(2.5rem, 5vw, 3.25rem); margin-block-end: .85rem; }
 .home-hero h1 {
   font-size: min(clamp(3.25rem, 7.4vw, 5.8rem), 20cqi);
   line-height: .98;

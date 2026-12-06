@@ -1,6 +1,7 @@
 {{ define "main" }}
 <section class="home-hero">
   <div class="hero-copy">
+    <img class="brand-mark" src="{{ "assets/sentinal-mark.svg" | relURL }}" width="64" height="64" alt="">
     {{ partial "doc-heading.html" (dict "level" 1 "id" "page-title" "text" .Site.Title "suffix" ".js" "noAnchor" true) }}
     <p class="doc-lead">{{ .Description }}</p>
     <div class="hero-actions">

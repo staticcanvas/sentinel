@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="{{ .Description | default "Sentinal IntersectionObserver documentation and browser playground." }}">
   <title>{{ if .IsHome }}Sentinal documentation{{ else }}{{ .Title }} | Sentinal{{ end }}</title>
+  <link rel="icon" href="{{ "assets/sentinal-mark.svg" | relURL }}" type="image/svg+xml" sizes="any">
   <link rel="stylesheet" href="{{ "assets/chroma-light.css" | relURL }}" media="not (prefers-color-scheme: dark)" data-code-theme="light">
   <link rel="stylesheet" href="{{ "assets/chroma-dark.css" | relURL }}" media="(prefers-color-scheme: dark)" data-code-theme="dark">
   <script src="{{ "assets/theme.js" | relURL }}"></script>
@@ -17,7 +18,10 @@
   <a class="skip" href="#content">Skip to content</a>
   <header class="site-header">
     <div class="shell header-layout">
-      <a class="wordmark" href="{{ site.Home.RelPermalink }}">Sentinal<span>Docs</span></a>
+      <a class="wordmark" href="{{ site.Home.RelPermalink }}">
+        <img class="brand-mark" src="{{ "assets/sentinal-mark.svg" | relURL }}" width="64" height="64" alt="">
+        Sentinal<span>Docs</span>
+      </a>
       <button type="button" class="search-trigger" data-search-trigger aria-controls="docs-search"
         aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K" hidden>
         <span>Search docs</span><kbd aria-hidden="true">Ctrl K</kbd>

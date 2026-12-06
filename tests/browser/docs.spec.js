@@ -145,6 +145,10 @@ test('the splash title fits on one line across screen sizes', async ({ page }) =
   await expect(title).toHaveAttribute('id', 'page-title');
   await expect(page.locator('.hero-copy .heading-anchor')).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'Link to Watch an element' })).toHaveAttribute('href', '#watch-an-element');
+  const mark = '/sentinal/assets/sentinal-mark.svg';
+  await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href', mark);
+  await expect(page.locator('.wordmark .brand-mark')).toHaveAttribute('src', mark);
+  await expect(page.locator('.hero-copy .brand-mark')).toHaveJSProperty('naturalWidth', 64);
   for (const width of [320, 375, 672, 673, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 850 });
     const fits = await title.evaluate((heading) => {
