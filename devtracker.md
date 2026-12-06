@@ -166,7 +166,7 @@ Keep the package root independent of plugins. Ship five additions through `/plug
 - [x] 🟠 🌟 ✅ 9️⃣ **VisibilityStore** — Expose a framework-neutral snapshot and subscription for visible elements.
 - [x] 🟠 🌟 ✅ 8️⃣ **VisibleTime** — Accumulate foreground exposure across multiple intervals.
 - [x] 🟠 🌟 ✅ 8️⃣ **ViewTask** — Provide an abortable working interval for each visible target.
-- [ ] 🟡 🌟 ⏳ 7️⃣ **LazySources** — Apply deferred picture and image source attributes in request-safe order.
+- [x] 🟡 🌟 ✅ 7️⃣ **LazySources** — Apply deferred picture and image source attributes in request-safe order.
 - [ ] 🟠 🌟 ⏳ 8️⃣ **Hysteresis** — Use separate entry and exit ratios to stabilize boundary effects.
 - [ ] 🟠 🌟 ⏳ 9️⃣ **LiveTargets** — Keep selector registrations in sync with a scoped DOM subtree.
 - [ ] 🟠 🌟 ⏳ 7️⃣ **PauseAnimations** — Pause managed Web Animations while their targets are outside the observation area.
