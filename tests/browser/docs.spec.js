@@ -339,6 +339,42 @@ test('code tokens follow the system theme and the saved theme', async ({ page })
   await expect(page.locator('.chroma .nt').first()).toHaveCSS('color', 'rgb(5, 80, 174)');
 });
 
+test('waypoints track the first visible section in a docs panel in both scroll directions', async ({ page }) => {
+  await page.goto('/sentinel/');
+  await page.evaluate(async () => {
+    const [{ Sentinel }, { waypoints }] = await Promise.all([
+      import('/sentinel/assets/library/sentinel.esm.js'),
+      import('/sentinel/assets/plugins/plugins.js'),
+    ]);
+    document.body.innerHTML = [
+      '<nav aria-label="Guide sections">',
+      '<a href="#setup">Setup</a> <a href="#options">Options</a> <a href="#example">Example</a>',
+      '</nav><div id="guide" style="height:180px;overflow:auto">',
+      '<section id="setup" style="height:60px">Setup</section>',
+      '<section id="options" style="height:60px">Options</section>',
+      '<section id="example" style="height:60px">Example</section>',
+      '<div style="height:180px"></div></div>',
+    ].join('');
+    const root = document.querySelector('#guide');
+    const observer = new Sentinel({ root, threshold: 0.5 });
+    observer.plugin(waypoints)(root.querySelectorAll('section'), {
+      selection: 'first-visible',
+      ariaCurrent: true,
+    });
+  });
+  const nav = page.getByRole('navigation', { name: 'Guide sections' });
+  const setup = nav.getByRole('link', { name: 'Setup' });
+  const options = nav.getByRole('link', { name: 'Options' });
+  const guide = page.locator('#guide');
+  await expect(setup).toHaveAttribute('aria-current', 'location');
+  await guide.evaluate((panel) => { panel.scrollTop = 60; });
+  await expect(options).toHaveAttribute('aria-current', 'location');
+  await guide.evaluate((panel) => { panel.scrollTop = 0; });
+  await expect(setup).toHaveAttribute('aria-current', 'location');
+  await guide.evaluate((panel) => { panel.scrollTop = panel.scrollHeight; });
+  await expect(nav.locator('[aria-current]')).toHaveCount(0);
+});
+
 test('the note-list recipe handles mounted, recycled, and removed rows', async ({ page }) => {
   await page.goto('/sentinel/recipes/#observe-a-dynamic-note-list');
   const recipe = await page.locator('pre').filter({ hasText: 'export function createNoteList' }).innerText();

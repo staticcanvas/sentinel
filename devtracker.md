@@ -179,5 +179,5 @@ Keep the package root independent of plugins. Ship five additions through `/plug
 
 The Chromium simulation used a docs panel with Setup, Options, and Example all visible, plus an app panel that reused one visible row for a different record. Waypoints selected Example on the initial sample and provided no state for assistive technology. LiveTargets recorded the Draft row once and skipped the Published record when the same element was reused.
 
-- [ ] 🟠 🌟 🌀 9️⃣ **Documentation navigation** — Give Waypoints an opt-in first-visible strategy and an accessible current-location state. Preserve the last-entered default. Verify the initial selection, scrolling in both directions, and cleanup.
+- [x] 🟠 🌟 ✅ 9️⃣ **Documentation navigation** — Waypoints supports opt-in `selection: 'first-visible'` and `ariaCurrent: true`. The last-entered default is preserved. Verified initial selection and both scroll directions in Chromium, Firefox, and WebKit, with a unit regression for scoped cleanup.
 - [ ] 🟠 🌟 🌀 9️⃣ **Recycled app rows** — Let LiveTargets take an optional record key so a recycled DOM element gets a fresh registration even if it still matches the selector. Verify one-shot behavior, cleanup, and unrelated attribute updates.
