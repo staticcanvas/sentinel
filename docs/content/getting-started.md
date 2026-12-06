@@ -3,6 +3,8 @@ title = "Get started"
 description = "Install Sentinal and observe your first element."
 +++
 
+Sentinal builds on the browser's `IntersectionObserver`. Use `watch()` to register enter and leave callbacks or toggle classes, and keep the returned cleanup function with the element. This works for static markup and elements mounted by an app.
+
 ## Install
 
 After the first release, install the npm package or add it from JSR.
