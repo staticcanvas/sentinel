@@ -386,7 +386,7 @@ test('waypoints track the first visible section in a docs panel in both scroll d
   await expect(nav.locator('[aria-current]')).toHaveCount(0);
 });
 
-test('liveTargets observes a new record in a recycled app row that still matches', async ({ page }) => {
+test('liveTargets ignores unrelated attributes and observes a new record in a recycled row', async ({ page }) => {
   await page.goto('/sentinel/');
   await page.evaluate(async () => {
     const [{ Sentinel }, { liveTargets }] = await Promise.all([
@@ -397,13 +397,18 @@ test('liveTargets observes a new record in a recycled app row that still matches
       '<button type="button">Publish draft</button>',
       '<div id="feed" style="height:100px;overflow:auto"><article data-row="draft">Draft</article></div>',
       '<output aria-label="Observed records"></output>',
+      '<output aria-label="Record key reads">0</output>',
     ].join('');
     const root = document.querySelector('#feed');
     const row = root.firstElementChild;
-    const records = document.querySelector('output');
+    const [records, keyReads] = document.querySelectorAll('output');
     const observer = new Sentinel({ root });
     observer.plugin(liveTargets)(root, '[data-row]', {
-      getKey: (element) => element.getAttribute('data-row'),
+      attributeFilter: ['data-row'],
+      getKey(element) {
+        keyReads.textContent = String(Number(keyReads.textContent) + 1);
+        return element.getAttribute('data-row');
+      },
       once: true,
       enter(element) {
         if (records.textContent) records.textContent += ', ';
@@ -416,11 +421,49 @@ test('liveTargets observes a new record in a recycled app row that still matches
     });
   });
   const records = page.getByRole('status', { name: 'Observed records' });
+  const keyReads = page.getByRole('status', { name: 'Record key reads' });
   await expect(records).toHaveText('draft');
-  await page.locator('article').evaluate((row) => { row.setAttribute('data-highlight', 'yes'); });
+  await page.locator('article').evaluate(async (row) => {
+    row.setAttribute('data-highlight', 'yes');
+    await Promise.resolve();
+  });
+  await expect(keyReads).toHaveText('1');
   await page.getByRole('button', { name: 'Publish draft' }).click();
   await expect(records).toHaveText('draft, published');
   await expect(page.locator('article')).toHaveText('Published');
+});
+
+test('a sticky scale uses the unscaled trigger at the intersection boundary', async ({ page }) => {
+  await page.goto('/sentinel/');
+  await page.evaluate(async () => {
+    const [{ Sentinel }, { stickyManager }] = await Promise.all([
+      import('/sentinel/assets/library/sentinel.esm.js'),
+      import('/sentinel/assets/plugins/plugins.js'),
+    ]);
+    document.body.innerHTML = [
+      '<div id="root" style="position:absolute;top:0;left:0;width:250px;height:200px;overflow:auto">',
+      '<div id="trigger" style="position:absolute;top:166px;left:0;width:100px;height:100px">',
+      '<div id="banner" style="height:100%;transform:translateX(2px) !important"></div>',
+      '</div></div>',
+    ].join('');
+    const root = document.querySelector('#root');
+    const banner = document.querySelector('#banner');
+    const observer = new Sentinel({ root, threshold: 0.25 });
+    observer.plugin(stickyManager)('#banner', { trigger: '#trigger', shrink: true, scale: 0.5, shadow: false });
+    banner.dataset.changes = '0';
+    new MutationObserver((records) => {
+      banner.dataset.changes = String(Number(banner.dataset.changes) + records.length);
+    }).observe(banner, { attributes: true, attributeFilter: ['style'] });
+  });
+  const banner = page.locator('#banner');
+  await expect(banner).toHaveCSS('transform', 'matrix(0.5, 0, 0, 0.5, 0, 0)');
+  await banner.evaluate(async () => {
+    for (let frame = 0; frame < 8; frame++) await new Promise(requestAnimationFrame);
+  });
+  await expect(banner).toHaveAttribute('data-changes', '1');
+  await page.locator('#trigger').evaluate((trigger) => { trigger.style.top = '270px'; });
+  await expect(banner).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 2, 0)');
+  expect(await banner.evaluate((element) => element.style.getPropertyPriority('transform'))).toBe('important');
 });
 
 test('the note-list recipe handles mounted, recycled, and removed rows', async ({ page }) => {

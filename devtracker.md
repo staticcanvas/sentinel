@@ -113,6 +113,7 @@ Local verification covers strict JSDoc type checking, packaged declarations, cor
 ### Tasks
 
 - [x] 🟡 ✅ 8️⃣ **JSR documentation coverage** — Preserve module descriptions in staged declarations, document exported types and functions, and validate every entry point with Deno. The local check documents all seven entry points and 87 symbol listings.
+- [x] 🟠 🪲 ✅ 8️⃣ **Plugin lifecycle review** — Keep StickyManager scaling independent of its observed geometry, scope Waypoints to registered sections, cancel stale counter frames, restore Spotlight styles on teardown, add LiveTargets attribute filtering, and notify callers when ActiveItem clears a selection.
 
 - [x] 🟡 🌟 ✅ 6️⃣ **Optional Logcad diagnostics** — Add an opt-in logger callback and a separate Logcad adapter for observer, watch, and visibility events.
 

@@ -21,6 +21,7 @@
     "src/adapters/logcad.js",
     "src/plugins/plugins.js",
     "src/plugins/extra.js",
+    "src/plugins/inline-style.js",
     "src/plugins/plugin_*.js"
   ],
   "exclude": [

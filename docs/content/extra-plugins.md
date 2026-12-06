@@ -91,13 +91,15 @@ The helper rechecks visibility when playback starts or returns inline. Standard 
 
 ## LiveTargets
 
-{{< signature "observer.plugin(liveTargets)(root, selector, { getKey?, ...watchOptions }?)" "() => void" >}}
+{{< signature "observer.plugin(liveTargets)(root, selector, { getKey?, attributeFilter?, ...watchOptions }?)" "() => void" >}}
 
 The following examples use an `observer` created with `new Sentinel()`.
 
 Watch a selector within a component subtree and reconcile when nodes or attributes change. The helper matches descendants of the supplied root, including elements that become eligible after attribute changes. Pass the subtree to `liveTargets()` to scope the selector. Pass a scroll root to the Sentinel constructor to scope intersection geometry. The returned function stops both DOM and visibility observation.
 
 If a list renderer reuses a DOM row for a new record, pass `getKey(element)` to read a stable string or number from the row. When a DOM mutation changes that key, LiveTargets removes the old watch and starts a fresh registration. This allows `once: true` to run once for each record bound to the row. With no key function, the element itself defines the registration. Run cleanup when the whole list unmounts.
+
+Use `attributeFilter` in frequently updated subtrees to limit rescans to attribute names used by the selector or record key. Include relevant attributes on ancestor elements when the selector depends on them. Child-list mutations always trigger reconciliation. Omit the filter to observe all attribute changes.
 
 > [!WARNING]
 > Keep the selector independent of the classes your watch toggles. A watch that changes whether its own target matches can repeatedly register and remove that target.
@@ -107,6 +109,7 @@ import { liveTargets } from '@staticcanvas/sentinel/plugins/extra';
 
 const results = document.querySelector('#results');
 const stop = results && observer.plugin(liveTargets)(results, '[data-result]', {
+  attributeFilter: ['data-result'],
   getKey: (row) => row.getAttribute('data-result'),
   once: true,
   enter(row) {
@@ -168,7 +171,7 @@ const impressions = observer.plugin(exposureBatch)('.item', {
 
 {{< signature "observer.plugin(activeItem)(targets, onChange)" "{ getActive, stop }" >}}
 
-Select the element with the highest reported intersection ratio. Ties keep the current item when it is still eligible. Supply several native thresholds for finer samples. Selection updates after each batch. `getActive()` returns an element or `null`. When the selection changes, `onChange(current, previous)` receives the new and prior elements, either of which can be `null`.
+Select the element with the highest reported intersection ratio. Ties keep the current item when it is still eligible. Supply several native thresholds for finer samples. Selection updates after each batch. `getActive()` returns an element or `null`. When the selection changes, `onChange(current, previous)` receives the new and prior elements, either of which can be `null`. Stopping or disconnecting an active selection calls `onChange(null, previous)` once so the application can remove its selection state.
 
 ~~~js
 import { activeItem } from '@staticcanvas/sentinel/plugins/extra';
@@ -177,7 +180,7 @@ const selection = observer.plugin(activeItem)('.slide', (current, previous) => {
   previous?.removeAttribute('aria-current');
   current?.setAttribute('aria-current', 'true');
 });
-// Clear aria-current on the active slide if the carousel stays mounted after selection.stop().
+// Call selection.stop() when the carousel no longer needs observation.
 ~~~
 
 ## API reference
@@ -186,7 +189,7 @@ const selection = observer.plugin(activeItem)('.slide', (current, previous) => {
 | --- | --- | --- |
 | `loadMore` | One marker element and `{ loadPage, onError }`. `loadPage(signal)` returns a boolean or a promise of one. | `{ load, stop }`. `load()` shares active work. `stop()` removes the watch and aborts pending work. |
 | `pauseMedia` | Video selector, element, or iterable and optional `{ pauseWhenHidden }`. The option defaults to `true`. | Cleanup for the watches and their presentation listeners. |
-| `liveTargets` | One subtree, a selector, and optional watch options plus `getKey(element)` for recycled rows. | Cleanup for the DOM and visibility observers. |
+| `liveTargets` | One subtree, a selector, and optional watch options plus `getKey(element)` and `attributeFilter`. | Cleanup for the DOM and visibility observers. |
 | `pauseAnimations` | Targets and optional `{ getAnimations }`. | Cleanup for the watches and for animations paused by the helper. |
 | `viewBudget` | Targets and `{ run, limit?, onError? }`. The default limit is two. | Cleanup and abort for active slots. |
 | `exposureBatch` | Targets and `{ onBatch, maxSize?, delay? }`. The defaults are 20 entries and 500 ms. | `{ flush, stop }` for pending batches. |

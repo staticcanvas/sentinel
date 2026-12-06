@@ -29,17 +29,29 @@ import {
 function element(attrs = {}, children = []) {
   const attributes = new Map(Object.entries(attrs));
   const classes = new Set();
+  const priorities = new Map();
+  const styleKey = (name) => name.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase());
   return {
     nodeType: 1,
     isConnected: true,
     id: attrs.id,
     dataset: { target: attrs['data-target'] },
-    style: {},
+    style: {
+      getPropertyValue(name) { return this[styleKey(name)] ?? ''; },
+      getPropertyPriority(name) { return priorities.get(name) ?? ''; },
+      setProperty(name, value, priority = '') {
+        this[styleKey(name)] = value;
+        priorities.set(name, priority);
+      },
+    },
     textContent: '',
     getAttribute: (name) => attributes.get(name) ?? null,
     setAttribute: (name, value) => attributes.set(name, value),
     removeAttribute: (name) => attributes.delete(name),
     querySelectorAll: () => children,
+    contains(target) {
+      return target === this || children.some((child) => child.contains?.(target));
+    },
     remove() {
       this.removed = true;
     },
@@ -433,7 +445,11 @@ test('activeItem batches ratio changes, keeps the selected item on ties, and cle
   const first = element();
   const second = element();
   const changes = [];
-  const selection = observer.plugin(activeItem)([first, second], (next) => changes.push(next));
+  const selection = observer.plugin(activeItem)([first, second], (next, previous) => {
+    previous?.removeAttribute('aria-current');
+    next?.setAttribute('aria-current', 'true');
+    changes.push(next);
+  });
   observers[0].emit(entry(first, 0.5), entry(second, 0.75));
   await Promise.resolve();
   assert.equal(selection.getActive(), second);
@@ -443,8 +459,18 @@ test('activeItem batches ratio changes, keeps the selected item on ties, and cle
   observers[0].emit(entry(second, 0.2));
   await Promise.resolve();
   assert.deepEqual(changes, [second, first]);
+  assert.equal(first.getAttribute('aria-current'), 'true');
+  selection.stop();
   selection.stop();
   assert.equal(selection.getActive(), null);
+  assert.equal(first.getAttribute('aria-current'), null);
+  assert.deepEqual(changes, [second, first, null]);
+  const disconnected = observer.plugin(activeItem)(first, (next) => changes.push(next));
+  observers[0].emit(entry(first, 1));
+  await Promise.resolve();
+  observer.disconnect();
+  assert.equal(disconnected.getActive(), null);
+  assert.deepEqual(changes, [second, first, null, first, null]);
 });
 
 test('default and old-path constructors preserve the Sentinel identity', () => {
@@ -1031,17 +1057,19 @@ test('debug overlays belong to their own instances and custom events preserve de
 test('waypoints and scroll sync respond to native visibility and ratio updates', (t) => {
   const section = element({ id: 'one' });
   const link = element({ href: '#one' });
-  const other = element({ href: '#two' });
+  const other = element({ href: '/elsewhere', 'aria-current': 'page' });
+  other.classList.add('active');
   const output = element();
   const { observers, entry } = browser(t, { 'nav a': [link, other], '#progress': [output] });
   const sentinel = new Sentinel();
   const highlight = sentinel.plugin(waypoints);
   assert.equal(highlight, sentinel.waypoints);
   assert.throws(() => sentinel.plugin(null), /must be a function/);
-  highlight(section);
+  highlight(section, { ariaCurrent: true });
   observers[0].emit(entry(section, 1));
   assert.equal(link.classList.contains('active'), true);
-  assert.equal(other.classList.contains('active'), false);
+  assert.equal(other.classList.contains('active'), true);
+  assert.equal(other.getAttribute('aria-current'), 'page');
   const updates = [];
   scrollSync(sentinel)(section, { target: '#progress', update: (...args) => updates.push(args) });
   observers[0].emit(entry(section, 0.3), entry(section, 0.7));
@@ -1056,7 +1084,9 @@ test('first-visible waypoints use target order, expose current location, and cle
   const options = element({ id: 'options' });
   const setupLink = element({ href: '#setup' });
   const optionsLink = element({ href: '#options' });
-  const { observers, entry } = browser(t, { 'nav a': [setupLink, optionsLink] });
+  const unrelated = element({ href: '#other', 'aria-current': 'page' });
+  unrelated.classList.add('active');
+  const { observers, entry } = browser(t, { 'nav a': [setupLink, optionsLink, unrelated] });
   const sentinel = new Sentinel();
   let entered = 0;
   sentinel.watch(setup, { enter() { entered++; } });
@@ -1077,27 +1107,73 @@ test('first-visible waypoints use target order, expose current location, and cle
   await Promise.resolve();
   assert.equal(setupLink.getAttribute('aria-current'), null);
   assert.equal(setupLink.classList.contains('active'), false);
+  assert.equal(unrelated.classList.contains('active'), true);
+  assert.equal(unrelated.getAttribute('aria-current'), 'page');
   assert.equal(observer.observed.has(setup), true);
 });
 
-test('spotlight and sticky manager restore prior inline styles on exit', (t) => {
+test('spotlight releases styles and visibility state when targets are removed', (t) => {
   const target = element();
   const other = element();
-  other.style.opacity = '0.8';
-  target.style.transform = 'translateY(3px)';
-  const { observers, entry } = browser(t, { '.item': [target, other], '.sticky': [target] });
+  other.style.setProperty('opacity', '0.8', 'important');
+  const { observers, entry } = browser(t, { '.item': [target, other] });
   const sentinel = new Sentinel();
+  const stop = spotlight(sentinel)('.item');
+  observers[0].emit(entry(target, 1));
+  assert.equal(other.style.opacity, '0.2');
+  sentinel.unwatch(target);
+  assert.equal(other.style.opacity, '0.8');
+  assert.equal(other.style.getPropertyPriority('opacity'), 'important');
+  observers[0].emit(entry(other, 1));
+  sentinel.disconnect();
+  stop();
+  assert.equal(other.style.opacity, '0.8');
+
   spotlight(sentinel)('.item');
   observers[0].emit(entry(target, 1));
   assert.equal(other.style.opacity, '0.2');
-  observers[0].emit(entry(target, 0));
+  sentinel.disconnect();
   assert.equal(other.style.opacity, '0.8');
-  stickyManager(sentinel)('.sticky', { shrink: true, scale: 0.9 });
-  observers[0].emit(entry(target, 1));
+  assert.equal(other.style.getPropertyPriority('opacity'), 'important');
+});
+
+test('sticky manager observes a separate shrink trigger and restores owned styles', (t) => {
+  const child = element();
+  const target = element({}, [child]);
+  const trigger = element({}, [target]);
+  target.style.setProperty('transform', 'translateY(3px)', 'important');
+  const { observers, entry, errors } = browser(t, { '.sticky': [target], '.trigger': [trigger] });
+  const sentinel = new Sentinel();
+  const sticky = stickyManager(sentinel);
+  assert.throws(() => sticky('.sticky', { shrink: true }), /separate trigger/);
+  assert.throws(() => sticky('.sticky', { shrink: true, trigger: child }), /separate trigger/);
+  const stop = sticky('.sticky', { shrink: true, scale: 0.9, trigger: '.trigger' });
+  assert.deepEqual([...observers[0].observed], [trigger]);
+  observers[0].emit(entry(trigger, 1));
   assert.equal(target.style.transform, 'scale(0.9)');
   assert.match(target.style.boxShadow, /20px/);
-  observers[0].emit(entry(target, 0));
+  observers[0].emit(entry(trigger, 0));
   assert.equal(target.style.transform, 'translateY(3px)');
+  assert.equal(target.style.getPropertyPriority('transform'), 'important');
+  observers[0].emit(entry(trigger, 1));
+  const replacement = sticky('.sticky', { shadow: false });
+  stop();
+  assert.equal(target.style.transform, 'translateY(3px)');
+  assert.equal(target.style.boxShadow, '');
+  assert.deepEqual([...observers[0].observed], [target]);
+  replacement();
+  sticky('.sticky');
+  observers[0].emit(entry(target, 1));
+  target.style.setProperty('box-shadow', 'none', 'important');
+  sentinel.disconnect();
+  assert.equal(target.style.transform, 'translateY(3px)');
+  assert.equal(target.style.boxShadow, 'none');
+  assert.equal(target.style.getPropertyPriority('box-shadow'), 'important');
+
+  sentinel.watch(target, { reset: () => sentinel.disconnect() });
+  sticky('.sticky');
+  assert.equal(observers[0].observed.size, 0);
+  assert.deepEqual(errors, []);
 });
 
 test('counter uses time-based frames and supports negative targets', (t) => {
@@ -1111,6 +1187,28 @@ test('counter uses time-based frames and supports negative targets', (t) => {
   assert.equal(target.textContent, '-10');
   nextFrame(200);
   assert.equal(target.textContent, '-20');
+  assert.equal(pendingFrameCount(), 0);
+});
+
+test('re-registering a counter cancels its old frames without letting old cleanup cancel the replacement', (t) => {
+  const target = element({ 'data-target': '100' });
+  const { observers, entry, nextFrame, pendingFrameCount } = browser(t);
+  const sentinel = new Sentinel();
+  const stopOld = sentinel.plugin(counterUp)(target, 1000);
+  observers[0].emit(entry(target, 1));
+  nextFrame(0);
+  target.setAttribute('data-target', '200');
+  const stopNew = sentinel.plugin(counterUp)(target, 100);
+  assert.equal(pendingFrameCount(), 0);
+  observers[0].emit(entry(target, 1));
+  stopOld();
+  assert.equal(pendingFrameCount(), 1);
+  nextFrame(10);
+  nextFrame(110);
+  assert.equal(target.textContent, '200');
+  nextFrame(1000);
+  assert.equal(target.textContent, '200');
+  stopNew();
   assert.equal(pendingFrameCount(), 0);
 });
 

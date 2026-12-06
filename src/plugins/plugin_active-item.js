@@ -8,7 +8,7 @@
  *
  * @typedef {object} ActiveItemController
  * @property {() => Element | null} getActive Most recently selected item.
- * @property {() => void} stop Release the selection and its watches.
+ * @property {() => void} stop Release the watches and notify when an active selection clears.
  */
 
 /**
@@ -70,11 +70,14 @@ export function activeItem(observer) {
     const unregister = observer['_onDisconnect'](stop);
 
     function stop() {
+      if (stopped) return;
       stopped = true;
       unregister();
       release();
       ratios.clear();
+      const previous = active;
       active = null;
+      if (previous) observer['_notify'](() => onChange(null, previous));
     }
     return { getActive: () => active, stop };
   };

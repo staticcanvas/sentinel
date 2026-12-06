@@ -12,6 +12,7 @@ const sources = [
   'sentinal.js',
   'sentinel.js',
   'adapters/logcad.js',
+  'plugins/inline-style.js',
   'plugins/plugins.js',
   'plugins/plugin_hysteresis.js',
   'plugins/plugin_lazy-sources.js',

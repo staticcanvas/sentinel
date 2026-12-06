@@ -34,7 +34,7 @@ const stopCounting = count('.counter', 800);
 // Call stopCounting() to cancel pending animation frames before unmounting.
 ~~~
 
-The returned cleanup and `sentinel.disconnect()` both cancel active animation frames. Reset the [live playground](../playground/) to run the one-shot demo again.
+Re-registering an element cancels its previous counter animation, including when you reuse a row for a different record. The returned cleanup cancels only its own animations. `sentinel.disconnect()` cancels all active counter animations on that instance. Reset the [live playground](../playground/) to run the one-shot demo again.
 
 ## Dwell
 
@@ -85,7 +85,7 @@ Use one target per meter to avoid multiple elements updating the same output. Se
 
 {{< signature "observer.plugin(waypoints)(targets, { nav?, active?, selection?, ariaCurrent? }?)" "WatchCleanup" >}}
 
-Use literal in-page links such as `href="#design"` with fragment names matching section IDs. The default `selection: 'last-entered'` highlights the last section that entered view. For document navigation, use `selection: 'first-visible'` with targets in document order so a later section in the same viewport does not take precedence. Set `ariaCurrent: true` to manage `aria-current="location"` on the matched links.
+Use literal in-page links such as `href="#design"` with fragment names matching section IDs. The default `selection: 'last-entered'` highlights the last section that entered view. For document navigation, use `selection: 'first-visible'` with targets in document order so a later section in the same viewport does not take precedence. Set `ariaCurrent: true` to manage `aria-current="location"` on links to the registered sections. Other navigation links keep their classes and accessibility attributes.
 
 ~~~html
 <nav aria-label="Article sections">
@@ -121,9 +121,9 @@ First-visible mode uses an independent watch, updates after each observation bat
 
 ## Spotlight
 
-{{< signature "observer.plugin(spotlight)(selector, { dimOpacity? }?)" "() => void" >}}
+{{< signature "observer.plugin(spotlight)(selector, { dimOpacity? }?)" "WatchCleanup" >}}
 
-`spotlight` dims out-of-view items while at least one matched item is inside the threshold. When none are inside, their original inline opacity is restored. Call the returned cleanup to restore opacity when tearing down the effect.
+`spotlight` dims out-of-view items while at least one matched item is inside the threshold. Removing a visible item updates the remaining group. When the last visible item leaves, affected elements recover their original inline opacity and priority. Use cleanup, its `unwatch(element)` method, or `sentinel.disconnect()` to release the plugin’s opacity changes.
 
 ~~~html
 <section aria-label="Gallery">
@@ -144,11 +144,12 @@ const stopSpotlight = sentinel.plugin(spotlight)('.gallery-frame', { dimOpacity:
 
 ## StickyManager
 
-{{< signature "observer.plugin(stickyManager)(selector, { shrink?, scale?, shadow? }?)" "() => void" >}}
+{{< signature "observer.plugin(stickyManager)(selector, { trigger?, shrink?, scale?, shadow? }?)" "WatchCleanup" >}}
 
-Set sticky positioning in CSS. The plugin observes the first element matched by the selector and applies a shadow or optional scale while it intersects the observation area. The returned cleanup restores the original inline transform and shadow.
+Set sticky positioning in CSS. The plugin styles the first element matched by the selector. It observes that element for shadow-only use by default. When you set `shrink: true`, pass a separate, unscaled `trigger` element or selector, such as a wrapper or marker. The trigger keeps its geometry while the banner scales. Cleanup and `sentinel.disconnect()` restore the inline declarations managed by the plugin.
 
 ~~~html
+<div id="banner-marker" aria-hidden="true"></div>
 <header class="section-banner">Build details</header>
 ~~~
 
@@ -170,7 +171,17 @@ const stopStyling = sentinel.plugin(stickyManager)('.section-banner', { shadow: 
 // Call stopStyling() to restore the original inline shadow and transform.
 ~~~
 
-If you need to detect exactly when a header becomes pinned, watch a separate marker at its original position.
+To scale a banner, add an unscaled marker outside it and pass the marker’s selector.
+
+~~~js
+const stopShrinking = sentinel.plugin(stickyManager)('.section-banner', {
+  trigger: '#banner-marker',
+  shrink: true,
+  scale: 0.9,
+});
+~~~
+
+Place the marker at the original position when you need to detect when a header becomes pinned.
 
 ## Write an installer
 
@@ -292,7 +303,7 @@ const stop = observer.plugin(hysteresis)('.preview', {
 | `scrollSync` | Targets and `{ target, update }`. The callback receives `(ratio, element, target)` | Uses the instance thresholds. Both options are required. |
 | `waypoints` | Targets and optional `{ nav, active, selection, ariaCurrent }` | `nav: 'nav a'`, `active: 'active'`, `selection: 'last-entered'`, `ariaCurrent: false` |
 | `spotlight` | Selector and optional `{ dimOpacity }` | `dimOpacity: 0.2` |
-| `stickyManager` | Selector for one element and optional `{ shrink, scale, shadow }` | `shrink: false`, `scale: 1`, `shadow: true` |
+| `stickyManager` | Selector for one element and optional `{ trigger, shrink, scale, shadow }` | `shrink: false`, `scale: 1`, `shadow: true`. Shrinking requires a separate trigger. |
 | `visibilityStore` | Targets. Returns `getSnapshot()`, `subscribe(listener)`, and `stop()`. | Uses the instance threshold. Empty until the first entry. |
 | `visibleTime` | Targets. Returns `getMilliseconds(element)` and `stop()`. | Counts only foreground intervals. |
 | `viewTask` | Targets and `{ run, onError? }`. | Uses the instance threshold; aborts on exit or cleanup. |

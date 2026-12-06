@@ -15,7 +15,8 @@
  * Configure watches and record identity for the live selector.
  *
  * @typedef {import('../sentinel.js').WatchOptions & {
- *   getKey?: (element: Element) => RecordKey
+ *   getKey?: (element: Element) => RecordKey,
+ *   attributeFilter?: readonly string[]
  * }} LiveTargetsOptions
  */
 /**
@@ -29,7 +30,7 @@
  * @returns {LiveTargetsHelper}
  */
 export function liveTargets(observer) {
-  return (root, selector, { getKey, ...options } = {}) => {
+  return (root, selector, { getKey, attributeFilter, ...options } = {}) => {
     /** @type {Map<Element, { key: RecordKey, release: WatchCleanup }>} */
     const watching = new Map();
     let active = true;
@@ -40,6 +41,7 @@ export function liveTargets(observer) {
 
     /** @param {Map<Element, RecordKey>} matches */
     function reconcile(matches) {
+      if (!active) return;
       for (const [element, { key, release }] of watching) {
         if (matches.has(element) && Object.is(key, matches.get(element))) continue;
         watching.delete(element);
@@ -56,7 +58,12 @@ export function liveTargets(observer) {
     const mutations = new MutationObserver(() => {
       if (active) reconcile(readMatches());
     });
-    mutations.observe(root, { childList: true, subtree: true, attributes: true });
+    mutations.observe(root, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: attributeFilter === undefined ? undefined : [...attributeFilter],
+    });
     const unregister = observer['_onDisconnect'](stop);
     try {
       reconcile(initial);
