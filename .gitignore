@@ -12,3 +12,6 @@
 .env*
 .npmrc
 /docs/data/changelog.json
+gx/
+rivet/
+context-source/
