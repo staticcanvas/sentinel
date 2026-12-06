@@ -6,18 +6,25 @@
 /** @typedef {string | Element | Iterable<Element> | null | undefined} Targets */
 /** @typedef {(element: Element, entry: IntersectionObserverEntry) => void} VisibilityCallback */
 /** @typedef {(element: Element, ratio: number, entry: IntersectionObserverEntry) => void} ProgressCallback */
+/** @typedef {(element: Element, reason: 'remove' | 'refresh') => void} WatchResetCallback */
 /**
  * @template [Result=void]
  * @typedef {(instance: Sentinal) => Result} Plugin
  */
 /** @typedef {ReturnType<typeof setTimeout>} PendingTimer */
 /**
+ * Stop all registrations from one watch call, or one target owned by that call.
+ * @typedef {(() => void) & { unwatch(element: Element): void }} WatchCleanup
+ */
+/**
  * @typedef {object} TargetState
  * @property {WatchOptions} opts
+ * @property {number} order
  * @property {number} delay
  * @property {string[]} enterClasses
  * @property {string[]} leaveClasses
  * @property {boolean} [visible]
+ * @property {boolean} [pendingVisibility]
  * @property {PendingTimer} [timer]
  */
 /**
@@ -32,11 +39,13 @@
  * @property {string} [addClass] Class present while visible.
  * @property {string} [inView] Class present while visible.
  * @property {string} [outView] Class present while outside the threshold.
- * @property {boolean} [once] Stop after the first entry.
+ * @property {boolean} [once] End this watch on the target after its first entry.
+ * @property {boolean} [independent=false] Add a separate watch alongside any existing watches. The default replaces the previous default watch.
  * @property {number} [delay] Milliseconds between targets in registration order.
  * @property {VisibilityCallback} [enter] Called on entry.
  * @property {VisibilityCallback} [leave] Called on exit.
  * @property {ProgressCallback} [progress] Called for each observer entry.
+ * @property {WatchResetCallback} [reset] Release per-target resources when observation ends or is recreated. A refreshed watch receives a fresh visibility sample.
  */
 /**
  * @typedef {object} SceneOptions
@@ -56,8 +65,10 @@ export class Sentinal {
       throw new Error('Sentinal requires IntersectionObserver in the current environment.');
     }
     this.config = { threshold: 0.25, root: null, rootMargin: '0px', debug: false, ...options };
-    /** @private @type {Map<Element, TargetState>} */
+    /** @private @type {Map<Element, Set<TargetState>>} */
     this.targets = new Map();
+    /** @private */
+    this.watchOrder = 0;
     /** @private @type {Set<PendingTimer>} */
     this.sceneTimers = new Set();
     /** @private @type {HTMLDivElement | undefined} */
@@ -70,39 +81,64 @@ export class Sentinal {
    * Register targets and return a function that cancels this registration.
    * @param {Targets} selector Elements to watch.
    * @param {WatchOptions} [opts] Visibility behavior.
-   * @returns {() => void} Stop watching targets still owned by this registration.
+   * @returns {WatchCleanup} Stop this call's registrations, with an unwatch method for a single owned target.
    */
   watch(selector, opts = {}) {
     const elements = this._resolveElements(selector);
+    if (elements.length) {
+      const observer = this.observer;
+      const queued = observer.takeRecords();
+      const lastOrder = this.watchOrder;
+      if (queued.length) queueMicrotask(() => this._handle(queued, observer, lastOrder));
+    }
     const options = { ...opts };
     const enterClasses =
       [options.addClass, options.inView].filter(Boolean).join(' ').match(/\S+/g) ?? [];
     const leaveClasses = options.outView?.match(/\S+/g) ?? [];
-    const registrations = elements.map((element, index) => {
-      const previous = this.targets.get(element);
-      if (previous) this.unwatch(element);
+    /** @type {Map<Element, TargetState>} */
+    const registrations = new Map();
+    elements.forEach((element, index) => {
+      const existing = this.targets.get(element);
+      /** @type {Set<TargetState>} */
+      const states = existing ?? new Set();
+      const previous = options.independent
+        ? registrations.get(element)
+        : Array.from(states).find((state) => !state.opts.independent);
+      /** @type {TargetState} */
       const state = {
         opts: options,
+        order: ++this.watchOrder,
         delay: Math.max(0, (options.delay ?? 0) * index),
         enterClasses,
         leaveClasses,
       };
-      this.targets.set(element, state);
+      states.add(state);
+      this.targets.set(element, states);
+      registrations.set(element, state);
+      if (existing) {
+        // Observing an already observed element is a no-op. Ask for a fresh sample.
+        this.observer.unobserve(element);
+      }
       this.observer.observe(element);
-      return state;
+      if (previous) this._removeWatch(element, previous);
     });
-    return () => {
-      elements.forEach((element, index) => {
-        if (this.targets.get(element) === registrations[index]) this.unwatch(element);
-      });
+    /** @param {Element} element Target owned by this watch call. */
+    const unwatch = (element) => {
+      const state = registrations.get(element);
+      if (!state) return;
+      registrations.delete(element);
+      this._removeWatch(element, state);
     };
+    return Object.assign(() => {
+      for (const element of registrations.keys()) unwatch(element);
+    }, { unwatch });
   }
 
   /**
    * Register class or callback effects.
    * @param {Targets} selector
    * @param {WatchOptions} [opts]
-   * @returns {() => void}
+   * @returns {WatchCleanup}
    */
   toggle(selector, opts = {}) {
     return this.watch(selector, opts);
@@ -112,7 +148,7 @@ export class Sentinal {
    * Register visibility callbacks.
    * @param {Targets} selector
    * @param {WatchOptions} [opts]
-   * @returns {() => void}
+   * @returns {WatchCleanup}
    */
   on(selector, opts = {}) {
     return this.watch(selector, opts);
@@ -122,7 +158,7 @@ export class Sentinal {
    * Run a callback on the first entry of each target.
    * @param {Targets} selector
    * @param {VisibilityCallback} callback
-   * @returns {() => void}
+   * @returns {WatchCleanup}
    */
   once(selector, callback) {
     return this.observeOnce(selector, { enter: callback });
@@ -132,34 +168,38 @@ export class Sentinal {
    * Observe each target through its first entry.
    * @param {Targets} selector
    * @param {WatchOptions} [opts]
-   * @returns {() => void}
+   * @returns {WatchCleanup}
    */
   observeOnce(selector, opts = {}) {
     return this.watch(selector, { ...opts, once: true });
   }
 
   /**
-   * Remove matching targets and cancel their pending transitions.
+   * Remove every watch on matching targets and cancel their pending transitions.
    * @param {Targets} selector
    * @returns {void}
    */
   unwatch(selector) {
     for (const element of this._resolveElements(selector)) {
-      clearTimeout(this.targets.get(element)?.timer);
+      const states = this.targets.get(element);
       this.targets.delete(element);
       this.observer.unobserve(element);
+      for (const state of states ?? []) this._resetTarget(element, state, 'remove');
     }
   }
 
   /** Cancel watches and pending scene work, and remove this instance’s debug guide. @returns {void} */
   disconnect() {
+    const targets = this.targets;
+    this.targets = new Map();
     this.observer.disconnect();
-    for (const state of this.targets.values()) clearTimeout(state.timer);
     for (const timer of this.sceneTimers) clearTimeout(timer);
-    this.targets.clear();
     this.sceneTimers.clear();
     this.overlay?.remove();
     this.overlay = undefined;
+    for (const [element, states] of targets) {
+      for (const state of states) this._resetTarget(element, state, 'remove');
+    }
   }
 
   /** Recreate observation for the currently watched elements. @returns {void} */
@@ -202,7 +242,7 @@ export class Sentinal {
    * Register targets with an interval between transitions.
    * @param {Targets} selector
    * @param {WatchOptions} [opts]
-   * @returns {() => void}
+   * @returns {WatchCleanup}
    */
   stagger(selector, opts = {}) {
     return this.watch(selector, opts);
@@ -213,7 +253,7 @@ export class Sentinal {
    * @param {Targets} selector
    * @param {string | WatchOptions} animation
    * @param {WatchOptions} [opts]
-   * @returns {() => void}
+   * @returns {WatchCleanup}
    */
   reveal(selector, animation, opts = {}) {
     return this.watch(
@@ -225,7 +265,7 @@ export class Sentinal {
   /**
    * Apply data-src, data-srcset, or data-bg on first entry.
    * @param {Targets} selector
-   * @returns {() => void}
+   * @returns {WatchCleanup}
    */
   lazyLoad(selector) {
     return this.once(selector, (element) => {
@@ -321,53 +361,112 @@ export class Sentinal {
     this.observer.disconnect();
     this.observer = next;
     this.config.threshold = threshold;
-    for (const [element, state] of this.targets) {
-      clearTimeout(state.timer);
-      state.timer = undefined;
-      next.observe(element);
-    }
     if (this.config.debug) this.debug();
+    for (const [element, states] of [...this.targets]) {
+      if (this.targets.get(element) !== states) continue;
+      next.observe(element);
+      for (const state of [...states]) {
+        if (this.targets.get(element) !== states || !states.has(state)) continue;
+        this._resetTarget(element, state, 'refresh');
+        if (this.observer !== next) return;
+      }
+    }
+  }
+
+  /**
+   * Remove one watch and release the native target when its last watch ends.
+   * @private
+   * @param {Element} element Target of the watch.
+   * @param {TargetState} state Registration to remove.
+   * @returns {void}
+   */
+  _removeWatch(element, state) {
+    const states = this.targets.get(element);
+    if (!states?.delete(state)) return;
+    if (!states.size) {
+      this.targets.delete(element);
+      this.observer.unobserve(element);
+    }
+    this._resetTarget(element, state, 'remove');
+  }
+
+  /**
+   * Release resources held by a watch and reinitialize watches that opt into resets.
+   * @private
+   * @param {Element} element Target being reset.
+   * @param {TargetState} state Registration being reset.
+   * @param {'remove' | 'refresh'} reason Why the registration is changing.
+   * @returns {void}
+   */
+  _resetTarget(element, state, reason) {
+    clearTimeout(state.timer);
+    state.timer = undefined;
+    const reset = state.opts.reset;
+    if (!reset) return;
+    state.visible = undefined;
+    this._notify(() => reset(element, reason));
   }
 
   /**
    * @private
    * @param {IntersectionObserverEntry[]} entries
    * @param {IntersectionObserver} observer
+   * @param {number} [lastOrder] Include only registrations made before this batch was queued.
    * @returns {void}
    */
-  _handle(entries, observer) {
+  _handle(entries, observer, lastOrder = this.watchOrder) {
     for (const entry of entries) {
       if (this.observer !== observer) return;
       const element = entry.target;
-      const state = this.targets.get(element);
-      if (!state) continue;
-      const { opts, delay } = state;
-      const { progress } = opts;
-      if (progress) {
-        this._notify(() => progress(element, entry.intersectionRatio, entry));
-        if (this.observer !== observer) return;
-        if (this.targets.get(element) !== state) continue;
-      }
-
+      const states = this.targets.get(element);
+      if (!states) continue;
       const visible =
-        entry.isIntersecting && entry.intersectionRatio >= this.observer.thresholds[0];
-      if (opts.once && state.timer !== undefined) continue;
-      clearTimeout(state.timer);
-      state.timer = undefined;
-      if (state.visible === visible) continue;
-      const apply = () => {
-        state.timer = undefined;
-        state.visible = visible;
-        for (const name of state.enterClasses) element.classList.toggle(name, visible);
-        for (const name of state.leaveClasses) element.classList.toggle(name, !visible);
-        if (opts.once && visible) this.unwatch(element);
-        const callback = visible ? opts.enter : opts.leave;
-        if (callback) this._notify(() => callback(element, entry));
-      };
-      // A pending one-shot entry survives later events. Initial exits do not reserve it.
-      if (delay && (!opts.once || visible)) state.timer = setTimeout(apply, delay);
-      else apply();
+        entry.isIntersecting && entry.intersectionRatio >= observer.thresholds[0];
+      for (const state of states) {
+        if (this.observer !== observer) return;
+        if (this.targets.get(element) !== states) break;
+        if (state.order > lastOrder) continue;
+        this._updateWatch(entry, observer, state, visible);
+      }
     }
+  }
+
+  /**
+   * Apply one observation to a registration that still owns its target.
+   * @private
+   * @param {IntersectionObserverEntry} entry Native observation sample.
+   * @param {IntersectionObserver} observer Observer which delivered the entry.
+   * @param {TargetState} state Watch receiving this sample.
+   * @param {boolean} visible Whether this sample meets the instance threshold.
+   * @returns {void}
+   */
+  _updateWatch(entry, observer, state, visible) {
+    const element = entry.target;
+    const { opts, delay } = state;
+    const { progress } = opts;
+    if (progress) {
+      this._notify(() => progress(element, entry.intersectionRatio, entry));
+      if (this.observer !== observer || !this.targets.get(element)?.has(state)) return;
+    }
+
+    if (state.timer !== undefined && (opts.once || state.pendingVisibility === visible)) return;
+    clearTimeout(state.timer);
+    state.timer = undefined;
+    if (state.visible === visible) return;
+    const apply = () => {
+      state.timer = undefined;
+      state.visible = visible;
+      for (const name of state.enterClasses) element.classList.toggle(name, visible);
+      for (const name of state.leaveClasses) element.classList.toggle(name, !visible);
+      if (opts.once && visible) this._removeWatch(element, state);
+      const callback = visible ? opts.enter : opts.leave;
+      if (callback) this._notify(() => callback(element, entry));
+    };
+    // A pending one-shot entry survives later events. Initial exits do not reserve it.
+    if (delay && (!opts.once || visible)) {
+      state.pendingVisibility = visible;
+      state.timer = setTimeout(apply, delay);
+    } else apply();
   }
 
   /**

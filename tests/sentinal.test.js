@@ -48,6 +48,7 @@ function browser(t, selectors = {}) {
         throw new RangeError('Invalid threshold');
       this.thresholds = thresholds.length ? thresholds.toSorted((a, b) => a - b) : [0];
       this.observed = new Set();
+      this.records = [];
       observers.push(this);
     }
     observe(target) {
@@ -58,6 +59,9 @@ function browser(t, selectors = {}) {
     }
     disconnect() {
       this.observed.clear();
+    }
+    takeRecords() {
+      return this.records.splice(0);
     }
     emit(...entries) {
       this.callback(entries, this);
@@ -109,6 +113,24 @@ test('default and old-path constructors preserve the Sentinal identity', () => {
   assert.throws(() => new Sentinal(), /requires IntersectionObserver/);
 });
 
+test('explicit re-registration observes appended cards without replacing sibling watches', (t) => {
+  const first = element();
+  const inserted = element();
+  const cards = [first];
+  const { observers, entry } = browser(t, { '.card': cards });
+  const feed = new Sentinal();
+  feed.watch('.card', { inView: 'visible' });
+  cards.push(inserted);
+  feed.refresh();
+  assert.equal(observers[1].observed.has(inserted), false);
+  const stopInserted = feed.watch(inserted, { inView: 'visible' });
+  observers[1].emit(entry(first, 1), entry(inserted, 1));
+  assert.equal(first.classList.contains('visible'), true);
+  assert.equal(inserted.classList.contains('visible'), true);
+  stopInserted();
+  assert.deepEqual([...observers[1].observed], [first]);
+});
+
 test('watches selectors and toggles each requested class at the threshold', (t) => {
   const card = element();
   const root = element();
@@ -148,6 +170,103 @@ test('cleanup functions affect only registrations they created', (t) => {
   current();
   assert.equal(observers[0].observed.size, 0);
   sentinal.watch(null)();
+});
+
+test('independent watches share an observer and survive default replacement and scoped cleanup', (t) => {
+  const card = element();
+  const other = element();
+  const { observers, entry } = browser(t);
+  const sentinal = new Sentinal();
+  const calls = [];
+  const original = sentinal.watch(card, { enter: () => calls.push('original') });
+  const sideEffect = sentinal.watch([card, other], {
+    independent: true,
+    addClass: 'visible',
+    enter: (target) => calls.push(target === card ? 'card' : 'other'),
+  });
+  const replacement = sentinal.observeOnce(card, { enter: () => calls.push('new default') });
+  original();
+  const [observer] = observers;
+  observer.emit(entry(card, 1), entry(other, 1));
+  assert.deepEqual(calls, ['card', 'new default', 'other']);
+  assert.deepEqual([...observer.observed], [other, card]);
+  assert.equal(observers.length, 1);
+  replacement();
+  sideEffect.unwatch(card);
+  assert.deepEqual([...observer.observed], [other]);
+  sentinal.unwatch(other);
+  assert.equal(observer.observed.size, 0);
+});
+
+test('already queued entries and callback mutations cannot reach new or removed watches', async (t) => {
+  const card = element();
+  const { observers, entry } = browser(t);
+  const sentinal = new Sentinal();
+  const hits = [];
+  sentinal.watch(card, { enter: () => hits.push('existing') });
+  const [observer] = observers;
+  observer.records.push(entry(card, 1));
+  sentinal.watch(card, {
+    independent: true,
+    progress(_target, ratio) {
+      hits.push(`progress ${ratio}`);
+      if (ratio === 1) {
+        removed();
+        sentinal.watch(card, { independent: true, enter: () => hits.push('added') });
+      }
+    },
+    enter: () => hits.push('independent'),
+  });
+  const removed = sentinal.observeOnce(card, {
+    independent: true,
+    enter: () => hits.push('removed'),
+  });
+  await Promise.resolve();
+  assert.deepEqual(hits, ['existing']);
+  observer.emit(entry(card, 1), entry(card, 0), entry(card, 0.75));
+  assert.deepEqual(hits, [
+    'existing', 'progress 1', 'independent', 'progress 0', 'existing', 'progress 0.75', 'independent',
+  ]);
+  observer.emit(entry(card, 1));
+  assert.deepEqual(hits.slice(-2), ['progress 1', 'added']);
+});
+
+test('adding a watch does not postpone a sibling transition and resets release both scopes', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const spacer = element();
+  const card = element();
+  const { observers, entry } = browser(t);
+  const sentinal = new Sentinal();
+  const hits = [];
+  const defaultWatch = sentinal.watch([spacer, card], {
+    delay: 100,
+    enter: () => hits.push('default'),
+    reset: (_target, reason) => hits.push(`default ${reason}`),
+  });
+  observers[0].emit(entry(card, 1));
+  t.mock.timers.tick(75);
+  const independent = sentinal.observeOnce([spacer, card], {
+    independent: true,
+    delay: 100,
+    enter: () => hits.push('one-shot'),
+    reset: (_target, reason) => hits.push(`one-shot ${reason}`),
+  });
+  observers[0].emit(entry(card, 1));
+  t.mock.timers.tick(25);
+  assert.deepEqual(hits, ['default']);
+  sentinal.refresh();
+  t.mock.timers.tick(100);
+  assert.deepEqual(hits, [
+    'default', 'default refresh', 'one-shot refresh', 'default refresh', 'one-shot refresh',
+  ]);
+  observers[1].emit(entry(card, 1));
+  defaultWatch.unwatch(card);
+  t.mock.timers.tick(100);
+  assert.deepEqual(hits.slice(-3), ['default remove', 'one-shot remove', 'one-shot']);
+  assert.equal(observers[1].observed.has(card), false);
+  independent();
+  sentinal.disconnect();
+  assert.deepEqual(hits.slice(-2), ['one-shot remove', 'default remove']);
 });
 
 test('refresh preserves current watches and ignores entries from the retired observer', (t) => {
