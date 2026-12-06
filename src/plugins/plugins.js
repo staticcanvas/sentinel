@@ -6,7 +6,11 @@ export { spotlight } from './plugin_spotlight.js';
 export { stickyManager } from './plugin_sticky-manager.js';
 export { waypoints } from './plugin_waypoints.js';
 
+export { visibilityStore } from './plugin_visibility-store.js';
+
 /** @typedef {import('./plugin_analytics.js').CountHelper} CountHelper */
+/** @typedef {import('./plugin_visibility-store.js').VisibilityStore} VisibilityStore */
+/** @typedef {import('./plugin_visibility-store.js').VisibilityStoreHelper} VisibilityStoreHelper */
 /** @typedef {import('./plugin_dwell.js').DwellHelper} DwellHelper */
 /** @typedef {import('./plugin_dwell.js').DwellOptions} DwellOptions */
 /** @typedef {import('./plugin_scrollSync.js').ScrollSyncOptions} ScrollSyncOptions */

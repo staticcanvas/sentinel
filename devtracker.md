@@ -163,7 +163,7 @@ Keep the current JavaScript modules, published entrypoints, and public helpers. 
 Keep the package root independent of plugins. Ship five additions through `/plugins` and five through `/plugins/extra`. Use the instance's observer where its configuration covers the plugin. Keep watches independent and verify cancellation, refresh, browser fallbacks, and typed package exports. Build, test, and merge each feature branch into `develop` after verification.
 
 - [x] 🟠 ✅ 9️⃣ **Observer efficiency and nested roots** — Avoid allocating a temporary watch array and read the threshold once per dispatch. Ignore malformed non-target values and forward native `scrollMargin`. A Node 24.18.0 microbenchmark with a mock observer, 3,000 targets, six independent watches per target, and 80 replacement passes measured 107.1 ms before and 101.4 ms after across nine timed runs per version.
-- [ ] 🟠 🌟 ⏳ 9️⃣ **VisibilityStore** — Expose a framework-neutral snapshot and subscription for visible elements.
+- [x] 🟠 🌟 ✅ 9️⃣ **VisibilityStore** — Expose a framework-neutral snapshot and subscription for visible elements.
 - [ ] 🟠 🌟 ⏳ 8️⃣ **VisibleTime** — Accumulate foreground exposure across multiple intervals.
 - [ ] 🟠 🌟 ⏳ 8️⃣ **ViewTask** — Provide an abortable working interval for each visible target.
 - [ ] 🟡 🌟 ⏳ 7️⃣ **LazySources** — Apply deferred picture and image source attributes in request-safe order.

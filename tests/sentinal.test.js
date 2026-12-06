@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import Sentinal, { Sentinal as Constructor } from '../src/sentinal.js';
 import PreviousPath from '../src/sentinel.js';
+import { visibilityStore } from '../src/plugins/plugins.js';
 import { loadMore, pauseMedia } from '../src/plugins/extra.js';
 import {
   counterUp,
@@ -133,6 +134,25 @@ function browser(t, selectors = {}) {
     pendingFrameCount: () => callbacks.size,
   };
 }
+
+test('visibilityStore caches snapshots, coalesces updates, and drops listeners on disconnect', async (t) => {
+  const { observers, entry } = browser(t);
+  const observer = new Sentinal();
+  const first = element();
+  const second = element();
+  const store = observer.plugin(visibilityStore)([first, second]);
+  const changes = [];
+  store.subscribe(() => changes.push(store.getSnapshot()));
+  assert.equal(store.getSnapshot(), store.getSnapshot());
+  observers[0].emit(entry(first, 1), entry(second, 1));
+  await Promise.resolve();
+  assert.deepEqual(changes, [[first, second]]);
+  assert.ok(Object.isFrozen(changes[0]));
+  observer.disconnect();
+  assert.deepEqual(store.getSnapshot(), []);
+  await Promise.resolve();
+  assert.equal(changes.length, 1);
+});
 
 test('default and old-path constructors preserve the Sentinal identity', () => {
   assert.equal(Sentinal, Constructor);

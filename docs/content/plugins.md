@@ -162,6 +162,20 @@ const stop = sentinal.plugin(markVisited)('article');
 
 Use [`independent: true`](../api/#independent-watches) in custom installers when their watches need to coexist with other effects on the same target. Return the cleanup from `watch()` so the caller can release that installer’s registrations.
 
+## VisibilityStore
+
+Read the currently visible elements from a cached snapshot. Subscribe once to get a notification after each batch of changes. Call `stop()` when the owning component unmounts.
+
+~~~js
+import { visibilityStore } from '@staticcanvas/sentinal/plugins';
+
+const store = observer.plugin(visibilityStore)('.card');
+const unsubscribe = store.subscribe(() => {
+  console.log(store.getSnapshot().length);
+});
+// On unmount, call unsubscribe() and store.stop().
+~~~
+
 ## API reference
 
 | Installer | Helper input | Defaults |
