@@ -375,6 +375,43 @@ test('waypoints track the first visible section in a docs panel in both scroll d
   await expect(nav.locator('[aria-current]')).toHaveCount(0);
 });
 
+test('liveTargets observes a new record in a recycled app row that still matches', async ({ page }) => {
+  await page.goto('/sentinel/');
+  await page.evaluate(async () => {
+    const [{ Sentinel }, { liveTargets }] = await Promise.all([
+      import('/sentinel/assets/library/sentinel.esm.js'),
+      import('/sentinel/assets/plugins/extra.js'),
+    ]);
+    document.body.innerHTML = [
+      '<button type="button">Publish draft</button>',
+      '<div id="feed" style="height:100px;overflow:auto"><article data-row="draft">Draft</article></div>',
+      '<output aria-label="Observed records"></output>',
+    ].join('');
+    const root = document.querySelector('#feed');
+    const row = root.firstElementChild;
+    const records = document.querySelector('output');
+    const observer = new Sentinel({ root });
+    observer.plugin(liveTargets)(root, '[data-row]', {
+      getKey: (element) => element.getAttribute('data-row'),
+      once: true,
+      enter(element) {
+        if (records.textContent) records.textContent += ', ';
+        records.textContent += element.getAttribute('data-row');
+      },
+    });
+    document.querySelector('button').addEventListener('click', () => {
+      row.dataset.row = 'published';
+      row.textContent = 'Published';
+    });
+  });
+  const records = page.getByRole('status', { name: 'Observed records' });
+  await expect(records).toHaveText('draft');
+  await page.locator('article').evaluate((row) => { row.setAttribute('data-highlight', 'yes'); });
+  await page.getByRole('button', { name: 'Publish draft' }).click();
+  await expect(records).toHaveText('draft, published');
+  await expect(page.locator('article')).toHaveText('Published');
+});
+
 test('the note-list recipe handles mounted, recycled, and removed rows', async ({ page }) => {
   await page.goto('/sentinel/recipes/#observe-a-dynamic-note-list');
   const recipe = await page.locator('pre').filter({ hasText: 'export function createNoteList' }).innerText();

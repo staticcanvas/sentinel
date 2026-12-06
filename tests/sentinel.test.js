@@ -268,7 +268,7 @@ test('hysteresis keeps the previous state in the gap and cleans up its native ob
   assert.deepEqual(events, ['enter', 'leave']);
 });
 
-test('liveTargets batches additions, removes unmatched targets, and stops on disconnect', (t) => {
+test('liveTargets reconciles membership and record keys, and stops on disconnect', (t) => {
   const { observers, entry } = browser(t);
   let mutate;
   let disconnected = false;
@@ -281,15 +281,26 @@ test('liveTargets batches additions, removes unmatched targets, and stops on dis
   const observer = new Sentinel();
   const first = element();
   const second = element();
+  const keys = new Map([[first, 'draft'], [second, 'preview']]);
   let matches = [first];
   const root = { querySelectorAll: () => matches };
   const entered = [];
-  observer.plugin(liveTargets)(root, '.result', { enter: (target) => entered.push(target) });
+  observer.plugin(liveTargets)(root, '.result', {
+    getKey: (target) => keys.get(target),
+    enter: (target) => entered.push(keys.get(target)),
+  });
   assert.deepEqual([...observers[0].observed], [first]);
   matches = [second];
   mutate();
   observers[0].emit(entry(first, 1), entry(second, 1));
-  assert.deepEqual(entered, [second]);
+  assert.deepEqual(entered, ['preview']);
+  mutate();
+  observers[0].emit(entry(second, 1));
+  assert.deepEqual(entered, ['preview']);
+  keys.set(second, 'published');
+  mutate();
+  observers[0].emit(entry(second, 1));
+  assert.deepEqual(entered, ['preview', 'published']);
   observer.disconnect();
   matches = [first];
   mutate();
