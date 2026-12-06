@@ -142,6 +142,9 @@ test('docs follow the system theme and keep an explicit choice across guides', a
 test('the splash title fits on one line across screen sizes', async ({ page }) => {
   await page.goto('/sentinal/');
   const title = page.getByRole('heading', { name: 'Sentinal.js', exact: true });
+  await expect(title).toHaveAttribute('id', 'page-title');
+  await expect(page.locator('.hero-copy .heading-anchor')).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Link to Watch an element' })).toHaveAttribute('href', '#watch-an-element');
   for (const width of [320, 375, 672, 673, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 850 });
     const fits = await title.evaluate((heading) => {

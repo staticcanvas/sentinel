@@ -3,5 +3,7 @@
     {{- with .url }}<a href="{{ . }}">{{ $.text }}</a>{{ else }}{{ .text }}{{ end -}}
     {{- with .suffix }}<span class="heading-suffix">{{ . }}</span>{{ end -}}
   </h{{ .level }}>
-  <a class="heading-anchor" href="#{{ .id }}" aria-label="Link to {{ .label }}"></a>
+  {{ if not .noAnchor }}
+    <a class="heading-anchor" href="#{{ .id }}" aria-label="Link to {{ .label }}"></a>
+  {{ end }}
 </div>

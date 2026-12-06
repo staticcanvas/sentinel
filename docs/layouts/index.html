@@ -1,7 +1,7 @@
 {{ define "main" }}
 <section class="home-hero">
   <div class="hero-copy">
-    {{ partial "doc-heading.html" (dict "level" 1 "id" "page-title" "text" .Site.Title "suffix" ".js" "label" (printf "%s.js" .Site.Title)) }}
+    {{ partial "doc-heading.html" (dict "level" 1 "id" "page-title" "text" .Site.Title "suffix" ".js" "noAnchor" true) }}
     <p class="doc-lead">{{ .Description }}</p>
     <div class="hero-actions">
       <a class="action action-primary" href="{{ "getting-started/" | relURL }}">Get started</a>
