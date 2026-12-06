@@ -1,0 +1,6 @@
+<div class="doc-heading">
+  <h{{ .level }} id="{{ .id }}" tabindex="-1"{{ with .class }} class="{{ . }}"{{ end }}>
+    {{- with .url }}<a href="{{ . }}">{{ $.text }}</a>{{ else }}{{ .text }}{{ end -}}
+  </h{{ .level }}>
+  <a class="heading-anchor" href="#{{ .id }}" aria-label="Link to {{ .label }}"></a>
+</div>

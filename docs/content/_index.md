@@ -1,6 +1,6 @@
 +++
 title = "Sentinal"
-description = "Use IntersectionObserver for visibility callbacks, scroll reveals, and lazy loading. Add opt-in plugins when you need more."
+description = "Sentinal uses IntersectionObserver for visibility callbacks, scroll reveals, and lazy loading. Optional plugins cover dwell timing, counters, and navigation highlighting."
 linkTitle = "Overview"
 +++
 

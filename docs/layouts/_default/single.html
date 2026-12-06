@@ -3,7 +3,7 @@
 {{ $hasToc := in $toc "<li>" }}
 <article class="doc-page{{ if $hasToc }} has-toc{{ end }}">
   <header class="doc-header">
-    <h1>{{ .Title }}</h1>
+    {{ partial "doc-heading.html" (dict "level" 1 "id" "page-title" "text" .Title "label" .Title) }}
     {{ with .Description }}<p class="doc-lead">{{ . }}</p>{{ end }}
   </header>
   {{ if $hasToc }}

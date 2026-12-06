@@ -1,7 +1,7 @@
 {{ with hugo.Data.releases.versions }}
   {{ range . }}
   <section class="release">
-    <h2><a href="{{ .release_url }}">{{ .name }}</a></h2>
+    {{ partial "doc-heading.html" (dict "level" 2 "id" (printf "release-%s" (anchorize .tag)) "text" .name "label" .name "url" .release_url) }}
     <p><a href="{{ .source_url }}">Tagged source</a></p>
     <ul>
       {{ range .assets }}

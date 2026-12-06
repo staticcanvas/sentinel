@@ -5,10 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="{{ .Description | default "Sentinal IntersectionObserver documentation and browser playground." }}">
   <title>{{ if .IsHome }}Sentinal documentation{{ else }}{{ .Title }} | Sentinal{{ end }}</title>
+  <link rel="stylesheet" href="{{ "assets/chroma-light.css" | relURL }}" media="not (prefers-color-scheme: dark)" data-code-theme="light">
+  <link rel="stylesheet" href="{{ "assets/chroma-dark.css" | relURL }}" media="(prefers-color-scheme: dark)" data-code-theme="dark">
   <script src="{{ "assets/theme.js" | relURL }}"></script>
   <link rel="stylesheet" href="{{ "assets/site.css" | relURL }}">
   <script type="module" src="{{ "assets/search.mjs" | relURL }}"></script>
   <script type="module" src="{{ "assets/code-copy.mjs" | relURL }}"></script>
+  <script type="module" src="{{ "assets/toc.mjs" | relURL }}"></script>
 </head>
 <body>
   <a class="skip" href="#content">Skip to content</a>

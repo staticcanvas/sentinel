@@ -1,7 +1,7 @@
 {{ define "main" }}
 <section class="home-hero">
   <div class="hero-copy">
-    <h1>Sentinal</h1>
+    {{ partial "doc-heading.html" (dict "level" 1 "id" "page-title" "text" .Site.Title "label" .Site.Title) }}
     <p class="doc-lead">{{ .Description }}</p>
     <div class="hero-actions">
       <a class="action action-primary" href="{{ "getting-started/" | relURL }}">Get started</a>
@@ -11,7 +11,7 @@
   <div class="home-example doc-content">{{ .Content }}</div>
 </section>
 <nav class="home-guides" aria-label="Documentation">
-  <h2>Documentation</h2>
+  {{ partial "doc-heading.html" (dict "level" 2 "id" "documentation" "text" "Documentation" "label" "Documentation") }}
   <ul class="guide-grid">
     {{ range site.Menus.main }}
       {{ with .Page }}

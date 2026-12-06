@@ -107,6 +107,8 @@ test('mobile pages expose navigation and usable controls without horizontal scro
   await expect(page.getByRole('heading', { name: 'Downloads' })).toBeVisible();
   await nav.getByRole('link', { name: 'Changelog' }).click();
   await expect(page.getByText('Establish Sentinal', { exact: false })).toBeVisible();
+  const contents = page.getByRole('complementary', { name: 'On this page' });
+  await expect(contents.getByRole('link', { name: 'Unreleased' })).toHaveAttribute('href', '#unreleased');
 });
 
 test('docs follow the system theme and keep an explicit choice across guides', async ({ page }) => {
@@ -188,6 +190,82 @@ test('recipes link to their examples and copy runnable code', async ({ page, con
     "const stop = sentinal.scene('#features', {"
   );
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+});
+
+test('heading links and the contents track fragment navigation and scrolling', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 1440, height: 860 });
+  await page.goto('/sentinal/recipes/#observe-a-dynamic-note-list');
+  const contents = page.getByRole('complementary', { name: 'On this page' });
+  const notes = page.getByRole('heading', { name: 'Observe a dynamic note list' });
+  const noteLink = contents.getByRole('link', { name: 'Observe a dynamic note list' });
+  const permalink = page.getByRole('link', { name: 'Link to Observe a dynamic note list' });
+  await expect(noteLink).toHaveAttribute('aria-current', 'location');
+  await expect(permalink).toHaveCSS('opacity', '1');
+  expect(await notes.evaluate((heading) =>
+    heading.getBoundingClientRect().top >= document.querySelector('.site-header').getBoundingClientRect().bottom
+  )).toBe(true);
+
+  const meter = page.getByRole('heading', { name: 'Use the visible ratio to update a meter' });
+  await meter.evaluate((heading) => heading.scrollIntoView());
+  const meterLink = contents.getByRole('link', { name: 'Use the visible ratio to update a meter' });
+  await expect(meterLink).toHaveAttribute('aria-current', 'location');
+  await expect(page).toHaveURL(/#observe-a-dynamic-note-list$/);
+  await expect(noteLink).not.toHaveAttribute('aria-current', 'location');
+
+  const meterPermalink = page.getByRole('link', { name: 'Link to Use the visible ratio to update a meter' });
+  await page.mouse.move(0, 0);
+  await expect(meterPermalink).toHaveCSS('opacity', '0');
+  await meter.hover();
+  await expect(meterPermalink).toHaveCSS('opacity', '1');
+  await meterPermalink.focus();
+  await meterPermalink.press('Enter');
+  await expect(page).toHaveURL(/#use-the-visible-ratio-to-update-a-meter$/);
+  await noteLink.click();
+  await expect(noteLink).toHaveAttribute('aria-current', 'location');
+  await page.goBack();
+  await expect(page).toHaveURL(/#use-the-visible-ratio-to-update-a-meter$/);
+  await expect(meterLink).toHaveAttribute('aria-current', 'location');
+
+  await page.setViewportSize({ width: 1440, height: 320 });
+  await page.getByRole('heading', { name: 'API reference' }).evaluate((heading) => heading.scrollIntoView());
+  const referenceLink = contents.getByRole('link', { name: 'API reference' });
+  await expect(referenceLink).toHaveAttribute('aria-current', 'location');
+  await expect.poll(() => contents.evaluate((panel) => panel.scrollTop)).toBeGreaterThan(0);
+  await expect(referenceLink).toBeInViewport();
+});
+
+test('cross-page motion follows the reduced-motion preference', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.addEventListener('pageswap', (event) => {
+      sessionStorage.setItem('docs-test-page-transition', String(Boolean(event.viewTransition)));
+    });
+  });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/sentinal/');
+  await expect(page.locator('html')).toHaveCSS('scroll-behavior', 'smooth');
+  await page.locator('.hero-actions').getByRole('link', { name: 'Get started' }).click();
+  await expect(page.getByRole('heading', { name: 'Get started' })).toBeVisible();
+  expect(await page.evaluate(() => sessionStorage.getItem('docs-test-page-transition'))).toBe('true');
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(page.locator('html')).toHaveCSS('scroll-behavior', 'auto');
+  await page.getByRole('navigation', { name: 'Documentation' }).getByRole('link', { name: 'Recipes' }).click();
+  await expect(page.getByRole('heading', { name: 'Recipes' })).toBeVisible();
+  expect(await page.evaluate(() => sessionStorage.getItem('docs-test-page-transition'))).toBe('false');
+});
+
+test('code tokens follow the system theme and the saved theme', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto('/sentinal/recipes/');
+  const example = page.locator('.code-example').filter({ hasText: 'sentinal.scene' });
+  const string = example.locator('.chroma .s1').first();
+  await expect(string).toHaveCSS('color', 'rgb(165, 214, 255)');
+  await page.getByRole('button', { name: 'Use light theme' }).click();
+  await expect(string).toHaveCSS('color', 'rgb(10, 48, 105)');
+  await page.reload();
+  await expect(string).toHaveCSS('color', 'rgb(10, 48, 105)');
+  await expect(page.locator('.chroma .nt').first()).toHaveCSS('color', 'rgb(5, 80, 174)');
 });
 
 test('the note-list recipe handles mounted, recycled, and removed rows', async ({ page }) => {
