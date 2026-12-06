@@ -26,6 +26,10 @@ sentinal.lazyLoad('img[data-src]');
 
 The package includes ESM, CommonJS, browser UMD bundles, source maps, and generated TypeScript declarations. Import optional ESM plugins from `@staticcanvas/sentinal/plugins`.
 
+`@staticcanvas/sentinal/plugins/dwell` imports only the dwell installer. Use it to mark a target as seen after it stays in view for a continuous interval in a visible tab.
+
+Use `@staticcanvas/sentinal/plugins/extra` to opt into experimental feed pagination and offscreen video pausing. These APIs may change before promotion to the stable collection.
+
 Use the [documentation and live playground](https://staticcanvas.github.io/sentinal/) to test threshold changes and inspect events.
 
 ## API reference

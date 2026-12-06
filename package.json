@@ -29,6 +29,30 @@
         "types": "./src/plugins/plugins.d.ts",
         "default": "./src/plugins/plugins.js"
       }
+    },
+    "./plugins/dwell": {
+      "import": {
+        "types": "./src/plugins/plugin_dwell.d.ts",
+        "default": "./src/plugins/plugin_dwell.js"
+      }
+    },
+    "./plugins/extra": {
+      "import": {
+        "types": "./src/plugins/extra.d.ts",
+        "default": "./src/plugins/extra.js"
+      }
+    },
+    "./plugins/extra/load-more": {
+      "import": {
+        "types": "./src/plugins/plugin_load-more.d.ts",
+        "default": "./src/plugins/plugin_load-more.js"
+      }
+    },
+    "./plugins/extra/pause-media": {
+      "import": {
+        "types": "./src/plugins/plugin_pause-media.d.ts",
+        "default": "./src/plugins/plugin_pause-media.js"
+      }
     }
   },
   "author": {

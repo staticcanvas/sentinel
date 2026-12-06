@@ -2,8 +2,10 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import Sentinal, { Sentinal as Constructor } from '../src/sentinal.js';
 import PreviousPath from '../src/sentinel.js';
+import { loadMore, pauseMedia } from '../src/plugins/extra.js';
 import {
   counterUp,
+  dwell,
   scrollSync,
   spotlight,
   stickyManager,
@@ -15,6 +17,7 @@ function element(attrs = {}, children = []) {
   const classes = new Set();
   return {
     nodeType: 1,
+    isConnected: true,
     id: attrs.id,
     dataset: { target: attrs['data-target'] },
     style: {},
@@ -39,6 +42,8 @@ function browser(t, selectors = {}) {
   const events = [];
   const callbacks = [];
   const errors = [];
+  const visibility = new EventTarget();
+  const visibilityListeners = new Set();
   class Observer {
     constructor(callback, config) {
       this.callback = callback;
@@ -68,11 +73,20 @@ function browser(t, selectors = {}) {
     }
   }
   const document = {
+    hidden: false,
     querySelector: (selector) => selectors[selector]?.[0] ?? null,
     querySelectorAll: (selector) => selectors[selector] ?? [],
     createElement: () => element(),
     body: { append: (overlay) => overlays.push(overlay) },
     dispatchEvent: (event) => events.push(event),
+    addEventListener(type, listener) {
+      visibilityListeners.add(listener);
+      visibility.addEventListener(type, listener);
+    },
+    removeEventListener(type, listener) {
+      visibilityListeners.delete(listener);
+      visibility.removeEventListener(type, listener);
+    },
   };
   const globals = {
     IntersectionObserver: Observer,
@@ -103,6 +117,11 @@ function browser(t, selectors = {}) {
     events,
     entry,
     errors,
+    visibilityListeners,
+    setHidden(hidden) {
+      document.hidden = hidden;
+      visibility.dispatchEvent(new Event('visibilitychange'));
+    },
     nextFrame: (time) => callbacks.shift()(time),
   };
 }
@@ -111,6 +130,231 @@ test('default and old-path constructors preserve the Sentinal identity', () => {
   assert.equal(Sentinal, Constructor);
   assert.equal(PreviousPath, Constructor);
   assert.throws(() => new Sentinal(), /requires IntersectionObserver/);
+});
+
+test('dwell counts a continuous foreground interval once for each target', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const first = element();
+  const second = element();
+  const { observers, entry, setHidden, visibilityListeners } = browser(t);
+  const sentinal = new Sentinal({ threshold: 0.5 });
+  const hits = [];
+  sentinal.plugin(dwell)([first, second], {
+    duration: 100,
+    onDwell: (target, sample) => hits.push([target, sample]),
+  });
+  const [observer] = observers;
+  observer.emit(entry(first, 0.75));
+  t.mock.timers.tick(60);
+  observer.emit(entry(first, 0.4));
+  t.mock.timers.tick(60);
+  assert.deepEqual(hits, []);
+
+  const firstVisible = entry(first, 0.6);
+  const secondVisible = entry(second, 0.9);
+  observer.emit(firstVisible);
+  t.mock.timers.tick(60);
+  setHidden(true);
+  observer.emit(secondVisible);
+  t.mock.timers.tick(200);
+  assert.deepEqual(hits, []);
+
+  setHidden(false);
+  t.mock.timers.tick(99);
+  assert.deepEqual(hits, []);
+  t.mock.timers.tick(1);
+  assert.deepEqual(hits, [[first, firstVisible], [second, secondVisible]]);
+  assert.equal(observer.observed.size, 0);
+  assert.equal(visibilityListeners.size, 0);
+  observer.emit(entry(first, 1));
+  t.mock.timers.tick(100);
+  assert.equal(hits.length, 2);
+});
+
+test('dwell releases timers on refresh, replacement, unwatch, and disconnect', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const target = element();
+  const { observers, entry, visibilityListeners } = browser(t);
+  const sentinal = new Sentinal();
+  const track = sentinal.plugin(dwell);
+  const hits = [];
+  const options = { onDwell: (value) => hits.push(value) };
+  track(target, options);
+  observers[0].emit(entry(target, 0.9));
+  t.mock.timers.tick(999);
+  sentinal.setThreshold(0.75);
+  t.mock.timers.tick(1);
+  assert.deepEqual(hits, []);
+  assert.equal(visibilityListeners.size, 0);
+  observers[1].emit(entry(target, 0.9));
+  t.mock.timers.tick(1000);
+  assert.deepEqual(hits, [target]);
+
+  const stale = track(target, options);
+  observers[1].emit(entry(target, 1));
+  const replacement = track(target, options);
+  stale();
+  t.mock.timers.tick(1000);
+  assert.equal(hits.length, 1);
+  assert.equal(observers[1].observed.has(target), true);
+  observers[1].emit(entry(target, 1));
+  replacement();
+  track(target, options);
+  observers[1].emit(entry(target, 1));
+  sentinal.unwatch(target);
+  track(target, options);
+  observers[1].emit(entry(target, 1));
+  sentinal.disconnect();
+  t.mock.timers.tick(1000);
+  assert.equal(hits.length, 1);
+  assert.equal(visibilityListeners.size, 0);
+});
+
+test('dwell rejects invalid intervals and skips targets detached before completion', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const target = element();
+  const { observers, entry, visibilityListeners } = browser(t);
+  const sentinal = new Sentinal();
+  const track = sentinal.plugin(dwell);
+  assert.throws(() => track(target, {}), TypeError);
+  for (const duration of [0, 1.5, NaN, Infinity, 2_147_483_648]) {
+    assert.throws(() => track(target, { duration, onDwell() {} }), RangeError);
+  }
+  assert.equal(observers[0].observed.size, 0);
+  track(target, { duration: 10, onDwell: () => assert.fail('target was removed') });
+  observers[0].emit(entry(target, 1));
+  target.isConnected = false;
+  t.mock.timers.tick(10);
+  assert.equal(observers[0].observed.size, 0);
+  assert.equal(visibilityListeners.size, 0);
+});
+
+test('loadMore joins concurrent requests, preserves its state on refresh, and stops at the last page', async (t) => {
+  const marker = element();
+  const { observers, entry } = browser(t);
+  const sentinal = new Sentinal();
+  const requests = [];
+  const pager = sentinal.plugin(loadMore)(marker, {
+    loadPage(signal) {
+      const page = Promise.withResolvers();
+      requests.push({ ...page, signal });
+      return page.promise;
+    },
+    onError: () => assert.fail('unexpected page failure'),
+  });
+
+  observers[0].emit(entry(marker, 1));
+  const first = pager.load();
+  assert.equal(pager.load(), first);
+  await Promise.resolve();
+  assert.equal(requests.length, 1);
+  observers[0].emit(entry(marker, 0), entry(marker, 1));
+  assert.equal(pager.load(), first);
+  requests[0].resolve(true);
+  await first;
+
+  sentinal.refresh();
+  observers[1].emit(entry(marker, 1));
+  await Promise.resolve();
+  assert.equal(requests.length, 1);
+  observers[1].emit(entry(marker, 0), entry(marker, 1));
+  const second = pager.load();
+  await Promise.resolve();
+  assert.equal(requests.length, 2);
+  requests[1].resolve(false);
+  await second;
+  assert.equal(requests[1].signal.aborted, false);
+  assert.equal(observers[1].observed.has(marker), false);
+  await pager.load();
+  assert.equal(requests.length, 2);
+});
+
+test('loadMore exposes errors for manual retry and aborts pending work on teardown', async (t) => {
+  const marker = element();
+  const { observers, entry } = browser(t);
+  const sentinal = new Sentinal();
+  const errors = [];
+  const request = Promise.withResolvers();
+  let signal;
+  const install = sentinal.plugin(loadMore);
+  assert.throws(() => install(null, { loadPage() {}, onError() {} }), TypeError);
+  const pager = install(marker, {
+    loadPage: (received) => {
+      if (!errors.length) throw new Error('retry required');
+      signal = received;
+      return request.promise;
+    },
+    onError: (error) => errors.push(error),
+  });
+  observers[0].emit(entry(marker, 1));
+  await pager.load();
+  assert.deepEqual(errors.map((error) => error.message), ['retry required']);
+  const retry = pager.load();
+  await Promise.resolve();
+  assert.equal(signal.aborted, false);
+  sentinal.disconnect();
+  assert.equal(signal.aborted, true);
+  await pager.load();
+  request.reject(new Error('aborted'));
+  await retry;
+  assert.equal(errors.length, 1);
+});
+
+test('pauseMedia respects presentation modes, reacts to visibility, and releases its listeners', (t) => {
+  const doc = Object.assign(new EventTarget(), {
+    hidden: false,
+    pictureInPictureElement: null,
+    fullscreenElement: null,
+  });
+  const video = Object.assign(new EventTarget(), element(), {
+    localName: 'video',
+    ownerDocument: doc,
+    getRootNode: () => doc,
+    paused: false,
+    pause() { this.paused = true; },
+  });
+  const other = element();
+  const { observers, entry } = browser(t, { '.feed': [video, other] });
+  const sentinal = new Sentinal();
+  const protect = sentinal.plugin(pauseMedia);
+  protect('.feed');
+  const [observer] = observers;
+  observer.emit(entry(video, 1), entry(other, 0));
+  assert.equal(video.paused, false);
+
+  doc.pictureInPictureElement = video;
+  observer.emit(entry(video, 0));
+  assert.equal(video.paused, false);
+  doc.pictureInPictureElement = null;
+  video.dispatchEvent(new Event('leavepictureinpicture'));
+  assert.equal(video.paused, true);
+  observer.emit(entry(video, 1));
+  assert.equal(video.paused, true);
+
+  video.paused = false;
+  doc.fullscreenElement = { contains: (target) => target === video };
+  doc.hidden = true;
+  doc.dispatchEvent(new Event('visibilitychange'));
+  assert.equal(video.paused, false);
+  doc.fullscreenElement = null;
+  doc.dispatchEvent(new Event('fullscreenchange'));
+  assert.equal(video.paused, true);
+  sentinal.disconnect();
+  video.paused = false;
+  doc.dispatchEvent(new Event('visibilitychange'));
+  video.dispatchEvent(new Event('leavepictureinpicture'));
+  assert.equal(video.paused, false);
+
+  protect(video, { pauseWhenHidden: false });
+  observer.emit(entry(video, 1));
+  doc.dispatchEvent(new Event('visibilitychange'));
+  assert.equal(video.paused, false);
+  video.webkitPresentationMode = 'picture-in-picture';
+  observer.emit(entry(video, 0));
+  assert.equal(video.paused, false);
+  video.webkitPresentationMode = 'inline';
+  video.dispatchEvent(new Event('webkitpresentationmodechanged'));
+  assert.equal(video.paused, true);
 });
 
 test('explicit re-registration observes appended cards without replacing sibling watches', (t) => {
@@ -267,6 +511,23 @@ test('adding a watch does not postpone a sibling transition and resets release b
   independent();
   sentinal.disconnect();
   assert.deepEqual(hits.slice(-2), ['one-shot remove', 'default remove']);
+});
+
+test('dwell completion leaves an independent visual watch active on the same target', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const card = element();
+  const { observers, entry } = browser(t);
+  const sentinal = new Sentinal();
+  let seen = false;
+  sentinal.plugin(dwell)(card, { duration: 10, onDwell: () => { seen = true; } });
+  sentinal.watch(card, { independent: true, inView: 'visible' });
+  observers[0].emit(entry(card, 1));
+  t.mock.timers.tick(10);
+  assert.equal(seen, true);
+  assert.equal(card.classList.contains('visible'), true);
+  assert.equal(observers[0].observed.has(card), true);
+  observers[0].emit(entry(card, 0));
+  assert.equal(card.classList.contains('visible'), false);
 });
 
 test('refresh preserves current watches and ignores entries from the retired observer', (t) => {

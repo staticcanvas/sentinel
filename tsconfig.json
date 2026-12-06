@@ -19,6 +19,7 @@
     "src/sentinal.js",
     "src/sentinel.js",
     "src/plugins/plugins.js",
+    "src/plugins/extra.js",
     "src/plugins/plugin_*.js"
   ],
   "exclude": [
