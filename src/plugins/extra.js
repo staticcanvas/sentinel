@@ -8,7 +8,12 @@ export { pauseAnimations } from './plugin_pause-animations.js';
 
 export { viewBudget } from './plugin_view-budget.js';
 
+export { exposureBatch } from './plugin_exposure-batch.js';
+
 /** @typedef {import('./plugin_load-more.js').LoadMoreController} LoadMoreController */
+/** @typedef {import('./plugin_exposure-batch.js').ExposureBatchOptions} ExposureBatchOptions */
+/** @typedef {import('./plugin_exposure-batch.js').ExposureBatchController} ExposureBatchController */
+/** @typedef {import('./plugin_exposure-batch.js').ExposureBatchHelper} ExposureBatchHelper */
 /** @typedef {import('./plugin_view-budget.js').ViewBudgetOptions} ViewBudgetOptions */
 /** @typedef {import('./plugin_view-budget.js').ViewBudgetHelper} ViewBudgetHelper */
 /** @typedef {import('./plugin_pause-animations.js').PauseAnimationsOptions} PauseAnimationsOptions */
