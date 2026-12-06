@@ -147,3 +147,13 @@ The existing Waypoints, ScrollSync, and Counter helpers cover section navigation
 The package root is the stable observation engine. The stable plugins stay opt-in under `/plugins`. The `/plugins/extra` entry and its individual subpaths identify experimental behavior and keep it independent from stable plugin imports.
 
 Promote an extra when it has a defined behavior contract, a documented teardown path, a typed consumer example, and repeatable tests for its target workflows and supported browser behavior. Add the stable export at promotion and retain the extra import as a compatibility alias. LoadMore needs experience with different pagination layouts and error recovery. PauseMedia needs playback checks across browsers and native fullscreen and Picture-in-Picture controls.
+
+### Epic · Simplify observation and support dynamic apps
+
+Keep the current JavaScript modules, published entrypoints, and public helpers. Teach `watch()` and its returned cleanup first. Preserve callback order, fresh samples for new watches, and the distinction between default and independent registrations.
+
+- [x] 🟠 🩹 ✅ 9️⃣ **Registration ownership** — Release each cleanup handle's target references on cleanup, removal, replacement, and one-shot completion. Share instance teardown between pending scene work and active counter animations.
+- [x] 🟠 🪲 ✅ 9️⃣ **Dwell and counter lifecycle** — Dwell coexists with a default watch in either registration order. Disconnect cancels active counter animations. Unit regressions cover both behaviors.
+- [x] 🟠 🪲 ✅ 8️⃣ **Offscreen playback** — Recheck visibility when playback starts. Inline video and offscreen restarts passed in Chromium, Firefox, and WebKit. Unit tests cover presentation exemptions. Native fullscreen and Picture-in-Picture controls remain part of the criteria for promoting PauseMedia.
+- [x] 🟠 🌟 ✅ 8️⃣ **Dynamic note-list recipe** — Show one observer for a scroll panel, explicit registration and cleanup for mounted and recycled rows, and app-owned seen state keyed by note ID. The browser test runs the published recipe in Chromium, Firefox, and WebKit.
+- [x] 🟡 ✅ 7️⃣ **API quick start** — Lead with the `watch()` lifecycle, group compatibility aliases in the API reference, and explain how browser apps register new nodes after mounting or hydration.

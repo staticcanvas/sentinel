@@ -26,7 +26,6 @@ Each target can have one default watch and any number of independent watches. Ca
 | Method | Behavior |
 | --- | --- |
 | `watch(targets, options?)` | Registers a watch for each target and returns a callable `WatchCleanup`. |
-| `on()`, `toggle()`, `stagger()` | Aliases for `watch()`. |
 | `once(targets, callback)` | Calls the callback once per target when it enters. |
 | `observeOnce(targets, options?)` | Applies watch options and stops after one entry. |
 | `reveal(targets, name, options?)` | Toggles `animate-<name>`. You can also pass a watch options object as the second argument. |
@@ -36,27 +35,26 @@ Each target can have one default watch and any number of independent watches. Ca
 | `refresh()` | Recreates the observer for current targets. Call `watch()` again to register new DOM nodes. |
 | `setThreshold(value)` | Recreates the observer with a new threshold. |
 | `debug(enable?)` | Toggles the viewport guide. |
-| `disconnect()` | Cancels watches and pending scene work and removes the guide. |
+| `disconnect()` | Cancels watches, pending scene work, and active counter animations. Removes the guide. |
 | `emit(name, detail?)` | Dispatches a `CustomEvent` on `document`. |
 | `plugin(install)` | Calls the installer with this instance and returns its typed result. |
 
+`on()`, `toggle()`, and `stagger()` are compatibility aliases for `watch()`. Use `watch()` when writing a new registration.
+
 ## Independent watches
 
-Use `independent: true` when a component needs its own effect on a target another component already watches. Both watches share the instance’s observer, root, and thresholds. In this browser module, the Dwell plugin marks cards as seen and a separate watch keeps their visibility class up to date.
+Use `independent: true` when a component needs its own effect on a target another component already watches. Both watches share the instance’s observer, root, and thresholds. Dwell registers independently by default, so the watch that sets the visibility class can register first.
 
 ~~~js
 import { Sentinal } from '@staticcanvas/sentinal';
 import { dwell } from '@staticcanvas/sentinal/plugins/dwell';
 
 const observer = new Sentinal({ threshold: 0.5 });
+const stopHighlight = observer.watch('.card', { inView: 'visible' });
 const stopDwell = observer.plugin(dwell)('.card', {
   onDwell(element) {
     element.classList.add('seen');
   },
-});
-const stopHighlight = observer.watch('.card', {
-  independent: true,
-  inView: 'visible',
 });
 
 // Call stopHighlight.unwatch(card) to release one card's highlight.

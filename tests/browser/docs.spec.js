@@ -190,6 +190,73 @@ test('recipes link to their examples and copy runnable code', async ({ page, con
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
 });
 
+test('the note-list recipe handles mounted, recycled, and removed rows', async ({ page }) => {
+  await page.goto('/sentinal/recipes/#observe-a-dynamic-note-list');
+  const recipe = await page.locator('pre').filter({ hasText: 'export function createNoteList' }).innerText();
+  await page.route('**/note-list-under-test.mjs', (route) => route.fulfill({
+    contentType: 'text/javascript',
+    body: recipe
+      .replace("'@staticcanvas/sentinal'", "'/sentinal/assets/library/sentinal.esm.js'")
+      .replace("'@staticcanvas/sentinal/plugins/dwell'", "'/sentinal/assets/plugins/plugin_dwell.js'"),
+  }));
+  await page.evaluate(async () => {
+    const { createNoteList } = await import('/sentinal/note-list-under-test.mjs');
+    const panel = document.createElement('ul');
+    panel.style.cssText = 'height: 120px; overflow: auto';
+    document.body.replaceChildren(panel);
+    const seen = new Set();
+    const notes = createNoteList(panel, seen);
+
+    function mount(id, note) {
+      const row = document.createElement('li');
+      row.id = id;
+      row.style.height = '60px';
+      panel.append(row);
+      notes.bindRow(row, note);
+      return row;
+    }
+
+    mount('original-note', { id: 'meeting', title: 'Meeting notes' });
+    window.noteListFixture = { panel, notes, seen, mount };
+  });
+  const original = page.locator('#original-note');
+  await expect(original).toHaveClass('in-view');
+  await expect(original).toHaveText('Meeting notes (seen)');
+
+  await page.evaluate(async () => {
+    const { panel, notes, mount } = window.noteListFixture;
+    const spacer = document.createElement('li');
+    spacer.style.height = '240px';
+    panel.append(spacer);
+    const row = mount('recycled-note', { id: 'draft', title: 'Draft' });
+    panel.scrollTop = panel.scrollHeight;
+    while (!row.classList.contains('in-view')) {
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+    }
+    notes.bindRow(row, { id: 'ideas', title: 'Ideas' });
+  });
+  const recycled = page.locator('#recycled-note');
+  await expect(recycled).toHaveClass('in-view');
+  await expect(recycled).toHaveText('Ideas (seen)');
+  await expect(original).not.toHaveClass('in-view');
+
+  const seen = await page.evaluate(() => {
+    const { panel, notes, seen, mount } = window.noteListFixture;
+    const row = document.querySelector('#recycled-note');
+    notes.unbindRow(row);
+    row.remove();
+    const remounted = mount('remounted-note', { id: 'meeting', title: 'Meeting notes' });
+    panel.scrollTop = panel.scrollHeight;
+    return { ids: [...seen], label: remounted.textContent };
+  });
+  expect(seen).toEqual({ ids: ['meeting', 'ideas'], label: 'Meeting notes (seen)' });
+  await expect(recycled).toHaveCount(0);
+  const remounted = page.locator('#remounted-note');
+  await expect(remounted).toHaveClass('in-view');
+  await page.evaluate(() => window.noteListFixture.notes.dispose());
+  await expect(remounted).not.toHaveClass('in-view');
+});
+
 test('a real scroll marker and a manual button share one feed request', async ({ page }) => {
   await page.goto('/sentinal/');
   await page.evaluate(async () => {
@@ -250,6 +317,10 @@ test('inline video pauses after scrolling out of its observer root', async ({ pa
   const video = page.locator('video');
   await expect(video).toHaveJSProperty('paused', false);
   await page.locator('#feed').evaluate((root) => { root.scrollTop = root.scrollHeight; });
+  await expect(video).toHaveJSProperty('paused', true);
+  await video.evaluate(async (element) => {
+    await element.play();
+  });
   await expect(video).toHaveJSProperty('paused', true);
   await page.locator('#feed').evaluate((root) => { root.scrollTop = 0; });
   await expect(video).toHaveJSProperty('paused', true);

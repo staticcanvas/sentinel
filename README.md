@@ -28,16 +28,10 @@ For a source build, run `bun install --frozen-lockfile` and `bun run build`. The
 import { Sentinal } from '@staticcanvas/sentinal';
 
 const sentinal = new Sentinal({ threshold: 0.4 });
-const stop = sentinal.watch('.card', {
-  inView: 'visible',
-  enter: (element) => element.dispatchEvent(new Event('revealed')),
-});
-
-sentinal.once('#intro', (element) => element.classList.add('seen'));
-sentinal.lazyLoad('img[data-src]');
+const stop = sentinal.watch('.card', { inView: 'visible' });
 ```
 
-Call `stop()` to cancel the card watch, or `sentinal.disconnect()` to dispose of the instance.
+Call `stop()` when the cards unmount and `sentinal.disconnect()` when the instance is no longer needed. In a dynamic app, pass each mounted element directly to `watch()` and keep its cleanup with the component. [Dynamic note-list recipe](https://staticcanvas.github.io/sentinal/recipes/#observe-a-dynamic-note-list)
 
 ## Development
 

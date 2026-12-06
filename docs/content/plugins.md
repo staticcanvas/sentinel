@@ -58,7 +58,7 @@ const stop = track('#summary', {
 // Call stop() when the article is removed.
 ~~~
 
-The callback runs once per target. Leaving view, hiding the tab, or refreshing the observer resets the interval. The callback receives the observer entry that made the target eligible. The instance’s root and margin define the observation area. Use a separate signal if you need to know whether someone read the content.
+The callback runs once per target. Leaving view, hiding the tab, or refreshing the observer resets the interval. Dwell can run alongside a regular watch. Starting Dwell again for the same element replaces its previous dwell interval. The callback receives the observer entry that made the target eligible. The instance’s root and margin define the observation area. Use a separate signal if you need to know whether someone read the content.
 
 Try holding the dwell target in view in the [playground](../playground/). Scroll away early to see the timer reset.
 

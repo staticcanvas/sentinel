@@ -78,7 +78,7 @@ const stop = observer.plugin(pauseMedia)('video[data-inline]');
 // Call stop() when removing the feed.
 ~~~
 
-Standard Picture-in-Picture and fullscreen, plus reported WebKit video presentation modes, are exempt while active. When playback returns inline, the helper rechecks visibility. Browser-owned playback modes that the page cannot detect need application-specific testing.
+The helper rechecks visibility when playback starts or returns inline. Standard Picture-in-Picture and fullscreen, plus reported WebKit video presentation modes, are exempt while active. Browser-owned playback modes that the page cannot detect need application-specific testing.
 
 ## API reference
 

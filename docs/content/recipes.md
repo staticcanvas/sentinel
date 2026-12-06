@@ -1,6 +1,6 @@
 +++
 title = "Recipes"
-description = "Build scroll reveals, preload assets, and observe nested scrolling panels with complete examples."
+description = "Build scroll reveals, preload assets, and observe mounted and recycled rows in scrolling panels."
 +++
 
 Each recipe uses a browser project with `@staticcanvas/sentinal` installed. Put the HTML in your page, the CSS in its stylesheet, and the JavaScript in its client-side module.
@@ -103,6 +103,89 @@ sentinal.watch(root.querySelectorAll('.log-summary'), { inView: 'is-visible' });
 ~~~
 
 Try changing the root threshold in the [live playground](../playground/) to see how it affects partially visible targets.
+
+## Observe a dynamic note list
+
+Create one observer with the scroll panel as its root. The app calls `bindRow()` after mounting a row and whenever a renderer reuses that element for another note. A half-second in view marks a note as seen. The app keys that state by note ID.
+
+~~~html
+<ul id="notes-panel" tabindex="0" aria-label="Notes"></ul>
+~~~
+
+~~~css
+#notes-panel { block-size: 12rem; overflow: auto; }
+#notes-panel li { min-block-size: 4rem; }
+#notes-panel .in-view { font-weight: bold; }
+~~~
+
+~~~js
+import { Sentinal } from '@staticcanvas/sentinal';
+import { dwell } from '@staticcanvas/sentinal/plugins/dwell';
+
+export function createNoteList(root, seen = new Set()) {
+  const visibility = new Sentinal({ root, threshold: 0.5 });
+  const trackDwell = visibility.plugin(dwell);
+  const cleanups = new Map();
+
+  function unbindRow(row) {
+    cleanups.get(row)?.();
+    cleanups.delete(row);
+    row.classList.remove('in-view');
+  }
+
+  function bindRow(row, note) {
+    unbindRow(row);
+    const render = () => {
+      row.textContent = seen.has(note.id) ? `${note.title} (seen)` : note.title;
+    };
+    render();
+
+    const stopWatch = visibility.watch(row, { inView: 'in-view' });
+    const stopDwell = seen.has(note.id) ? undefined : trackDwell(row, {
+      duration: 500,
+      onDwell() {
+        seen.add(note.id);
+        render();
+      },
+    });
+    cleanups.set(row, () => {
+      stopWatch();
+      stopDwell?.();
+    });
+  }
+
+  function dispose() {
+    for (const row of cleanups.keys()) unbindRow(row);
+    visibility.disconnect();
+  }
+
+  return { bindRow, unbindRow, dispose };
+}
+~~~
+
+Save the example as `note-list.js` and call it when the panel mounts.
+
+~~~js
+import { createNoteList } from './note-list.js';
+
+const panel = document.querySelector('#notes-panel');
+const notes = createNoteList(panel);
+const row = document.createElement('li');
+panel.append(row);
+notes.bindRow(row, { id: 'meeting', title: 'Meeting notes' });
+
+// When the renderer recycles this element:
+notes.bindRow(row, { id: 'ideas', title: 'Ideas' });
+
+// When the renderer removes the row:
+notes.unbindRow(row);
+row.remove();
+
+// When the panel closes:
+notes.dispose();
+~~~
+
+Keep the `seen` set in app state if it needs to survive a panel remount. Use a small marker near the heading as the observed target if a note is too tall to meet the threshold. Dwell records geometry and time in a visible tab. The app defines what counts as read.
 
 ## Use the visible ratio to update a meter
 

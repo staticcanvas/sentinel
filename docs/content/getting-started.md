@@ -42,13 +42,15 @@ Save the [browser ESM bundle](../assets/library/sentinal.esm.js) as `sentinal.es
 </html>
 ~~~
 
-## Toggle a class
+## Watch a target and clean up
 
 ```js
 import { Sentinal } from '@staticcanvas/sentinal';
 
 const sentinal = new Sentinal({ threshold: 0.25 });
-sentinal.watch('.feature', { inView: 'in-view', outView: 'out-of-view' });
+const stop = sentinal.watch('.feature', { inView: 'in-view' });
+
+// Call stop() when this feature is removed.
 ```
 
 Load a module after the target markup is available. Keep the content readable before observation starts and respect reduced motion in your styles.
@@ -63,7 +65,7 @@ inside.once('.sample', (element) => {
 });
 ```
 
-Pass an element reference or select only elements in that root. Call `unwatch(target)` to remove targets and `disconnect()` when disposing of the instance.
+Pass an element reference or select only elements in that root. Call `disconnect()` when disposing of the instance.
 
 ## Lazy loading
 
@@ -75,19 +77,21 @@ sentinal.lazyLoad('img[data-src], [data-bg]');
 
 ## Manage application lifecycle
 
-Create the observer after the host element mounts. Return its cleanup to the same lifecycle that created it. The cleanup stops observation and leaves any classes already applied to the DOM.
+Create the observer in the browser after the host element mounts or hydrates. Give each mounted element its own watch and call its cleanup when your renderer removes or reuses that element. Cleanup leaves previously applied classes on the element, so clear any transient classes before binding a recycled row.
 
 ```js
 import { Sentinal } from '@staticcanvas/sentinal';
 
-export function mountVisibility(host) {
-  const sentinal = new Sentinal();
-  sentinal.watch(host.querySelectorAll('[data-reveal]'), { inView: 'visible' });
-  return () => sentinal.disconnect();
+export function mountVisibility(panel) {
+  const sentinal = new Sentinal({ root: panel });
+  return {
+    watchRow: (row) => sentinal.watch(row, { inView: 'visible' }),
+    dispose: () => sentinal.disconnect(),
+  };
 }
 ```
 
-After replacing a component’s DOM nodes, register the new nodes with `watch()`. Use `refresh()` when the target elements stay the same and the observer needs to be recreated.
+Call `watchRow(row)` after the row mounts and use its return value as the row cleanup. Call `dispose()` when the panel unmounts. Selectors resolve when you call `watch()`. Use `refresh()` to recreate observation for the current targets. [Dynamic note-list recipe](../recipes/#observe-a-dynamic-note-list)
 
 ## API reference
 
