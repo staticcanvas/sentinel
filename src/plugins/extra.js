@@ -4,7 +4,11 @@ export { pauseMedia } from './plugin_pause-media.js';
 
 export { liveTargets } from './plugin_live-targets.js';
 
+export { pauseAnimations } from './plugin_pause-animations.js';
+
 /** @typedef {import('./plugin_load-more.js').LoadMoreController} LoadMoreController */
+/** @typedef {import('./plugin_pause-animations.js').PauseAnimationsOptions} PauseAnimationsOptions */
+/** @typedef {import('./plugin_pause-animations.js').PauseAnimationsHelper} PauseAnimationsHelper */
 /** @typedef {import('./plugin_live-targets.js').LiveTargetsOptions} LiveTargetsOptions */
 /** @typedef {import('./plugin_live-targets.js').LiveTargetsHelper} LiveTargetsHelper */
 /** @typedef {import('./plugin_load-more.js').LoadMoreHelper} LoadMoreHelper */

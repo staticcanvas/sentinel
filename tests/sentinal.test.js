@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import Sentinal, { Sentinal as Constructor } from '../src/sentinal.js';
 import PreviousPath from '../src/sentinel.js';
+import { pauseAnimations } from '../src/plugins/extra.js';
 import { liveTargets } from '../src/plugins/extra.js';
 import { hysteresis } from '../src/plugins/plugins.js';
 import { lazySources } from '../src/plugins/plugins.js';
@@ -283,6 +284,27 @@ test('liveTargets batches additions, removes unmatched targets, and stops on dis
   mutate();
   assert.equal(disconnected, true);
   assert.equal(observers[0].observed.size, 0);
+});
+
+test('pauseAnimations resumes only animations it paused and releases them on teardown', (t) => {
+  const { observers, entry } = browser(t);
+  const observer = new Sentinal();
+  const target = element();
+  const running = {
+    playState: 'running',
+    pause() { this.playState = 'paused'; },
+    play() { this.playState = 'running'; },
+  };
+  const ownedByUser = { playState: 'paused' };
+  observer.plugin(pauseAnimations)(target, { getAnimations: () => [running, ownedByUser] });
+  observers[0].emit(entry(target, 0));
+  assert.equal(running.playState, 'paused');
+  observers[0].emit(entry(target, 1));
+  assert.equal(running.playState, 'running');
+  observers[0].emit(entry(target, 0));
+  observer.disconnect();
+  assert.equal(running.playState, 'running');
+  assert.equal(ownedByUser.playState, 'paused');
 });
 
 test('default and old-path constructors preserve the Sentinal identity', () => {
