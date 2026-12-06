@@ -33,6 +33,7 @@
  * @property {number | number[]} [threshold=0.25] Observer threshold or thresholds.
  * @property {Element | Document | null} [root=null] Observer root.
  * @property {string} [rootMargin='0px'] Margin around the observer root.
+ * @property {string} [scrollMargin] Margin around nested scroll containers in supporting browsers.
  * @property {boolean} [debug=false] Show a viewport guide line.
  */
 /**
@@ -102,9 +103,15 @@ export class Sentinal {
       const existing = this.targets.get(element);
       /** @type {Set<WatchRegistration>} */
       const states = existing ?? new Set();
-      const previous = options.independent
-        ? registrations.get(element)
-        : Array.from(states).find((state) => !state.opts.independent);
+      let previous = registrations.get(element);
+      if (!previous && !options.independent && existing) {
+        for (const candidate of existing) {
+          if (!candidate.opts.independent) {
+            previous = candidate;
+            break;
+          }
+        }
+      }
       /** @type {WatchRegistration} */
       const state = {
         owner: registrations,
@@ -115,7 +122,7 @@ export class Sentinal {
         leaveClasses,
       };
       states.add(state);
-      this.targets.set(element, states);
+      if (!existing) this.targets.set(element, states);
       registrations.set(element, state);
       if (existing) {
         // Observing an already observed element is a no-op. Ask for a fresh sample.
@@ -362,11 +369,15 @@ export class Sentinal {
    * @returns {IntersectionObserver}
    */
   _createObserver(threshold) {
+    const { root, rootMargin, scrollMargin } = this.config;
+    /** @type {IntersectionObserverInit} */
+    const options = { threshold, root, rootMargin };
+    if (scrollMargin !== undefined) options.scrollMargin = scrollMargin;
     const observer = new IntersectionObserver(
       (entries) => {
         this._handle(entries, observer);
       },
-      { threshold, root: this.config.root, rootMargin: this.config.rootMargin }
+      options
     );
     return observer;
   }
@@ -438,13 +449,13 @@ export class Sentinal {
    * @returns {void}
    */
   _handle(entries, observer, lastOrder = this.watchOrder) {
+    const threshold = observer.thresholds[0];
     for (const entry of entries) {
       if (this.observer !== observer) return;
       const element = entry.target;
       const states = this.targets.get(element);
       if (!states) continue;
-      const visible =
-        entry.isIntersecting && entry.intersectionRatio >= observer.thresholds[0];
+      const visible = entry.isIntersecting && entry.intersectionRatio >= threshold;
       for (const state of states) {
         if (this.observer !== observer) return;
         if (this.targets.get(element) !== states) break;
@@ -517,10 +528,16 @@ export class Sentinal {
    */
   _resolveElements(selector) {
     if (typeof selector === 'string') return Array.from(document.querySelectorAll(selector));
-    if (selector && 'nodeType' in selector && selector.nodeType === 1)
+    const isObject = selector && (typeof selector === 'object' || typeof selector === 'function');
+    if (!isObject) return [];
+    if ('nodeType' in selector && selector.nodeType === 1)
       return [/** @type {Element} */ (selector)];
-    if (!selector || !(Symbol.iterator in selector)) return [];
-    return Array.from(selector).filter((element) => element?.nodeType === 1);
+    if (!(Symbol.iterator in selector) || typeof selector[Symbol.iterator] !== 'function') return [];
+    const elements = [];
+    for (const element of selector) {
+      if (element?.nodeType === 1) elements.push(element);
+    }
+    return elements;
   }
 }
 

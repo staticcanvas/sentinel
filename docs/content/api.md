@@ -17,6 +17,8 @@ The core exports both `Sentinal` and a default constructor. Imports work in ESM 
 
 At a threshold of `0.5`, a target enters when it intersects the root and at least half its area is visible. Arrays such as `[0.25, 0.5, 0.75]` give `progress` more opportunities to run. Enter and leave still use the lowest threshold, `0.25` in this example.
 
+Use `scrollMargin` to adjust clipping by nested scroll containers, for example `'0px 96px'` to observe items before they enter a horizontal carousel. Supporting browsers apply it in addition to `rootMargin`. Older browsers ignore the option. [Native scroll margin](https://developer.mozilla.org/en-US/docs/Web/API/IntersectionObserver/scrollMargin)
+
 ## Methods
 
 Targets can be a CSS selector, an element, or an iterable of elements. Selectors resolve against the document when you register or remove them. To scope targets to a panel, pass an element or the result of `panel.querySelectorAll()`.
