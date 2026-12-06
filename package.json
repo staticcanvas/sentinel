@@ -80,6 +80,7 @@
     "validate:release": "bun scripts/validate-release.mjs",
     "build:archives": "bun scripts/build-archives.mjs",
     "release:preview": "bun scripts/publish-github-release.mjs --preview",
+    "release:npm": "node scripts/publish-npm-manual.mjs",
     "prepublishOnly": "bun -e \"throw new Error('Publish from dist/sentinel after package validation.')\"",
     "test:coverage": "node -e \"require('node:fs').mkdirSync('coverage', { recursive: true })\" && node --test --experimental-test-coverage --test-coverage-include=\"src/**/*.js\" --test-coverage-lines=85 --test-coverage-branches=75 --test-reporter=spec --test-reporter=lcov --test-reporter-destination=stdout --test-reporter-destination=coverage/lcov.info tests/*.test.js",
     "test:e2e": "bun --bun playwright test",
