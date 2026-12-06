@@ -42,7 +42,7 @@ With actionlint 1.7.12, run `actionlint -ignore 'unexpected key "queue" for "con
 
 Update `package.json` and `jsr.jsonc` to the same version. Run `bun install` when dependencies change and commit the resulting `bun.lock`. During Rivet preparation, use `-SkipReadmeMetadata` to preserve the hand-maintained GitHub README header.
 
-Run the local checks before creating the matching `v<version>-release` tag. The validator checks the ZIP and tar.gz entries and compares their bytes with the staged bundles and source maps. The workflow publishes the validated staged package from `dist/sentinel/` and attaches the built bundles, source maps, archives, commit notes, and SHA-256 metadata to the GitHub release. Known registry versions are skipped on reruns.
+Run the local checks before creating the matching `v<version>-release` tag. The validator checks the ZIP and tar.gz entries and compares their bytes with the staged bundles and source maps. The workflow packs `dist/sentinel/` for npm, publishes the stage to JSR, and attaches the built bundles, source maps, archives, commit notes, and SHA-256 metadata to the GitHub release. On reruns, the npm step checks the published tarball integrity and the JSR step checks the published file list and checksums before skipping an existing version.
 
 ## Publish npm manually
 

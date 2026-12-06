@@ -43,6 +43,8 @@ jobs:
       image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
       options: --ipc=host
     steps:
+      - name: Install unzip for Bun setup
+        run: apt-get update && apt-get install -y --no-install-recommends unzip
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
@@ -139,11 +141,21 @@ jobs:
           npm install --global npm@11.16.0
           name="$(node -p 'require("./package.json").name')"
           version="$(node -p 'require("./package.json").version')"
-          if npm view "$name@$version" version --json > "$RUNNER_TEMP/npm-version.json" 2> "$RUNNER_TEMP/npm-error.txt"; then
-            node -e 'if (require(process.argv[1]) !== process.argv[2]) process.exit(1)' "$RUNNER_TEMP/npm-version.json" "$version"
-            echo "$name@$version is already published; skipping."
+          npm pack --ignore-scripts --json --pack-destination "$RUNNER_TEMP" > "$RUNNER_TEMP/npm-pack.json"
+          if npm view "$name@$version" version dist.integrity --json > "$RUNNER_TEMP/npm-version.json" 2> "$RUNNER_TEMP/npm-error.txt"; then
+            node --input-type=module - "$RUNNER_TEMP/npm-pack.json" "$RUNNER_TEMP/npm-version.json" "$version" <<'JS'
+          import assert from 'node:assert/strict';
+          import { readFileSync } from 'node:fs';
+          const [packFile, versionFile, version] = process.argv.slice(2);
+          const [pack] = JSON.parse(readFileSync(packFile, 'utf8'));
+          const published = JSON.parse(readFileSync(versionFile, 'utf8'));
+          assert.equal(published.version, version);
+          assert.equal(published['dist.integrity'], pack.integrity, 'npm already holds different bytes for this version.');
+          JS
+            echo "$name@$version is already published with matching integrity."
           elif node -e 'if (require(process.argv[1]).error?.code !== "E404") process.exit(1)' "$RUNNER_TEMP/npm-version.json"; then
-            npm publish --access public
+            archive="$(node -p 'require(process.argv[1])[0].filename' "$RUNNER_TEMP/npm-pack.json")"
+            npm publish "$RUNNER_TEMP/$archive" --access public
           else
             cat "$RUNNER_TEMP/npm-error.txt" >&2
             exit 1
@@ -155,7 +167,28 @@ jobs:
           status="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' \
             "https://api.jsr.io/scopes/staticcanvas/packages/sentinel/versions/$version")"
           case "$status" in
-            200) echo "JSR already has this version; skipping." ;;
+            200)
+              curl --fail --silent --show-error \
+                "https://jsr.io/@staticcanvas/sentinel/${version}_meta.json" \
+                --output "$RUNNER_TEMP/jsr-version.json"
+              node --input-type=module - "$RUNNER_TEMP/jsr-version.json" <<'JS'
+          import assert from 'node:assert/strict';
+          import { createHash } from 'node:crypto';
+          import { readdirSync, readFileSync } from 'node:fs';
+          import { join } from 'node:path';
+          const { manifest } = JSON.parse(readFileSync(process.argv[2], 'utf8'));
+          const files = readdirSync('.', { recursive: true, withFileTypes: true })
+            .filter((entry) => entry.isFile())
+            .map((entry) => join(entry.parentPath, entry.name));
+          assert.deepEqual(Object.keys(manifest).sort(), files.map((file) => '/' + file).sort(), 'JSR package file list differs.');
+          for (const file of files) {
+            const bytes = readFileSync(file);
+            const checksum = 'sha256-' + createHash('sha256').update(bytes).digest('hex');
+            assert.equal(manifest['/' + file].checksum, checksum, `JSR already holds different bytes for ${file}.`);
+          }
+          JS
+              echo "JSR already has this version with matching checksums."
+              ;;
             404) bun "$GITHUB_WORKSPACE/node_modules/jsr/dist/bin.js" publish --allow-dirty ;;
             *) echo "JSR version lookup failed with HTTP $status" >&2; exit 1 ;;
           esac
