@@ -61,6 +61,8 @@ Change the active repository, issues and homepage metadata in the package, and u
 
 Keep the project’s branding, package badges and registry names. Verify the actual logo/banner files. Replace obsolete GitLab runtime badges with Actions status or an equivalent output when an existing consumer needs one. For repeatable header migrations, use exact project matches, preserve styles and verify that a second preview produces no diff.
 
+For a new repository README, Foxinsearch provides a header layout with a centered project logo, name and one-line description, followed by separate rows for repository, distribution and documentation badges. Use the destination project’s logo and colors, and include badges for its actual distribution channels. Link the getting-started and API badges to tracked docs source so they open from the README before Pages deploys. Keep registry README content in `README-npm.md` with absolute documentation links because the staged package does not ship the docs source.
+
 If the library uses Rivet, set the correct provider and update its repo identity, assets and CI path scopes. Preview the installed wrapper’s behavior. If it regenerates obsolete GitLab README metadata, use its supported `-SkipReadmeMetadata` switch or fix the generator. Verify the separate Rivet bootstrap and the active Git credential helper where applicable. GX users can inspect the effective helper with `gx status`, check the selected token variable with `gx config`, and preview a helper change with `gx setup -TokenVar <ENV_VAR> -DryRun`. Keep tokens out of output and use a push dry run against the intended destination before the first authorized push.
 
 After the final release-prep pass, scan both READMEs and the generated artifacts for old project URLs, Pages hosts, Shields/Codecov endpoints, `/-/` links, obsolete CI variables and artifact references. Check the staged diff as well as the worktree. Keep one canonical changelog, usually `CHANGELOG.md`, and regenerate the docs projection with the writer whose schema the Hugo template actually reads. For instance, Hawk’s shortcode expects a `markdown` field. A Rivet `versions` projection uses a different schema. Inspect both the checked-in data and the rendered changelog after regeneration.
@@ -76,6 +78,10 @@ Build to `public/` and serve a preview that reproduces the actual production bas
 Use native fragment links for the table of contents, search results, and heading permalinks. Generate heading IDs in one place and reuse them in all three. Keep the IDs stable when editing a page that already has inbound links. Offset fragment targets by the sticky header so a heading remains visible after navigation.
 
 On wide layouts, keep the table of contents beside the article and let it scroll independently when it exceeds the viewport. On narrow layouts, place it above the article. Mark one current section with `aria-current="location"` as the reader scrolls. Scrolling should leave the URL and browser history untouched. The fragment changes when a reader follows a link. Show the heading’s `#` permalink on hover, keyboard focus, and touch layouts. Give the link a label that identifies its heading.
+
+Keep the active link visible by scrolling only the table-of-contents panel. Test the last section and deep links near the bottom, where a heading may never reach the sticky-header offset. Sentinel coalesces section updates with `requestAnimationFrame` and rechecks on resize, hash navigation and page restoration. It uses the built library for observer-driven docs controls while native links still work independently. For feature demos that run the library, serve the staged build and verify the example in the browser.
+
+The Sentinel splash keeps `Sentinel.js` as a semantic `h1`. Its heading partial suppresses the permalink for that title and gives the suffix its own spacing so it fits beside the title at narrow widths. The same project mark appears in the splash, navigation and favicon. Sentinel uses a black background for its OLED dark theme and retains the project accent. Its navigation icons have visible text or accessible names, including the theme and GitHub controls. Match these details to the destination project’s brand and test theme controls with the keyboard.
 
 Use native smooth scrolling and a short same-origin page transition when the browser supports them and the user allows motion. Keep normal links and document navigation. Test forward and back, hash links opened directly, keyboard activation, and reduced motion. Verify that the visible heading and the active table-of-contents entry refer to the same section.
 
@@ -97,6 +103,10 @@ hugo gen chromastyles --style=github-dark > docs/static/assets/chroma-dark.css
 ```
 
 Write instructions in terms of setup, input, behavior, and expected output. Use the project’s actual paths and commands. Avoid promotional claims and unsupported descriptions of speed or compatibility.
+
+For a plugin reference, give each installer a section with its import and signature, the options users need, a working example, and the cleanup contract. Use callouts for behavior that affects adoption, such as an experimental API or ownership of observers, styles or in-flight work.
+
+Sentinel’s dynamic-list recipe registers each mounted row and releases its watch on removal or reuse. LiveTargets offers a separate approach using `getKey(element)` to re-register the row when the renderer binds another record. Verify the static quick start and a realistic dynamic app flow with the public entry points, including teardown and row reuse where applicable. Sentinel’s browser suite also tests first-visible Waypoints against a scrollable guide panel, checking that `aria-current` updates in both directions and clears when no section qualifies. Record observed integration friction in the project tracker alongside the scenario and expected behavior.
 
 ### Search
 
@@ -127,7 +137,7 @@ Foxin Search mapped GitLab lint/build to Actions validation, GitLab Generic Regi
 Check the service settings alongside the code:
 
 - Set GitHub Pages’ source to **GitHub Actions** and permit the production branch in the `github-pages` environment. If Jekyll reports Liquid errors on Hugo templates, check the Pages source. Keep required checks, tag rules and the `release` environment aligned with the new workflow. [GitHub Pages configuration](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site#publishing-with-a-custom-github-actions-workflow)
-- For npm, match the package’s repository URL and configure the trusted publisher with the exact GitHub owner, repository, workflow filename including extension, and environment. Use a supported hosted runner and CLI. Enable direct publishing for a workflow that calls `npm publish`. Plan initial setup near the first authorized publish because unvalidated trust expires after two days under current npm rules. For a new package with no settings page, resolve first-publication bootstrap with the scope owner. [npm trusted publishing](https://docs.npmjs.com/trusted-publishers/)
+- For npm, match the package’s repository URL and configure the trusted publisher with the exact GitHub owner, repository, workflow filename including extension, and environment. Use a supported hosted runner and CLI. Enable direct publishing for a workflow that calls `npm publish`. Plan initial setup near the first authorized publish because unvalidated trust expires after two days under current npm rules. For a new package with no settings page, coordinate the [manual npm bootstrap](#manual-npm-bootstrap) with the scope owner. [npm trusted publishing](https://docs.npmjs.com/trusted-publishers/)
 - For JSR, link the GitHub repo in package settings and grant the publish job OIDC. Set **Readme Source** to **Readme** if the short registry README should appear on Overview. Module JSDoc can take precedence even when the correct README was published. Check the rendered Overview or `readmeSource` via `https://api.jsr.io/scopes/<scope>/packages/<name>`. [JSR publishing](https://jsr.io/docs/publishing-packages#publishing-from-github-actions) · [JSR README settings](https://github.com/jsr-io/jsr/blob/main/frontend/docs/packages.md#documentation)
 
 Verify current service requirements at implementation time. When a necessary setting is out of reach, report the exact repo, package, workflow or environment and the missing setting.
@@ -153,6 +163,40 @@ npm run docs:build
 6. **Finish the GitHub release.** Create or resume the draft for the tag after registry validation and publication, using its release ID and returned upload URL. Compare uploaded asset names, states, sizes and digests with the expected files. Retry incomplete uploads safely and surface conflicting bytes. Publish the draft only after the required attachments pass verification. Test the draft and interrupted-upload flow against a mock before relying on it for the first release.
 7. **Verify public output.** Check the Actions results and latest release marker, download the built archives and checksum metadata, and verify digests. Confirm the versioned npm and JSR README bytes and rendered summaries, applicable CDN assets and examples, and the live Pages site and search results at the actual project path. Check Downloads after the deployment that includes the newly published release.
 
+### Manual npm bootstrap
+
+Use this path for an authorized first npm publication when the package must exist before its trusted publisher can be configured. Select the intended release version and run the project’s applicable release checks first. In a staged project, the checkout manifest may be private or have a `prepublishOnly` guard. Build and pack the publishable stage, which has its own manifest and registry README.
+
+Sentinel exposes `scripts/publish-npm-manual.mjs` through Bun. From the repository root, build, run `check:package` against the default stage, and save the versioned `.tgz` in `dist/`.
+
+```sh
+bun run release:npm
+```
+
+Before rehearsing, look up the exact package and version with `npm view <name>@<version> version dist.integrity --registry=https://registry.npmjs.org/`. npm can reject an existing version even during a publish dry run. If the version already exists, compare its integrity with the saved tarball and continue with hosted setup when they match. Use a new release version if the contents differ. [npm publish reference](https://docs.npmjs.com/cli/v11/commands/npm-publish/#examples)
+
+Use the printed tarball path to rehearse the upload for an unpublished version. Substitute your release’s filename in this example.
+
+```sh
+npm publish ./dist/staticcanvas-sentinel-0.2.0.tgz --access public --registry=https://registry.npmjs.org/ --dry-run
+```
+
+Once the release is authorized, publish the reviewed archive.
+
+```sh
+npm publish ./dist/staticcanvas-sentinel-0.2.0.tgz --access public --registry=https://registry.npmjs.org/
+```
+
+With an active npm login for the package scope, `bun run release:npm --publish` builds and publishes in one command. It writes the archive before checking the login and uploads the exact bytes it packed. Use `--tag next` for a release intended for that dist-tag. The default is `latest`. Complete any npm authentication prompt in the terminal.
+
+To use the helper in another staged JavaScript library, run it from that library’s repository root. It reads the build script, package name and version from the root manifest and uses its `packageManager` field or npm by default. Set `--package-manager` to override that choice. The default stage is `dist/<unscoped-package-name>/`. For a stage at `dist/` itself, put the output elsewhere.
+
+```sh
+node /path/to/sentinel/scripts/publish-npm-manual.mjs --package-dir dist --output-dir release-artifacts
+```
+
+The helper checks that the staged manifest is publishable and matches the checkout’s name and version. It runs the repository’s `check:package` script for the default stage if defined. For a custom stage, run the destination project’s package checks against that directory before using `--publish`. Verify the published version and its integrity against the saved tarball, then complete the trusted publisher setup for future CI releases.
+
 ## 7. Report completion with evidence
 
 - List the changes, chosen search backend, target package/branch/tag identities, and an old-to-new CI and asset mapping if there was a prior pipeline.
@@ -165,4 +209,5 @@ The destination can implement this guide without copying files from the referenc
 
 - **Foxin Search** shows the streamlined layout, stage and artifact flow, and a Hugo site that searches its own content using Lunr. The `v0.4.1-release` reference has 15 uploaded assets. GitHub’s two automated source archives are listed separately by the API. Read `package.json`, `jsr.jsonc`, `vite.config.js`, `docs/hugo.toml`, `docs/layouts/home.json`, `docs/layouts/partials/search.html`, and `docs/static/assets/search.js`. For the release flow, see `.github/workflows/ci.yml`, `.github/release-body-template.md`, `tools/prepare-release.mjs`, `tools/publish-github-release.mjs`, and `tests/release.test.mjs`. [Foxin Search reference tree](https://github.com/staticcanvas/foxinsearch/tree/58996a5) · [GitHub release](https://github.com/staticcanvas/foxinsearch/releases/tag/v0.4.1-release) · [Docs site](https://staticcanvas.github.io/foxinsearch/)
 - **Hawk** shows Hugo with post-build Pagefind, the integrated palette, multi-entry builds, and fuller coverage/browser/release gates. Read `package.json`, `docs/layouts/_default/baseof.html`, `scripts/pagefind-index.mjs` and `.github/CI.md`; the staged README audit is also available. [Hawk reference tree](https://github.com/staticcanvas/hawk/tree/331992e) · [Staged README validation](https://github.com/staticcanvas/hawk/blob/60a26ce/scripts/check-package-readme.mjs)
+- **Sentinel** shows a Bun-driven manual npm bootstrap, a docs site that runs its own library, accessible visibility-driven navigation, and static and dynamic browser examples. [CI guide](../.github/CI.md) · [Release helper](../scripts/publish-npm-manual.mjs) · [Docs navigation](../docs/static/assets/toc.mjs) · [Browser recipes](../docs/content/recipes.md) · [Development tracker](../devtracker.md)
 - **Lume** shows GitHub Downloads metadata and hosted acceptance when migrating a repository with an existing release history. [Lume release](https://github.com/staticcanvas/lume/releases/tag/v0.38.0-release) · [Lume Downloads](https://staticcanvas.github.io/lume/downloads/)
