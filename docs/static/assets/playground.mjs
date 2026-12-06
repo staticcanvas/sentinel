@@ -5,6 +5,7 @@ const [{ Sentinel }, { counterUp, dwell }] = await Promise.all([
 ]);
 const root = document.querySelector('#observer-root');
 const slider = document.querySelector('#threshold');
+const resetButton = document.querySelector('#reset-playground');
 const thresholdValue = document.querySelector('#threshold-value');
 const visibility = document.querySelector('#visibility');
 const count = document.querySelector('#once-count');
@@ -71,5 +72,7 @@ slider.addEventListener('input', () => {
   thresholdValue.value = `${slider.value}%`;
   sentinel.setThreshold(Number(slider.value) / 100);
 });
-document.querySelector('#reset-playground').addEventListener('click', reset);
+resetButton.addEventListener('click', reset);
 reset();
+slider.disabled = false;
+resetButton.disabled = false;

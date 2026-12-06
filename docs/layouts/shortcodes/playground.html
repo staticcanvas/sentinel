@@ -1,8 +1,8 @@
 <div class="playground" data-playground data-module="{{ "assets/library/sentinel.esm.js" | relURL }}" data-plugins="{{ "assets/plugins/plugins.js" | relURL }}">
   <div class="playground-toolbar">
     <label for="threshold">Threshold <output id="threshold-value" for="threshold">50%</output></label>
-    <input type="range" id="threshold" min="0" max="90" step="5" value="50">
-    <button type="button" id="reset-playground">Reset</button>
+    <input type="range" id="threshold" min="0" max="90" step="5" value="50" disabled>
+    <button type="button" id="reset-playground" disabled>Reset</button>
   </div>
   <div class="playground-grid">
     <section class="viewport" id="observer-root" tabindex="0" aria-label="Scrollable observation viewport">

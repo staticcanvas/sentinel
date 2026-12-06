@@ -42,6 +42,7 @@ test('changing the real observer threshold re-evaluates a partially visible targ
 }) => {
   await page.goto('/sentinel/playground/');
   const slider = page.getByRole('slider', { name: /threshold/i });
+  await expect(slider).toBeEnabled();
   await slider.press('End');
   await expect(page.locator('#threshold-value')).toHaveText('90%');
   await page.locator('#observer-root').evaluate((root) => {
