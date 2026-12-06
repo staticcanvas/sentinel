@@ -188,6 +188,22 @@ console.log(tracker.getMilliseconds(document.querySelector('.article')));
 // Call tracker.stop() to end measurement.
 ~~~
 
+## ViewTask
+
+Start work when a target enters. The signal aborts on exit, refresh, or cleanup. Pass that signal to the operation and check it again before using the result.
+
+~~~js
+import { viewTask } from '@staticcanvas/sentinal/plugins';
+
+const stop = observer.plugin(viewTask)('[data-preview]', {
+  async run(element, signal) {
+    const response = await fetch(element.dataset.preview, { signal });
+    const text = await response.text();
+    if (!signal.aborted) element.textContent = text;
+  },
+});
+~~~
+
 ## API reference
 
 | Installer | Helper input | Defaults |

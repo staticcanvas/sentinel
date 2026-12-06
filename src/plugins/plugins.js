@@ -10,7 +10,11 @@ export { visibilityStore } from './plugin_visibility-store.js';
 
 export { visibleTime } from './plugin_visible-time.js';
 
+export { viewTask } from './plugin_view-task.js';
+
 /** @typedef {import('./plugin_analytics.js').CountHelper} CountHelper */
+/** @typedef {import('./plugin_view-task.js').ViewTaskOptions} ViewTaskOptions */
+/** @typedef {import('./plugin_view-task.js').ViewTaskHelper} ViewTaskHelper */
 /** @typedef {import('./plugin_visible-time.js').VisibleTimeTracker} VisibleTimeTracker */
 /** @typedef {import('./plugin_visible-time.js').VisibleTimeHelper} VisibleTimeHelper */
 /** @typedef {import('./plugin_visibility-store.js').VisibilityStore} VisibilityStore */

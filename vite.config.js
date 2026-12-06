@@ -12,6 +12,7 @@ const sources = [
   'sentinal.js',
   'sentinel.js',
   'plugins/plugins.js',
+  'plugins/plugin_view-task.js',
   'plugins/plugin_visible-time.js',
   'plugins/plugin_visibility-store.js',
   'plugins/extra.js',

@@ -165,7 +165,7 @@ Keep the package root independent of plugins. Ship five additions through `/plug
 - [x] 🟠 ✅ 9️⃣ **Observer efficiency and nested roots** — Avoid allocating a temporary watch array and read the threshold once per dispatch. Ignore malformed non-target values and forward native `scrollMargin`. A Node 24.18.0 microbenchmark with a mock observer, 3,000 targets, six independent watches per target, and 80 replacement passes measured 107.1 ms before and 101.4 ms after across nine timed runs per version.
 - [x] 🟠 🌟 ✅ 9️⃣ **VisibilityStore** — Expose a framework-neutral snapshot and subscription for visible elements.
 - [x] 🟠 🌟 ✅ 8️⃣ **VisibleTime** — Accumulate foreground exposure across multiple intervals.
-- [ ] 🟠 🌟 ⏳ 8️⃣ **ViewTask** — Provide an abortable working interval for each visible target.
+- [x] 🟠 🌟 ✅ 8️⃣ **ViewTask** — Provide an abortable working interval for each visible target.
 - [ ] 🟡 🌟 ⏳ 7️⃣ **LazySources** — Apply deferred picture and image source attributes in request-safe order.
 - [ ] 🟠 🌟 ⏳ 8️⃣ **Hysteresis** — Use separate entry and exit ratios to stabilize boundary effects.
 - [ ] 🟠 🌟 ⏳ 9️⃣ **LiveTargets** — Keep selector registrations in sync with a scoped DOM subtree.
