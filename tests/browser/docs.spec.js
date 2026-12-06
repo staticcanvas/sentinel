@@ -121,10 +121,16 @@ test('docs follow the system theme and keep an explicit choice across guides', a
   const github = page.getByRole('banner').getByRole('link', { name: 'Sentinal on GitHub' });
   await expect(github).toHaveAttribute('href', 'https://github.com/staticcanvas/sentinel');
   await expect(github.locator('svg')).toBeVisible();
-  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(24, 22, 21)');
+  const splash = page.getByRole('heading', { name: 'Sentinal.js', exact: true });
+  await expect(splash).toBeVisible();
+  await expect(splash.locator('.heading-suffix')).toHaveCSS('color', 'rgb(237, 170, 133)');
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(0, 0, 0)');
+  await expect(page.locator('.home-example pre.chroma')).toHaveCSS('background-color', 'rgb(10, 10, 10)');
   await theme.click();
   await expect(page.getByRole('button', { name: 'Use dark theme' }).locator('[data-theme-icon="dark"] svg')).toBeVisible();
   await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(251, 249, 246)');
+  await expect(splash.locator('.heading-suffix')).toHaveCSS('color', 'rgb(140, 64, 38)');
+  await expect(page.locator('.home-example pre.chroma')).toHaveCSS('background-color', 'rgb(247, 247, 247)');
   await page.locator('.hero-actions').getByRole('link', { name: 'Get started' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   const adjacent = page.getByRole('navigation', { name: 'Adjacent guides' });

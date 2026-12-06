@@ -1,15 +1,16 @@
 :root {
   color-scheme: light dark;
-  --bg: light-dark(#fbf9f6, #181615);
-  --surface: light-dark(#fffdfb, #211e1c);
-  --panel: light-dark(#f2ece6, #2b2521);
-  --line: light-dark(#d9d0c7, #483c35);
-  --text: light-dark(#29221e, #f4ede7);
-  --muted: light-dark(#63564e, #c8b9ae);
+  --bg: light-dark(#fbf9f6, #000);
+  --surface: light-dark(#fffdfb, #0c0c0c);
+  --panel: light-dark(#f2ece6, #151515);
+  --line: light-dark(#d9d0c7, #343434);
+  --text: light-dark(#29221e, #f4f4f4);
+  --muted: light-dark(#63564e, #bdbdbd);
   --accent: light-dark(#8c4026, #edaa85);
   --on-accent: light-dark(#fffaf5, #25150e);
   --active: light-dark(#f6e9df, #39291f);
-  --code-bg: light-dark(#fffdfa, #211d1a);
+  --code-bg: light-dark(#fffdfa, #0a0a0a);
+  --syntax-bg: light-dark(#f7f7f7, #0a0a0a);
   --radius: .45rem;
   --header-height: 4.25rem;
   --anchor-offset: calc(var(--header-height) + 1rem);
@@ -140,6 +141,7 @@ input[type='search'] { min-width: 0; width: 100%; }
   line-height: .98;
   letter-spacing: -.07em;
 }
+.home-hero .heading-suffix { color: var(--accent); font-size: .68em; font-weight: 650; }
 .hero-copy .doc-lead { max-width: 38ch; margin-top: 1.2rem; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: .65rem; margin-top: 1.4rem; }
 .action {
@@ -344,6 +346,7 @@ pre {
 }
 pre code { font: inherit; }
 .code-example pre { margin: 0; border: 0; border-radius: 0; }
+.highlight pre.chroma { background: var(--syntax-bg); }
 :not(pre) > code { padding: .08em .28em; border-radius: .2em; background: var(--panel); overflow-wrap: anywhere; }
 table { border-collapse: collapse; inline-size: 100%; font-size: .91rem; }
 th, td { text-align: start; vertical-align: top; padding: .65rem; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
