@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import Sentinal, { Sentinal as Constructor } from '../src/sentinal.js';
 import PreviousPath from '../src/sentinel.js';
+import { activeItem } from '../src/plugins/extra.js';
 import { exposureBatch } from '../src/plugins/extra.js';
 import { viewBudget } from '../src/plugins/extra.js';
 import { pauseAnimations } from '../src/plugins/extra.js';
@@ -352,6 +353,26 @@ test('exposureBatch flushes by count or delay and drops queued data on disconnec
   observer.disconnect();
   t.mock.timers.tick(20);
   assert.equal(batches.length, 2);
+});
+
+test('activeItem batches ratio changes, keeps the selected item on ties, and clears it on stop', async (t) => {
+  const { observers, entry } = browser(t);
+  const observer = new Sentinal({ threshold: [0.25, 0.5, 0.75] });
+  const first = element();
+  const second = element();
+  const changes = [];
+  const selection = observer.plugin(activeItem)([first, second], (next) => changes.push(next));
+  observers[0].emit(entry(first, 0.5), entry(second, 0.75));
+  await Promise.resolve();
+  assert.equal(selection.getActive(), second);
+  observers[0].emit(entry(first, 0.75));
+  await Promise.resolve();
+  assert.deepEqual(changes, [second]);
+  observers[0].emit(entry(second, 0.2));
+  await Promise.resolve();
+  assert.deepEqual(changes, [second, first]);
+  selection.stop();
+  assert.equal(selection.getActive(), null);
 });
 
 test('default and old-path constructors preserve the Sentinal identity', () => {

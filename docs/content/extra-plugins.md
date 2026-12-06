@@ -132,6 +132,20 @@ const impressions = observer.plugin(exposureBatch)('.item', {
 });
 ~~~
 
+## ActiveItem
+
+Select the element with the highest reported intersection ratio. Ties keep the current item when it is still eligible. Supply several native thresholds for finer samples. Selection updates after each batch and can be empty.
+
+~~~js
+import { activeItem } from '@staticcanvas/sentinal/plugins/extra';
+
+const selection = observer.plugin(activeItem)('.slide', (current, previous) => {
+  previous?.removeAttribute('aria-current');
+  current?.setAttribute('aria-current', 'true');
+});
+// Call selection.stop() when the carousel is removed.
+~~~
+
 ## API reference
 
 | Installer | Helper input | Return |

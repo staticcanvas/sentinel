@@ -10,7 +10,11 @@ export { viewBudget } from './plugin_view-budget.js';
 
 export { exposureBatch } from './plugin_exposure-batch.js';
 
+export { activeItem } from './plugin_active-item.js';
+
 /** @typedef {import('./plugin_load-more.js').LoadMoreController} LoadMoreController */
+/** @typedef {import('./plugin_active-item.js').ActiveItemController} ActiveItemController */
+/** @typedef {import('./plugin_active-item.js').ActiveItemHelper} ActiveItemHelper */
 /** @typedef {import('./plugin_exposure-batch.js').ExposureBatchOptions} ExposureBatchOptions */
 /** @typedef {import('./plugin_exposure-batch.js').ExposureBatchController} ExposureBatchController */
 /** @typedef {import('./plugin_exposure-batch.js').ExposureBatchHelper} ExposureBatchHelper */

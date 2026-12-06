@@ -18,6 +18,7 @@ const sources = [
   'plugins/plugin_visible-time.js',
   'plugins/plugin_visibility-store.js',
   'plugins/extra.js',
+  'plugins/plugin_active-item.js',
   'plugins/plugin_exposure-batch.js',
   'plugins/plugin_view-budget.js',
   'plugins/plugin_pause-animations.js',

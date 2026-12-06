@@ -172,4 +172,4 @@ Keep the package root independent of plugins. Ship five additions through `/plug
 - [x] 🟠 🌟 ✅ 7️⃣ **PauseAnimations** — Pause managed Web Animations while their targets are outside the observation area.
 - [x] 🟠 🌟 ✅ 8️⃣ **ViewBudget** — Limit how many visible targets can hold active work at a time.
 - [x] 🟠 🌟 ✅ 7️⃣ **ExposureBatch** — Qualify impressions and deliver them in bounded batches.
-- [ ] 🟠 🌟 ⏳ 8️⃣ **ActiveItem** — Select a target by its last sampled visible ratio with predictable tie-breaking.
+- [x] 🟠 🌟 ✅ 8️⃣ **ActiveItem** — Select a target by its last sampled visible ratio with predictable tie-breaking.
