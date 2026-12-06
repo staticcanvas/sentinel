@@ -27,6 +27,7 @@
  * @property {boolean} [pendingVisibility]
  * @property {PendingTimer} [timer]
  */
+/** @typedef {TargetState & { owner: Map<Element, WatchRegistration> }} WatchRegistration */
 /**
  * @typedef {object} SentinalOptions
  * @property {number | number[]} [threshold=0.25] Observer threshold or thresholds.
@@ -65,12 +66,12 @@ export class Sentinal {
       throw new Error('Sentinal requires IntersectionObserver in the current environment.');
     }
     this.config = { threshold: 0.25, root: null, rootMargin: '0px', debug: false, ...options };
-    /** @private @type {Map<Element, Set<TargetState>>} */
+    /** @private @type {Map<Element, Set<WatchRegistration>>} */
     this.targets = new Map();
     /** @private */
     this.watchOrder = 0;
-    /** @private @type {Set<PendingTimer>} */
-    this.sceneTimers = new Set();
+    /** @private @type {Set<() => void>} */
+    this.disconnectCleanups = new Set();
     /** @private @type {HTMLDivElement | undefined} */
     this.overlay = undefined;
     this.observer = this._createObserver(this.config.threshold);
@@ -95,17 +96,18 @@ export class Sentinal {
     const enterClasses =
       [options.addClass, options.inView].filter(Boolean).join(' ').match(/\S+/g) ?? [];
     const leaveClasses = options.outView?.match(/\S+/g) ?? [];
-    /** @type {Map<Element, TargetState>} */
+    /** @type {Map<Element, WatchRegistration>} */
     const registrations = new Map();
     elements.forEach((element, index) => {
       const existing = this.targets.get(element);
-      /** @type {Set<TargetState>} */
+      /** @type {Set<WatchRegistration>} */
       const states = existing ?? new Set();
       const previous = options.independent
         ? registrations.get(element)
         : Array.from(states).find((state) => !state.opts.independent);
-      /** @type {TargetState} */
+      /** @type {WatchRegistration} */
       const state = {
+        owner: registrations,
         opts: options,
         order: ++this.watchOrder,
         delay: Math.max(0, (options.delay ?? 0) * index),
@@ -125,9 +127,7 @@ export class Sentinal {
     /** @param {Element} element Target owned by this watch call. */
     const unwatch = (element) => {
       const state = registrations.get(element);
-      if (!state) return;
-      registrations.delete(element);
-      this._removeWatch(element, state);
+      if (state) this._removeWatch(element, state);
     };
     return Object.assign(() => {
       for (const element of registrations.keys()) unwatch(element);
@@ -188,15 +188,17 @@ export class Sentinal {
     }
   }
 
-  /** Cancel watches and pending scene work, and remove this instance’s debug guide. @returns {void} */
+  /** Cancel watches and pending instance work, and remove this instance’s debug guide. @returns {void} */
   disconnect() {
     const targets = this.targets;
+    const cleanups = this.disconnectCleanups;
     this.targets = new Map();
+    this.disconnectCleanups = new Set();
     this.observer.disconnect();
-    for (const timer of this.sceneTimers) clearTimeout(timer);
-    this.sceneTimers.clear();
     this.overlay?.remove();
     this.overlay = undefined;
+    for (const cleanup of cleanups) this._notify(cleanup);
+    cleanups.clear();
     for (const [element, states] of targets) {
       for (const state of states) this._resetTarget(element, state, 'remove');
     }
@@ -217,24 +219,28 @@ export class Sentinal {
     if (!children || !addClass) return () => {};
     /** @type {Set<PendingTimer>} */
     const timers = new Set();
+    /** @type {(() => void) | undefined} */
+    let unregister;
+    const cancelTimers = () => {
+      for (const timer of timers) clearTimeout(timer);
+      timers.clear();
+      unregister?.();
+      unregister = undefined;
+    };
     const stop = this.once(selector, (section) => {
       section.querySelectorAll(children).forEach((child, index) => {
+        if (!timers.size) unregister = this._onDisconnect(cancelTimers);
         const timer = setTimeout(() => {
-          this.sceneTimers.delete(timer);
           timers.delete(timer);
+          if (!timers.size) cancelTimers();
           child.classList.add(addClass);
         }, index * stagger);
-        this.sceneTimers.add(timer);
         timers.add(timer);
       });
     });
     return () => {
       stop();
-      for (const timer of timers) {
-        clearTimeout(timer);
-        this.sceneTimers.delete(timer);
-      }
-      timers.clear();
+      cancelTimers();
     };
   }
 
@@ -337,6 +343,20 @@ export class Sentinal {
   }
 
   /**
+   * Register active effects that can outlive their watch.
+   * @private
+   * @param {() => void} cleanup Release the active effect.
+   * @returns {() => void} Unregister the cleanup when the effect ends.
+   */
+  _onDisconnect(cleanup) {
+    const cleanups = this.disconnectCleanups;
+    cleanups.add(cleanup);
+    return () => {
+      cleanups.delete(cleanup);
+    };
+  }
+
+  /**
    * @private
    * @param {number | number[]} threshold
    * @returns {IntersectionObserver}
@@ -377,7 +397,7 @@ export class Sentinal {
    * Remove one watch and release the native target when its last watch ends.
    * @private
    * @param {Element} element Target of the watch.
-   * @param {TargetState} state Registration to remove.
+   * @param {WatchRegistration} state Registration to remove.
    * @returns {void}
    */
   _removeWatch(element, state) {
@@ -394,13 +414,16 @@ export class Sentinal {
    * Release resources held by a watch and reinitialize watches that opt into resets.
    * @private
    * @param {Element} element Target being reset.
-   * @param {TargetState} state Registration being reset.
+   * @param {WatchRegistration} state Registration being reset.
    * @param {'remove' | 'refresh'} reason Why the registration is changing.
    * @returns {void}
    */
   _resetTarget(element, state, reason) {
     clearTimeout(state.timer);
     state.timer = undefined;
+    if (reason === 'remove' && state.owner.get(element) === state) {
+      state.owner.delete(element);
+    }
     const reset = state.opts.reset;
     if (!reset) return;
     state.visible = undefined;
@@ -436,7 +459,7 @@ export class Sentinal {
    * @private
    * @param {IntersectionObserverEntry} entry Native observation sample.
    * @param {IntersectionObserver} observer Observer which delivered the entry.
-   * @param {TargetState} state Watch receiving this sample.
+   * @param {WatchRegistration} state Watch receiving this sample.
    * @param {boolean} visible Whether this sample meets the instance threshold.
    * @returns {void}
    */

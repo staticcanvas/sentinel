@@ -3,6 +3,9 @@
  * @module
  */
 
+/** @type {WeakMap<import('../sentinal.js').Sentinal, WeakMap<Element, import('../sentinal.js').WatchCleanup>>} */
+const registrations = new WeakMap();
+
 /**
  * @typedef {object} DwellOptions
  * @property {import('../sentinal.js').VisibilityCallback} onDwell Called once per target with the entry that made it eligible.
@@ -21,6 +24,7 @@
 /**
  * Install a one-shot dwell helper on an existing Sentinal instance.
  * Leaving the threshold, hiding the page, or refreshing observation resets elapsed time.
+ * A new dwell registration replaces the prior dwell for that target and leaves other watches active.
  *
  * @param {import('../sentinal.js').Sentinal} sentinal Instance whose root, margin, and thresholds apply.
  * @returns {DwellHelper} Register independent dwell intervals for a set of targets.
@@ -34,6 +38,9 @@
  * });
  */
 export function dwell(sentinal) {
+  const active = registrations.get(sentinal) ?? new WeakMap();
+  registrations.set(sentinal, active);
+
   /**
    * @typedef {object} PendingDwell
    * @property {IntersectionObserverEntry} entry Observer entry that made the target eligible.
@@ -88,7 +95,9 @@ export function dwell(sentinal) {
       }
     }
 
-    const stop = sentinal.watch(targets, {
+    const elements = sentinal['_resolveElements'](targets);
+    const stop = sentinal.watch(elements, {
+      independent: true,
       enter(element, entry) {
         if (!pending.size) document.addEventListener('visibilitychange', visibilityChanged);
         const state = { entry };
@@ -96,8 +105,16 @@ export function dwell(sentinal) {
         if (!document.hidden) start(element, state);
       },
       leave: remove,
-      reset: remove,
+      reset(element, reason) {
+        remove(element);
+        if (reason === 'remove' && active.get(element) === stop) active.delete(element);
+      },
     });
+    for (const element of elements) {
+      const previous = active.get(element);
+      active.set(element, stop);
+      if (previous !== stop) previous?.unwatch(element);
+    }
     return stop;
   };
 

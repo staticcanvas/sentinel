@@ -40,7 +40,8 @@ function browser(t, selectors = {}) {
   const observers = [];
   const overlays = [];
   const events = [];
-  const callbacks = [];
+  const callbacks = new Map();
+  let nextFrameId = 0;
   const errors = [];
   const visibility = new EventTarget();
   const visibilityListeners = new Set();
@@ -92,10 +93,12 @@ function browser(t, selectors = {}) {
     IntersectionObserver: Observer,
     document,
     matchMedia: () => ({ matches: false }),
-    requestAnimationFrame: (callback) => callbacks.push(callback),
-    cancelAnimationFrame: (id) => {
-      callbacks[id - 1] = () => {};
+    requestAnimationFrame(callback) {
+      const id = ++nextFrameId;
+      callbacks.set(id, callback);
+      return id;
     },
+    cancelAnimationFrame: (id) => callbacks.delete(id),
     reportError: (error) => errors.push(error),
   };
   for (const [name, value] of Object.entries(globals)) {
@@ -122,7 +125,12 @@ function browser(t, selectors = {}) {
       document.hidden = hidden;
       visibility.dispatchEvent(new Event('visibilitychange'));
     },
-    nextFrame: (time) => callbacks.shift()(time),
+    nextFrame(time) {
+      for (const [id, callback] of [...callbacks]) {
+        if (callbacks.delete(id)) callback(time);
+      }
+    },
+    pendingFrameCount: () => callbacks.size,
   };
 }
 
@@ -192,7 +200,9 @@ test('dwell releases timers on refresh, replacement, unwatch, and disconnect', (
 
   const stale = track(target, options);
   observers[1].emit(entry(target, 1));
-  const replacement = track(target, options);
+  const replacement = sentinal.plugin(dwell)(target, options);
+  t.mock.timers.tick(1000);
+  assert.equal(hits.length, 1);
   stale();
   t.mock.timers.tick(1000);
   assert.equal(hits.length, 1);
@@ -328,6 +338,17 @@ test('pauseMedia respects presentation modes, reacts to visibility, and releases
   doc.pictureInPictureElement = null;
   video.dispatchEvent(new Event('leavepictureinpicture'));
   assert.equal(video.paused, true);
+
+  video.paused = false;
+  video.dispatchEvent(new Event('playing'));
+  assert.equal(video.paused, true);
+  video.paused = false;
+  doc.pictureInPictureElement = video;
+  video.dispatchEvent(new Event('playing'));
+  assert.equal(video.paused, false);
+  doc.pictureInPictureElement = null;
+  video.dispatchEvent(new Event('leavepictureinpicture'));
+  assert.equal(video.paused, true);
   observer.emit(entry(video, 1));
   assert.equal(video.paused, true);
 
@@ -343,6 +364,7 @@ test('pauseMedia respects presentation modes, reacts to visibility, and releases
   video.paused = false;
   doc.dispatchEvent(new Event('visibilitychange'));
   video.dispatchEvent(new Event('leavepictureinpicture'));
+  video.dispatchEvent(new Event('playing'));
   assert.equal(video.paused, false);
 
   protect(video, { pauseWhenHidden: false });
@@ -513,21 +535,28 @@ test('adding a watch does not postpone a sibling transition and resets release b
   assert.deepEqual(hits.slice(-2), ['one-shot remove', 'default remove']);
 });
 
-test('dwell completion leaves an independent visual watch active on the same target', (t) => {
+test('dwell coexists with a default watch on the same target in either registration order', (t) => {
   t.mock.timers.enable({ apis: ['setTimeout'] });
-  const card = element();
+  const first = element();
+  const second = element();
   const { observers, entry } = browser(t);
   const sentinal = new Sentinal();
-  let seen = false;
-  sentinal.plugin(dwell)(card, { duration: 10, onDwell: () => { seen = true; } });
-  sentinal.watch(card, { independent: true, inView: 'visible' });
-  observers[0].emit(entry(card, 1));
+  const seen = [];
+  const track = sentinal.plugin(dwell);
+  const options = { duration: 10, onDwell: (element) => seen.push(element) };
+  sentinal.watch(first, { inView: 'visible' });
+  track([first, second], options);
+  sentinal.watch(second, { inView: 'visible' });
+  const [observer] = observers;
+  observer.emit(entry(first, 1), entry(second, 1));
+  assert.equal(first.classList.contains('visible'), true);
+  assert.equal(second.classList.contains('visible'), true);
   t.mock.timers.tick(10);
-  assert.equal(seen, true);
-  assert.equal(card.classList.contains('visible'), true);
-  assert.equal(observers[0].observed.has(card), true);
-  observers[0].emit(entry(card, 0));
-  assert.equal(card.classList.contains('visible'), false);
+  assert.deepEqual(seen, [first, second]);
+  assert.deepEqual(observer.observed, new Set([first, second]));
+  observer.emit(entry(first, 0), entry(second, 0));
+  assert.equal(first.classList.contains('visible'), false);
+  assert.equal(second.classList.contains('visible'), false);
 });
 
 test('refresh preserves current watches and ignores entries from the retired observer', (t) => {
@@ -717,7 +746,7 @@ test('spotlight and sticky manager restore prior inline styles on exit', (t) => 
 
 test('counter uses time-based frames and supports negative targets', (t) => {
   const target = element({ 'data-target': '-20' });
-  const { observers, entry, nextFrame } = browser(t);
+  const { observers, entry, nextFrame, pendingFrameCount } = browser(t);
   const sentinal = new Sentinal();
   counterUp(sentinal)(target, 200);
   observers[0].emit(entry(target, 1));
@@ -726,6 +755,32 @@ test('counter uses time-based frames and supports negative targets', (t) => {
   assert.equal(target.textContent, '-10');
   nextFrame(200);
   assert.equal(target.textContent, '-20');
+  assert.equal(pendingFrameCount(), 0);
+});
+
+test('disconnect cancels counter frames after their one-shot watches have ended', (t) => {
+  const first = element({ 'data-target': '20' });
+  const second = element({ 'data-target': '40' });
+  const { observers, entry, nextFrame, pendingFrameCount } = browser(t);
+  const sentinal = new Sentinal();
+  const count = sentinal.plugin(counterUp);
+  count([first, second], 200);
+  observers[0].emit(entry(first, 1), entry(second, 1));
+  nextFrame(0);
+  nextFrame(100);
+  assert.equal(observers[0].observed.size, 0);
+  assert.equal(pendingFrameCount(), 2);
+  sentinal.disconnect();
+  assert.equal(pendingFrameCount(), 0);
+  nextFrame(200);
+  assert.equal(first.textContent, '10');
+  assert.equal(second.textContent, '20');
+
+  const stop = count(first, 200);
+  observers[0].emit(entry(first, 1));
+  nextFrame(0);
+  stop();
+  assert.equal(pendingFrameCount(), 0);
 });
 
 test('scene cleanup cancels scheduled children without affecting another watch', (t) => {
@@ -742,4 +797,27 @@ test('scene cleanup cancels scheduled children without affecting another watch',
   t.mock.timers.tick(50);
   assert.ok(children.every((child) => !child.classList.contains('ready')));
   assert.equal(other.classList.contains('visible'), true);
+});
+
+test('ended watches release targets held by a retained cleanup handle', (t) => {
+  const completed = element();
+  const removed = element();
+  const replaced = element();
+  const released = element();
+  const remaining = element();
+  const { observers, entry } = browser(t);
+  const sentinal = new Sentinal();
+  const stop = sentinal.observeOnce([completed, removed, replaced, released, remaining]);
+  const [registration] = sentinal.targets.get(completed);
+  const { owner } = registration;
+
+  observers[0].emit(entry(completed, 1));
+  sentinal.unwatch(removed);
+  sentinal.watch(replaced);
+  stop.unwatch(released);
+  assert.deepEqual([...owner.keys()], [remaining]);
+
+  sentinal.disconnect();
+  assert.equal(owner.size, 0);
+  stop();
 });

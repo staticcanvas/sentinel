@@ -17,6 +17,18 @@ export function counterUp(sentinal) {
   const count = (targets, duration = 1200) => {
     let active = true;
     const frames = new Set();
+    /** @type {(() => void) | undefined} */
+    let unregister;
+    const release = () => {
+      unregister?.();
+      unregister = undefined;
+    };
+    const cancelFrames = () => {
+      active = false;
+      for (const id of frames) cancelAnimationFrame(id);
+      frames.clear();
+      release();
+    };
     const stop = sentinal.once(targets, (element) => {
       const value = element.getAttribute('data-target');
       const target = Number(value);
@@ -32,23 +44,23 @@ export function counterUp(sentinal) {
       /** @type {number | undefined} */
       let start;
       const queue = () => {
+        unregister ??= sentinal['_onDisconnect'](cancelFrames);
         const id = requestAnimationFrame((timestamp) => {
           frames.delete(id);
           if (!active) return;
           start ??= timestamp;
           const progress = Math.min((timestamp - start) / duration, 1);
           element.textContent = String(progress === 1 ? target : Math.trunc(target * progress));
-          if (progress < 1) queue();
+          if (active && progress < 1) queue();
+          if (!frames.size) release();
         });
         frames.add(id);
       };
       queue();
     });
     return () => {
-      active = false;
+      cancelFrames();
       stop();
-      frames.forEach((id) => cancelAnimationFrame(id));
-      frames.clear();
     };
   };
   Object.assign(sentinal, { counterUp: count });

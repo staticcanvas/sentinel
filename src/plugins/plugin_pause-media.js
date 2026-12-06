@@ -70,6 +70,7 @@ export function pauseMedia(sentinal) {
         const listeners = new AbortController();
         const options = { signal: listeners.signal };
         videos.set(video, { inside, listeners });
+        video.addEventListener('playing', pauseIfNeeded, options);
         video.addEventListener('leavepictureinpicture', pauseIfNeeded, options);
         video.addEventListener('webkitpresentationmodechanged', pauseIfNeeded, options);
         video.addEventListener('webkitendfullscreen', pauseIfNeeded, options);
