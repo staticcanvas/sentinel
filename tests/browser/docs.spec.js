@@ -403,3 +403,81 @@ test('inline video pauses after scrolling out of its observer root', async ({ pa
   await page.locator('#feed').evaluate((root) => { root.scrollTop = 0; });
   await expect(video).toHaveJSProperty('paused', true);
 });
+
+test('scrollMargin reaches items clipped by a nested scroller according to native geometry', async ({ page }) => {
+  await page.goto('/sentinal/');
+  test.skip(!(await page.evaluate(() => 'scrollMargin' in IntersectionObserver.prototype)),
+    'The engine does not support native scrollMargin.');
+  const explicitRatio = await page.evaluate(async () => {
+    const { Sentinal } = await import('/sentinal/assets/library/sentinal.esm.js');
+    const root = document.createElement('div');
+    root.style.cssText = 'width: 300px; height: 100px; overflow: auto';
+    root.innerHTML = '<div style="width:100px;height:50px;overflow:auto">' +
+      '<div style="display:flex;width:200px;padding-left:115px"><span style="width:10px;height:10px"></span></div></div>';
+    document.body.replaceChildren(root);
+    const target = root.querySelector('span');
+    new Sentinal({ root, threshold: 0.5 }).watch(target, { outView: 'outside' });
+    const scrollMargin = '0px 30px';
+    new Sentinal({ threshold: 0.5, scrollMargin }).watch(target, { inView: 'nearby' });
+    new Sentinal({ root, threshold: 0.5, scrollMargin }).watch(target, {
+      progress(element, ratio) { element.setAttribute('data-explicit-root-ratio', String(ratio)); },
+    });
+    return await new Promise((resolve) => {
+      const native = new IntersectionObserver(([entry]) => {
+        native.disconnect();
+        resolve(entry.intersectionRatio);
+      }, { root, threshold: 0.5, scrollMargin });
+      native.observe(target);
+    });
+  });
+  await expect(page.locator('span')).toHaveClass(/outside/);
+  await expect(page.locator('span')).toHaveClass(/nearby/);
+  await expect(page.locator('span')).toHaveAttribute('data-explicit-root-ratio', String(explicitRatio));
+});
+
+test('lazySources loads a responsive picture and liveTargets reconciles inserted and updated nodes', async ({ page }) => {
+  await page.goto('/sentinal/');
+  await page.evaluate(async () => {
+    const [{ Sentinal }, { lazySources }, { liveTargets }] = await Promise.all([
+      import('/sentinal/assets/library/sentinal.esm.js'),
+      import('/sentinal/assets/plugins/plugins.js'),
+      import('/sentinal/assets/plugins/extra.js'),
+    ]);
+    const panel = document.createElement('div');
+    panel.style.cssText = 'height:90px;overflow:auto';
+    panel.innerHTML = '<div style="height:240px"></div><picture><source><img width="16" height="16" alt="Sample"></picture>';
+    document.body.replaceChildren(panel);
+    const picture = panel.querySelector('picture');
+    const source = picture.querySelector('source');
+    const img = picture.querySelector('img');
+    const svg = (color) => 'data:image/svg+xml,' + encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"><rect width="16" height="16" fill="' + color + '"/></svg>'
+    );
+    source.dataset.srcset = svg('purple');
+    img.dataset.src = svg('orange');
+    const observer = new Sentinal({ root: panel, threshold: 0.5 });
+    observer.plugin(lazySources)(picture);
+    observer.plugin(liveTargets)(panel, '[data-result]', { inView: 'in-view' });
+    window.addObservedRow = (id) => {
+      const row = document.createElement('div');
+      row.id = id;
+      row.dataset.result = '';
+      row.style.height = '18px';
+      panel.append(row);
+      panel.scrollTop = panel.scrollHeight;
+    };
+  });
+  await expect(page.locator('source')).not.toHaveAttribute('srcset', /./);
+  await page.evaluate(() => window.addObservedRow('first'));
+  await expect(page.locator('#first')).toHaveClass('in-view');
+  await expect(page.getByAltText('Sample')).toHaveJSProperty('complete', true);
+  await expect.poll(() => page.getByAltText('Sample').evaluate((image) => image.currentSrc)).toContain('purple');
+  await page.evaluate(() => {
+    const row = document.querySelector('#first');
+    row.removeAttribute('data-result');
+    row.classList.remove('in-view');
+    window.addObservedRow('second');
+  });
+  await expect(page.locator('#second')).toHaveClass('in-view');
+  await expect(page.locator('#first')).not.toHaveClass('in-view');
+});

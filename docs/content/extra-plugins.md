@@ -82,19 +82,20 @@ The helper rechecks visibility when playback starts or returns inline. Standard 
 
 ## LiveTargets
 
+The following examples use an `observer` created with `new Sentinal()`.
+
 Watch a selector within a component subtree and reconcile when nodes or attributes change. Use a selector that stays stable when watch effects run. The returned function stops both DOM and visibility observation.
 
 ~~~js
 import { liveTargets } from '@staticcanvas/sentinal/plugins/extra';
 
-const stop = observer.plugin(liveTargets)(document.querySelector('#results'), '[data-result]', {
-  inView: 'visible',
-});
+const results = document.querySelector('#results');
+const stop = results && observer.plugin(liveTargets)(results, '[data-result]', { inView: 'visible' });
 ~~~
 
 ## PauseAnimations
 
-Pause running Web Animations when a target is outside the threshold. Resume only animations the helper paused. Register the element that owns the animations, or provide an animation getter.
+Pause running Web Animations on the first out-of-view sample or on exit. Resume only animations the helper paused. Register the element that owns the animations, or provide an animation getter.
 
 ~~~js
 import { pauseAnimations } from '@staticcanvas/sentinal/plugins/extra';
@@ -105,14 +106,17 @@ const stop = observer.plugin(pauseAnimations)('.animated-card');
 
 ## ViewBudget
 
-Limit how many visible elements can run work at the same time. Visible candidates wait in entry order. When a slot opens, the next eligible candidate starts. A slot lasts until the target leaves or the registration ends, unless the work fails.
+Limit active work slots for visible targets. Candidates wait in entry order. When a slot opens, the next eligible candidate starts. A slot lasts until the target leaves or the registration ends, unless the work fails. The work must honor its abort signal to stop when a slot is released.
 
 ~~~js
 import { viewBudget } from '@staticcanvas/sentinal/plugins/extra';
 
 const stop = observer.plugin(viewBudget)('.preview', {
   limit: 2,
-  run: (element, signal) => mountPreview(element, { signal }),
+  run(element, signal) {
+    element.classList.add('active-preview');
+    signal.addEventListener('abort', () => element.classList.remove('active-preview'), { once: true });
+  },
 });
 ~~~
 
@@ -143,7 +147,7 @@ const selection = observer.plugin(activeItem)('.slide', (current, previous) => {
   previous?.removeAttribute('aria-current');
   current?.setAttribute('aria-current', 'true');
 });
-// Call selection.stop() when the carousel is removed.
+// Clear aria-current on the active slide if the carousel stays mounted after selection.stop().
 ~~~
 
 ## API reference
@@ -152,3 +156,8 @@ const selection = observer.plugin(activeItem)('.slide', (current, previous) => {
 | --- | --- | --- |
 | `loadMore` | One marker element and `{ loadPage, onError }`. `loadPage(signal)` returns a boolean or a promise of one. | `{ load, stop }`. `load()` shares active work. `stop()` removes the watch and aborts pending work. |
 | `pauseMedia` | Video selector, element, or iterable and optional `{ pauseWhenHidden }`. The option defaults to `true`. | Cleanup for the watches and their presentation listeners. |
+| `liveTargets` | One subtree, a selector, and optional watch options. | Cleanup for the DOM and visibility observers. |
+| `pauseAnimations` | Targets and optional `{ getAnimations }`. | Cleanup for the watches and for animations paused by the helper. |
+| `viewBudget` | Targets and `{ run, limit?, onError? }`. The default limit is two. | Cleanup and abort for active slots. |
+| `exposureBatch` | Targets and `{ onBatch, maxSize?, delay? }`. The defaults are 20 entries and 500 ms. | `{ flush, stop }` for pending batches. |
+| `activeItem` | Targets and a callback that receives the current and previous items. | `{ getActive, stop }`. The selection is empty until a sample qualifies. |

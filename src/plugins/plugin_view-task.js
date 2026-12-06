@@ -11,6 +11,7 @@
 /** @param {import('../sentinal.js').Sentinal} observer @returns {ViewTaskHelper} */
 export function viewTask(observer) {
   return (targets, { run, onError }) => {
+    if (typeof run !== 'function') throw new TypeError('ViewTask requires a run callback.');
     /** @type {Map<Element, AbortController>} */
     const active = new Map();
     /** @param {Element} target */

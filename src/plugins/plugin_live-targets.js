@@ -10,8 +10,8 @@ export function liveTargets(observer) {
     const watching = new Map();
     let active = true;
 
-    function reconcile() {
-      const matches = new Set(root.querySelectorAll(selector));
+    /** @param {Set<Element>} matches */
+    function reconcile(matches) {
       for (const [element, release] of watching) {
         if (matches.has(element)) continue;
         watching.delete(element);
@@ -24,12 +24,18 @@ export function liveTargets(observer) {
       for (const element of added) watching.set(element, release);
     }
 
+    const initial = new Set(root.querySelectorAll(selector));
     const mutations = new MutationObserver(() => {
-      if (active) reconcile();
+      if (active) reconcile(new Set(root.querySelectorAll(selector)));
     });
-    reconcile();
     mutations.observe(root, { childList: true, subtree: true, attributes: true });
     const unregister = observer['_onDisconnect'](stop);
+    try {
+      reconcile(initial);
+    } catch (error) {
+      stop();
+      throw error;
+    }
 
     function stop() {
       if (!active) return;

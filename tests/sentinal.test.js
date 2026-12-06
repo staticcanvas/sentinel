@@ -2,23 +2,26 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import Sentinal, { Sentinal as Constructor } from '../src/sentinal.js';
 import PreviousPath from '../src/sentinel.js';
-import { activeItem } from '../src/plugins/extra.js';
-import { exposureBatch } from '../src/plugins/extra.js';
-import { viewBudget } from '../src/plugins/extra.js';
-import { pauseAnimations } from '../src/plugins/extra.js';
-import { liveTargets } from '../src/plugins/extra.js';
-import { hysteresis } from '../src/plugins/plugins.js';
-import { lazySources } from '../src/plugins/plugins.js';
-import { viewTask } from '../src/plugins/plugins.js';
-import { visibleTime } from '../src/plugins/plugins.js';
-import { visibilityStore } from '../src/plugins/plugins.js';
-import { loadMore, pauseMedia } from '../src/plugins/extra.js';
+import {
+  activeItem,
+  exposureBatch,
+  liveTargets,
+  loadMore,
+  pauseAnimations,
+  pauseMedia,
+  viewBudget,
+} from '../src/plugins/extra.js';
 import {
   counterUp,
   dwell,
+  hysteresis,
+  lazySources,
   scrollSync,
   spotlight,
   stickyManager,
+  viewTask,
+  visibilityStore,
+  visibleTime,
   waypoints,
 } from '../src/plugins/plugins.js';
 
@@ -231,10 +234,14 @@ test('lazySources assigns picture sources before the fallback and runs only once
     querySelector: () => img,
     querySelectorAll: () => [source],
   });
+  img.parentElement = picture;
   let enters = 0;
   observer.watch(picture, { enter() { enters++; } });
-  observer.plugin(lazySources)(picture);
-  observers[0].emit(entry(picture, 1), entry(picture, 1));
+  const load = observer.plugin(lazySources);
+  load(picture).unwatch(picture);
+  assert.equal(observers[0].observed.has(img), false);
+  load([picture, img]);
+  observers[0].emit(entry(picture, 1), entry(img, 1), entry(img, 1));
   assert.deepEqual(writes, ['source:srcset', 'img:sizes', 'img:srcset', 'img:src']);
   assert.equal(enters, 1);
   assert.equal(observers[0].observed.has(picture), true);

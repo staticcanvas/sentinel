@@ -103,22 +103,28 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
         '-e',
         `
       import * as api from '${manifest.name}';
-      import { waypoints, counterUp, dwell, spotlight, stickyManager, scrollSync } from '${manifest.name}/plugins';
       import * as stablePlugins from '${manifest.name}/plugins';
+      import * as extraPlugins from '${manifest.name}/plugins/extra';
       import { dwell as directDwell } from '${manifest.name}/plugins/dwell';
-      import { loadMore, pauseMedia } from '${manifest.name}/plugins/extra';
       import { loadMore as directLoadMore } from '${manifest.name}/plugins/extra/load-more';
       import { pauseMedia as directPauseMedia } from '${manifest.name}/plugins/extra/pause-media';
       ${checkAPI}
-      if (![waypoints, counterUp, dwell, spotlight, stickyManager, scrollSync].every((plugin) => typeof plugin === 'function')) {
+      const stableNames = ['waypoints', 'counterUp', 'dwell', 'spotlight', 'stickyManager', 'scrollSync',
+        'visibilityStore', 'visibleTime', 'viewTask', 'lazySources', 'hysteresis'];
+      const extraNames = ['loadMore', 'pauseMedia', 'liveTargets', 'pauseAnimations', 'viewBudget',
+        'exposureBatch', 'activeItem'];
+      if (!stableNames.every((name) => typeof stablePlugins[name] === 'function')) {
         throw new Error('Missing plugin exports.');
       }
-      if (dwell !== directDwell) throw new Error('Dwell entrypoints must expose the same installer.');
-      if (typeof loadMore !== 'function' || typeof pauseMedia !== 'function' ||
-          loadMore !== directLoadMore || pauseMedia !== directPauseMedia) {
+      if (!extraNames.every((name) => typeof extraPlugins[name] === 'function')) {
+        throw new Error('Missing extra plugin exports.');
+      }
+      if (stablePlugins.dwell !== directDwell) throw new Error('Dwell entrypoints must expose the same installer.');
+      if (extraPlugins.loadMore !== directLoadMore || extraPlugins.pauseMedia !== directPauseMedia) {
         throw new Error('Extra plugin entrypoints must expose the same installers.');
       }
-      if ('loadMore' in stablePlugins || 'pauseMedia' in stablePlugins) {
+      if (extraNames.some((name) => name in stablePlugins) ||
+          [...stableNames, ...extraNames].some((name) => name in api)) {
         throw new Error('Extra installers must remain opt-in through their own entrypoints.');
       }
     `,
@@ -130,12 +136,13 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
       join(extracted, 'consumer.mts'),
       `
       import Sentinal, { type WatchCleanup, type WatchOptions } from '${manifest.name}';
-      import { scrollSync } from '${manifest.name}/plugins';
+      import { scrollSync, visibilityStore, visibleTime, viewTask, lazySources, hysteresis } from '${manifest.name}/plugins';
+      import { liveTargets, pauseAnimations, viewBudget, exposureBatch, activeItem } from '${manifest.name}/plugins/extra';
       import { dwell, type DwellHelper, type DwellOptions } from '${manifest.name}/plugins/dwell';
       import { loadMore, type LoadMoreController, type LoadMoreOptions } from '${manifest.name}/plugins/extra/load-more';
       import { pauseMedia, type PauseMediaOptions } from '${manifest.name}/plugins/extra/pause-media';
       const options: WatchOptions = { enter(element, entry) { element.classList.toggle('visible', entry.isIntersecting); } };
-      const observer = new Sentinal({ threshold: [0.25, 0.75] });
+      const observer = new Sentinal({ threshold: [0.25, 0.75], scrollMargin: '12px' });
       observer.watch('.card', options)();
       const release: WatchCleanup = observer.watch(document.body, { independent: true, ...options });
       release.unwatch(document.body);
@@ -160,6 +167,17 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
       pager.stop();
       const mediaOptions: PauseMediaOptions = { pauseWhenHidden: false };
       observer.plugin(pauseMedia)(document.querySelectorAll('video'), mediaOptions)();
+      const node = document.body;
+      observer.plugin(visibilityStore)(node).getSnapshot()[0]?.classList.add('visible');
+      observer.plugin(visibleTime)(node).getMilliseconds(node).toFixed(0);
+      observer.plugin(viewTask)(node, { run(element, signal) { if (!signal.aborted) element.removeAttribute('hidden'); } })();
+      observer.plugin(lazySources)('picture').unwatch(node);
+      observer.plugin(hysteresis)(node, { enterRatio: 0.75, exitRatio: 0.25 })();
+      observer.plugin(liveTargets)(node, '.card', { enter(element) { element.classList.add('visible'); } })();
+      observer.plugin(pauseAnimations)(node)();
+      observer.plugin(viewBudget)(node, { run(_element, signal) { signal.throwIfAborted(); } })();
+      observer.plugin(exposureBatch)(node, { onBatch(entries) { entries[0]?.intersectionRatio.toFixed(2); } }).flush();
+      observer.plugin(activeItem)(node, (current) => current?.classList.add('active')).stop();
     `
     );
     writeFileSync(

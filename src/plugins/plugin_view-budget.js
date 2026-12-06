@@ -12,6 +12,7 @@
 /** @param {import('../sentinal.js').Sentinal} observer @returns {ViewBudgetHelper} */
 export function viewBudget(observer) {
   return (targets, { limit = 2, run, onError }) => {
+    if (typeof run !== 'function') throw new TypeError('ViewBudget requires a run callback.');
     if (!Number.isSafeInteger(limit) || limit < 1) throw new RangeError('ViewBudget requires a positive integer limit.');
     /** @type {Map<Element, IntersectionObserverEntry>} */
     const waiting = new Map();

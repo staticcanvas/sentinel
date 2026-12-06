@@ -173,3 +173,4 @@ Keep the package root independent of plugins. Ship five additions through `/plug
 - [x] 🟠 🌟 ✅ 8️⃣ **ViewBudget** — Limit how many visible targets can hold active work at a time.
 - [x] 🟠 🌟 ✅ 7️⃣ **ExposureBatch** — Qualify impressions and deliver them in bounded batches.
 - [x] 🟠 🌟 ✅ 8️⃣ **ActiveItem** — Select a target by its last sampled visible ratio with predictable tie-breaking.
+- [x] 🟠 ✅ 9️⃣ **Toolkit acceptance** — Verified installed ESM plugin groups, typed consumers, CommonJS and UMD core exports, release archives, and a JSR dry run. Passed 43 unit tests and 22 browser tests. Chromium and Firefox expanded nested clips for both viewport and explicit roots in the fixture. WebKit expanded them with the viewport root only. Sentinal matched the native observer in each engine.
