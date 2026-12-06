@@ -1,4 +1,6 @@
 /**
+ * Configure navigation scope, selection mode, and current-link attributes.
+ *
  * @typedef {object} WaypointOptions
  * @property {string} [nav='nav a'] Document selector for links whose fragment matches a section ID.
  * @property {string} [active='active'] Single CSS class to apply to the matching link.
@@ -6,6 +8,8 @@
  * @property {boolean} [ariaCurrent=false] Manage aria-current="location" on the matched navigation links.
  */
 /**
+ * Link observed sections to their navigation links and return cleanup.
+ *
  * @callback WaypointHelper
  * @param {import('../sentinel.js').Targets} targets Sections with IDs.
  * @param {WaypointOptions} [options] Navigation links and active class.
@@ -25,12 +29,16 @@ export function waypoints(sentinel) {
     selection = 'last-entered',
     ariaCurrent = false,
   } = {}) => {
+    const targets = [...new Set(sentinel['_resolveElements'](selector))];
+    const fragments = new Set(targets.flatMap((element) => element.id ? ['#' + element.id] : []));
     const links = document.querySelectorAll(nav);
     /** @param {Element} [element] Current section, if any. */
     const updateLinks = (element) => {
       const fragment = element ? '#' + element.id : null;
       for (const link of links) {
-        const current = fragment !== null && link.getAttribute('href') === fragment;
+        const href = link.getAttribute('href');
+        if (href === null || !fragments.has(href)) continue;
+        const current = href === fragment;
         link.classList.toggle(active, current);
         if (ariaCurrent) {
           if (current) link.setAttribute('aria-current', 'location');
@@ -40,14 +48,13 @@ export function waypoints(sentinel) {
     };
 
     if (selection === 'last-entered') {
-      return sentinel.watch(selector, {
+      return sentinel.watch(targets, {
         enter(element) {
           if (element.id) updateLinks(element);
         },
       });
     }
 
-    const targets = [...new Set(sentinel['_resolveElements'](selector))];
     const order = new WeakMap(targets.map((element, index) => [element, index]));
     /** @type {Set<Element>} */
     const visible = new Set();

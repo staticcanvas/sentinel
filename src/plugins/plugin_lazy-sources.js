@@ -1,8 +1,18 @@
-/** Hydrate responsive picture sources at the observation threshold. @module */
+/**
+ * Hydrate responsive picture sources at the observation threshold.
+ * @module
+ */
 
-/** @typedef {(targets: import('../sentinel.js').Targets) => import('../sentinel.js').WatchCleanup} LazySourcesHelper */
+/**
+ * Apply deferred image and picture attributes on first entry.
+ * @typedef {(targets: import('../sentinel.js').Targets) => import('../sentinel.js').WatchCleanup} LazySourcesHelper
+ */
 
-/** @param {import('../sentinel.js').Sentinel} observer @returns {LazySourcesHelper} */
+/**
+ * Install a helper that loads responsive image sources on first entry.
+ * @param {import('../sentinel.js').Sentinel} observer
+ * @returns {LazySourcesHelper}
+ */
 export function lazySources(observer) {
   /** @param {Element} element @param {string} name */
   const copy = (element, name) => {

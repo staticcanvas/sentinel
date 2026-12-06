@@ -1,14 +1,26 @@
-/** Accumulate foreground visibility across multiple visits. @module */
+/**
+ * Accumulate foreground visibility across multiple visits.
+ * @module
+ */
 
 /**
+ * Read measured time for each target and stop collecting samples.
+ *
  * @typedef {object} VisibleTimeTracker
  * @property {(target: Element) => number} getMilliseconds Elapsed foreground time, including any open interval.
  * @property {() => void} stop End measurement and retain elapsed time for targets still held by the caller.
  */
 
-/** @typedef {(targets: import('../sentinel.js').Targets) => VisibleTimeTracker} VisibleTimeHelper */
+/**
+ * Measure each target’s cumulative foreground visibility.
+ * @typedef {(targets: import('../sentinel.js').Targets) => VisibleTimeTracker} VisibleTimeHelper
+ */
 
-/** @param {import('../sentinel.js').Sentinel} observer @returns {VisibleTimeHelper} */
+/**
+ * Install a helper that accumulates foreground visibility time.
+ * @param {import('../sentinel.js').Sentinel} observer
+ * @returns {VisibleTimeHelper}
+ */
 export function visibleTime(observer) {
   return (targets) => {
     /** @type {Map<Element, number | undefined>} */

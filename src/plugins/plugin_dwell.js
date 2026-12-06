@@ -7,12 +7,16 @@
 const registrations = new WeakMap();
 
 /**
+ * Set the required interval and the callback fired when it completes.
+ *
  * @typedef {object} DwellOptions
  * @property {import('../sentinel.js').VisibilityCallback} onDwell Called once per target with the entry that made it eligible.
  * @property {number} [duration=1000] Continuous foreground milliseconds at or above the instance threshold. Use a positive integer no greater than 2147483647.
  */
 
 /**
+ * Track a continuous foreground visibility interval for each target.
+ *
  * @callback DwellHelper
  * @param {import('../sentinel.js').Targets} targets Targets to qualify individually.
  * @param {DwellOptions} options Required callback and optional duration.

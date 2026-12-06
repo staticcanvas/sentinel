@@ -2,7 +2,7 @@
 
 <img src="docs/static/assets/sentinel-mark.svg" width="128" height="128" alt="Sentinel logo" />
 
-# **Sentinel**
+# **Sentinel**._js_
 
 _A framework-agnostic browser library for responding to changes in element visibility._
 
@@ -70,17 +70,17 @@ Call `stop()` when the cards unmount and `sentinel.disconnect()` when the instan
 
 ## **API reference**
 
-| Call | Purpose |
-| --- | --- |
-| `new Sentinel(options?)` | Creates a browser observer with thresholds, a root, and native root and scroll margins. |
-| `watch(targets, options?)`, `once(targets, callback)` | Registers visibility behavior and returns a cleanup function. |
-| `observeOnce(targets, options?)` | Applies watch options and removes each registration at first entry. |
-| `reveal(targets, animation, options?)`, `scene(targets, options)` | Toggles animation classes or staggers child classes. |
-| `lazyLoad(targets)` | Assigns sources or backgrounds when targets enter view. |
-| `refresh()`, `setThreshold(value)` | Recreates observation for current targets. |
-| `unwatch(targets)`, `disconnect()` | Removes all main-observer watches on matching targets or tears down the instance and its pending work. |
-| `debug(enable?)`, `emit(name, detail?)` | Controls the viewport guide or dispatches a document event. |
-| `plugin(install)` | Installs optional instance-level effects. Import bundled installers from `@staticcanvas/sentinel/plugins`. |
+| Call                                                              | Purpose                                                                                                    |
+| ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `new Sentinel(options?)`                                          | Creates a browser observer with thresholds, a root, and native root and scroll margins.                    |
+| `watch(targets, options?)`, `once(targets, callback)`             | Registers visibility behavior and returns a cleanup function.                                              |
+| `observeOnce(targets, options?)`                                  | Applies watch options and removes each registration at first entry.                                        |
+| `reveal(targets, animation, options?)`, `scene(targets, options)` | Toggles animation classes or staggers child classes.                                                       |
+| `lazyLoad(targets)`                                               | Assigns sources or backgrounds when targets enter view.                                                    |
+| `refresh()`, `setThreshold(value)`                                | Recreates observation for current targets.                                                                 |
+| `unwatch(targets)`, `disconnect()`                                | Removes all main-observer watches on matching targets or tears down the instance and its pending work.     |
+| `debug(enable?)`, `emit(name, detail?)`                           | Controls the viewport guide or dispatches a document event.                                                |
+| `plugin(install)`                                                 | Installs optional instance-level effects. Import bundled installers from `@staticcanvas/sentinel/plugins`. |
 
 The source includes JSDoc for the constructor, methods, and public types. The package includes generated declarations for ESM and CommonJS consumers. [Full API reference](https://staticcanvas.github.io/sentinel/api/)
 

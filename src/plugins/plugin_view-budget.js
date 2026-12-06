@@ -1,15 +1,27 @@
-/** Share a fixed number of active slots among visible targets. @module */
+/**
+ * Share a fixed number of active slots among visible targets.
+ * @module
+ */
 
 /**
+ * Set the slot limit, abortable work, and error handler.
+ *
  * @typedef {object} ViewBudgetOptions
  * @property {number} [limit=2] Maximum active slots, a positive integer.
  * @property {(target: Element, signal: AbortSignal, entry: IntersectionObserverEntry) => void | Promise<void>} run Work for the slot.
  * @property {(error: unknown, target: Element) => void} [onError] Receives a non-abort failure.
  */
 
-/** @typedef {(targets: import('../sentinel.js').Targets, options: ViewBudgetOptions) => import('../sentinel.js').WatchCleanup} ViewBudgetHelper */
+/**
+ * Share a fixed number of active slots among visible targets.
+ * @typedef {(targets: import('../sentinel.js').Targets, options: ViewBudgetOptions) => import('../sentinel.js').WatchCleanup} ViewBudgetHelper
+ */
 
-/** @param {import('../sentinel.js').Sentinel} observer @returns {ViewBudgetHelper} */
+/**
+ * Install a helper that gives visible targets a limited number of work slots.
+ * @param {import('../sentinel.js').Sentinel} observer
+ * @returns {ViewBudgetHelper}
+ */
 export function viewBudget(observer) {
   return (targets, { limit = 2, run, onError }) => {
     if (typeof run !== 'function') throw new TypeError('ViewBudget requires a run callback.');

@@ -1,14 +1,26 @@
-/** Select an item from the most recent intersection samples. @module */
-
 /**
- * @typedef {object} ActiveItemController
- * @property {() => Element | null} getActive Most recently selected item.
- * @property {() => void} stop Release the selection and its watches.
+ * Select an item from the most recent intersection samples.
+ * @module
  */
 
-/** @typedef {(targets: import('../sentinel.js').Targets, onChange: (current: Element | null, previous: Element | null) => void) => ActiveItemController} ActiveItemHelper */
+/**
+ * Read the selected item and stop tracking it.
+ *
+ * @typedef {object} ActiveItemController
+ * @property {() => Element | null} getActive Most recently selected item.
+ * @property {() => void} stop Release the watches and notify when an active selection clears.
+ */
 
-/** @param {import('../sentinel.js').Sentinel} observer @returns {ActiveItemHelper} */
+/**
+ * Select a target using the latest reported intersection ratios.
+ * @typedef {(targets: import('../sentinel.js').Targets, onChange: (current: Element | null, previous: Element | null) => void) => ActiveItemController} ActiveItemHelper
+ */
+
+/**
+ * Install a helper that selects an item from the latest reported ratios.
+ * @param {import('../sentinel.js').Sentinel} observer
+ * @returns {ActiveItemHelper}
+ */
 export function activeItem(observer) {
   return (targets, onChange) => {
     if (typeof onChange !== 'function') throw new TypeError('ActiveItem requires an onChange callback.');
@@ -58,11 +70,14 @@ export function activeItem(observer) {
     const unregister = observer['_onDisconnect'](stop);
 
     function stop() {
+      if (stopped) return;
       stopped = true;
       unregister();
       release();
       ratios.clear();
+      const previous = active;
       active = null;
+      if (previous) observer['_notify'](() => onChange(null, previous));
     }
     return { getActive: () => active, stop };
   };

@@ -1,15 +1,27 @@
-/** Read visible elements as a cached, immutable snapshot. @module */
+/**
+ * Read visible elements as a cached, immutable snapshot.
+ * @module
+ */
 
 /**
+ * Read visible targets, subscribe to changes, and release the store.
+ *
  * @typedef {object} VisibilityStore
  * @property {() => readonly Element[]} getSnapshot Current elements in entry order.
  * @property {(listener: () => void) => () => void} subscribe Listen for coalesced changes. Returns an unsubscribe function.
  * @property {() => void} stop Release watches and subscribers.
  */
 
-/** @typedef {(targets: import('../sentinel.js').Targets) => VisibilityStore} VisibilityStoreHelper */
+/**
+ * Create a subscribable snapshot of visible elements.
+ * @typedef {(targets: import('../sentinel.js').Targets) => VisibilityStore} VisibilityStoreHelper
+ */
 
-/** @param {import('../sentinel.js').Sentinel} observer @returns {VisibilityStoreHelper} */
+/**
+ * Install a helper that exposes visible targets as a subscribable snapshot.
+ * @param {import('../sentinel.js').Sentinel} observer
+ * @returns {VisibilityStoreHelper}
+ */
 export function visibilityStore(observer) {
   return (targets) => {
     /** @type {Set<Element>} */

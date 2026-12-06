@@ -1,14 +1,26 @@
-/** Start abortable work for each visible interval. @module */
+/**
+ * Start abortable work for each visible interval.
+ * @module
+ */
 
 /**
+ * Choose the work to run and how to handle failures.
+ *
  * @typedef {object} ViewTaskOptions
  * @property {(target: Element, signal: AbortSignal, entry: IntersectionObserverEntry) => void | Promise<void>} run Work for one visible interval.
  * @property {(error: unknown, target: Element) => void} [onError] Receives non-abort errors. Defaults to browser error reporting.
  */
 
-/** @typedef {(targets: import('../sentinel.js').Targets, options: ViewTaskOptions) => import('../sentinel.js').WatchCleanup} ViewTaskHelper */
+/**
+ * Start abortable work for each visible interval.
+ * @typedef {(targets: import('../sentinel.js').Targets, options: ViewTaskOptions) => import('../sentinel.js').WatchCleanup} ViewTaskHelper
+ */
 
-/** @param {import('../sentinel.js').Sentinel} observer @returns {ViewTaskHelper} */
+/**
+ * Install a helper that starts abortable work for each visible interval.
+ * @param {import('../sentinel.js').Sentinel} observer
+ * @returns {ViewTaskHelper}
+ */
 export function viewTask(observer) {
   return (targets, { run, onError }) => {
     if (typeof run !== 'function') throw new TypeError('ViewTask requires a run callback.');

@@ -1,6 +1,11 @@
-/** Observe separate entry and exit ratios for a target. @module */
+/**
+ * Observe separate entry and exit ratios for a target.
+ * @module
+ */
 
 /**
+ * Define the ratio gap and transition callbacks.
+ *
  * @typedef {object} HysteresisOptions
  * @property {number} enterRatio Ratio at or above which a target enters.
  * @property {number} exitRatio Ratio below which a target leaves. Must be lower than enterRatio.
@@ -8,9 +13,16 @@
  * @property {import('../sentinel.js').VisibilityCallback} [leave] Receives a target that previously entered.
  */
 
-/** @typedef {(targets: import('../sentinel.js').Targets, options: HysteresisOptions) => import('../sentinel.js').WatchCleanup} HysteresisHelper */
+/**
+ * Watch targets using distinct entry and exit ratios.
+ * @typedef {(targets: import('../sentinel.js').Targets, options: HysteresisOptions) => import('../sentinel.js').WatchCleanup} HysteresisHelper
+ */
 
-/** @param {import('../sentinel.js').Sentinel} observer @returns {HysteresisHelper} */
+/**
+ * Install a helper that observes separate entry and exit thresholds.
+ * @param {import('../sentinel.js').Sentinel} observer
+ * @returns {HysteresisHelper}
+ */
 export function hysteresis(observer) {
   return (targets, { enterRatio, exitRatio, enter, leave }) => {
     if (!Number.isFinite(enterRatio) || !Number.isFinite(exitRatio) ||

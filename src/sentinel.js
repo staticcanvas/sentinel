@@ -3,22 +3,47 @@
  * @module
  */
 
-/** @typedef {string | Element | Iterable<Element> | null | undefined} Targets */
-/** @typedef {(element: Element, entry: IntersectionObserverEntry) => void} VisibilityCallback */
-/** @typedef {(element: Element, ratio: number, entry: IntersectionObserverEntry) => void} ProgressCallback */
-/** @typedef {(element: Element, reason: 'remove' | 'refresh') => void} WatchResetCallback */
-/** @typedef {'init' | 'watch' | 'unwatch' | 'refresh' | 'enter' | 'leave' | 'disconnect'} SentinelLogAction */
-/** @typedef {(action: SentinelLogAction, message: string, detail: Record<string, boolean | number | number[] | string>) => void} SentinelLogger */
 /**
+ * Resolve a selector once, accept a single element, or iterate a collection of elements.
+ * @typedef {string | Element | Iterable<Element> | null | undefined} Targets
+ */
+/**
+ * Handle a target entering or leaving the observation threshold.
+ * @typedef {(element: Element, entry: IntersectionObserverEntry) => void} VisibilityCallback
+ */
+/**
+ * Handle the ratio and native entry delivered for each sample.
+ * @typedef {(element: Element, ratio: number, entry: IntersectionObserverEntry) => void} ProgressCallback
+ */
+/**
+ * Release target resources when a watch is removed or refreshed.
+ * @typedef {(element: Element, reason: 'remove' | 'refresh') => void} WatchResetCallback
+ */
+/**
+ * Identify an observer, watch, or visibility diagnostic event.
+ * @typedef {'init' | 'watch' | 'unwatch' | 'refresh' | 'enter' | 'leave' | 'disconnect'} SentinelLogAction
+ */
+/**
+ * Handle diagnostic events and their details for one Sentinel instance.
+ * @typedef {(action: SentinelLogAction, message: string, detail: Record<string, boolean | number | number[] | string>) => void} SentinelLogger
+ */
+/**
+ * Install a helper or effect on one Sentinel instance.
+ *
  * @template [Result=void]
  * @typedef {(instance: Sentinel) => Result} Plugin
  */
-/** @typedef {ReturnType<typeof setTimeout>} PendingTimer */
+/**
+ * Handle for a scheduled visibility transition.
+ * @typedef {ReturnType<typeof setTimeout>} PendingTimer
+ */
 /**
  * Stop all registrations from one watch call, or one target owned by that call.
  * @typedef {(() => void) & { unwatch(element: Element): void }} WatchCleanup
  */
 /**
+ * Track the options, classes, and pending visibility transition for a watch.
+ *
  * @typedef {object} TargetState
  * @property {WatchOptions} opts
  * @property {number} order
@@ -29,8 +54,13 @@
  * @property {boolean} [pendingVisibility]
  * @property {PendingTimer} [timer]
  */
-/** @typedef {TargetState & { owner: Map<Element, WatchRegistration> }} WatchRegistration */
 /**
+ * Associate a watch state with the cleanup handle that owns it.
+ * @typedef {TargetState & { owner: Map<Element, WatchRegistration> }} WatchRegistration
+ */
+/**
+ * Configure the observation area, thresholds, and optional diagnostics.
+ *
  * @typedef {object} SentinelOptions
  * @property {number | number[]} [threshold=0.25] Observer threshold or thresholds.
  * @property {Element | Document | null} [root=null] Observer root.
@@ -40,6 +70,8 @@
  * @property {SentinelLogger} [logger] Receive diagnostic events for this instance.
  */
 /**
+ * Choose the callbacks and class effects for a visibility registration.
+ *
  * @typedef {object} WatchOptions
  * @property {string} [addClass] Class present while visible.
  * @property {string} [inView] Class present while visible.
@@ -53,13 +85,18 @@
  * @property {WatchResetCallback} [reset] Release per-target resources when observation ends or is recreated. A refreshed watch receives a fresh visibility sample.
  */
 /**
+ * Configure a staggered class change for children of a visible section.
+ *
  * @typedef {object} SceneOptions
  * @property {string} [children] Child selector.
  * @property {string} [addClass] Class to add.
  * @property {number} [stagger=100] Milliseconds between children.
  */
 
-/** @typedef {SentinelOptions} SentinalOptions Legacy spelling of SentinelOptions. */
+/**
+ * Legacy spelling of SentinelOptions.
+ * @typedef {SentinelOptions} SentinalOptions
+ */
 
 /** Watch browser elements with one shared IntersectionObserver. */
 export class Sentinel {
