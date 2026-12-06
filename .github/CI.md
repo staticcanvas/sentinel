@@ -44,6 +44,26 @@ Update `package.json` and `jsr.jsonc` to the same version. Run `bun install` whe
 
 Run the local checks before creating the matching `v<version>-release` tag. The validator checks the ZIP and tar.gz entries and compares their bytes with the staged bundles and source maps. The workflow publishes the validated staged package from `dist/sentinel/` and attaches the built bundles, source maps, archives, commit notes, and SHA-256 metadata to the GitHub release. Known registry versions are skipped on reruns.
 
+## Publish npm manually
+
+For a first publication, run this command at the repository root. It runs the build, validates the staged package, runs `check:package` if the repository defines it, and writes an npm tarball to `dist/`.
+
+```sh
+node scripts/publish-npm-manual.mjs
+```
+
+To build and publish in one command, sign in to npm and pass `--publish`. The script checks the login and publishes the packed tarball to the public npm registry. It accepts a dist-tag with `--tag` and uses `latest` by default.
+
+```sh
+node scripts/publish-npm-manual.mjs --publish
+```
+
+The script can also run from another repository's root. It uses that repository's `build` script and `packageManager` field, or npm by default. The default staging directory is `dist/<unscoped-package-name>/`. Use `--package-dir` for a different build layout. The helper calls the repository's `check:package` script for the default staging directory. If the build stages the package in `dist/` itself, set `--output-dir` to a directory outside it.
+
+```sh
+node /path/to/sentinel/scripts/publish-npm-manual.mjs --package-dir build/package
+```
+
 ## Hosted configuration
 
 - In GitHub Pages, choose **GitHub Actions** as the deployment source for `staticcanvas/sentinel`. The workflow publishes Hugo output at `https://staticcanvas.github.io/sentinel/` after a successful main run.
