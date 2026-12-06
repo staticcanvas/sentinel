@@ -71,6 +71,35 @@ Use Hugo under `docs/` for a new site. Preserve an existing generator that meets
 
 Build to `public/` and serve a preview that reproduces the actual production base path. Use Hugo’s relative URLs and page permalinks for assets, sidebar entries, nested routes, in-page search results and data files. Check the home page, a nested page, examples, theme and branding assets, edit links and any web app manifest at that path.
 
+### Navigation and code examples
+
+Use native fragment links for the table of contents, search results, and heading permalinks. Generate heading IDs in one place and reuse them in all three. Keep the IDs stable when editing a page that already has inbound links. Offset fragment targets by the sticky header so a heading remains visible after navigation.
+
+On wide layouts, keep the table of contents beside the article and let it scroll independently when it exceeds the viewport. On narrow layouts, place it above the article. Mark one current section with `aria-current="location"` as the reader scrolls. Scrolling should leave the URL and browser history untouched. The fragment changes when a reader follows a link. Show the heading’s `#` permalink on hover, keyboard focus, and touch layouts. Give the link a label that identifies its heading.
+
+Use native smooth scrolling and a short same-origin page transition when the browser supports them and the user allows motion. Keep normal links and document navigation. Test forward and back, hash links opened directly, keyboard activation, and reduced motion. Verify that the visible heading and the active table-of-contents entry refer to the same section.
+
+Name the language in each code fence. Use Hugo’s Chroma renderer and the complete stylesheets generated for the site’s themes. Plain text blocks should render as plain text. If the docs offer a copy button, test that it copies source text without token markup, line labels, or toolbar text.
+
+| Setting | Behavior |
+| --- | --- |
+| Hugo `.TableOfContents` | Render links from the article headings. Sentinal includes levels 2 and 3. |
+| Heading render hook | Reuse the generated heading ID for the permalink and search result. |
+| `scroll-margin-block-start` | Offset a fragment target from the sticky header. Use the narrow-layout offset when the header is static. |
+| `prefers-reduced-motion` | Enable smooth scrolling and cross-document transitions only for `no-preference`. |
+| `markup.highlight.noClasses = false` | Emit Chroma token classes and load the generated stylesheets for the light and dark themes. |
+
+For Sentinal, run these commands from the repository root when changing the code palettes.
+
+```sh
+hugo gen chromastyles --style=github > docs/static/assets/chroma-light.css
+hugo gen chromastyles --style=github-dark > docs/static/assets/chroma-dark.css
+```
+
+Write instructions in terms of setup, input, behavior, and expected output. Use the project’s actual paths and commands. Avoid promotional claims and unsupported descriptions of speed or compatibility.
+
+### Search
+
 | Docs search | Use when | Implementation |
 | --- | --- | --- |
 | **Foxin Search + Lunr** | Default for a new Hugo docs site with a small to moderate corpus and a site-owned search UI | Render a JSON home output such as `search.json` from Hugo content. Emit title, URL and content plus optional excerpts, headings with anchor IDs, tags and categories. Load Lunr and the compatible Foxin Search module. Connect the palette/input to that index URL. Keep accessible labels, keyboard navigation, loading/error states, and supported filters. Test a heading deep link. For a large index, measure transfer and initialization using raw JSON and a prebuilt index before choosing. |
