@@ -37,6 +37,7 @@ function element(attrs = {}, children = []) {
     textContent: '',
     getAttribute: (name) => attributes.get(name) ?? null,
     setAttribute: (name, value) => attributes.set(name, value),
+    removeAttribute: (name) => attributes.delete(name),
     querySelectorAll: () => children,
     remove() {
       this.removed = true;
@@ -984,6 +985,35 @@ test('waypoints and scroll sync respond to native visibility and ratio updates',
     [0.3, section, output],
     [0.7, section, output],
   ]);
+});
+
+test('first-visible waypoints use target order, expose current location, and clear on removal', async (t) => {
+  const setup = element({ id: 'setup' });
+  const options = element({ id: 'options' });
+  const setupLink = element({ href: '#setup' });
+  const optionsLink = element({ href: '#options' });
+  const { observers, entry } = browser(t, { 'nav a': [setupLink, optionsLink] });
+  const sentinel = new Sentinel();
+  let entered = 0;
+  sentinel.watch(setup, { enter() { entered++; } });
+  const stop = sentinel.plugin(waypoints)([setup, options], { selection: 'first-visible', ariaCurrent: true });
+  const [observer] = observers;
+  observer.emit(entry(options, 1), entry(setup, 1));
+  await Promise.resolve();
+  assert.equal(entered, 1);
+  assert.equal(setupLink.getAttribute('aria-current'), 'location');
+  assert.equal(optionsLink.getAttribute('aria-current'), null);
+  observer.emit(entry(setup, 0));
+  await Promise.resolve();
+  assert.equal(optionsLink.getAttribute('aria-current'), 'location');
+  observer.emit(entry(setup, 1));
+  await Promise.resolve();
+  assert.equal(setupLink.getAttribute('aria-current'), 'location');
+  stop();
+  await Promise.resolve();
+  assert.equal(setupLink.getAttribute('aria-current'), null);
+  assert.equal(setupLink.classList.contains('active'), false);
+  assert.equal(observer.observed.has(setup), true);
 });
 
 test('spotlight and sticky manager restore prior inline styles on exit', (t) => {

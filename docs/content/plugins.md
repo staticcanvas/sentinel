@@ -9,7 +9,7 @@ Import installers from the optional ESM entry `@staticcanvas/sentinel/plugins`. 
 
 This is the stable plugin collection. The [extra plugins](../extra-plugins/) use separate imports and can evolve as their APIs are tested in more applications.
 
-Counter, ScrollSync, Waypoints, Spotlight, and StickyManager use the default watch on a target. To combine one of them with a regular watch, set `independent: true` on the regular watch. To combine two helpers that use the default watch, use separate Sentinel instances. Dwell and the other stable helpers register independently or use a dedicated observer. [Watch ownership](../api/#independent-watches)
+Counter, ScrollSync, Waypoints in its default mode, Spotlight, and StickyManager use the default watch on a target. To combine one of them with a regular watch, set `independent: true` on the regular watch. To combine two helpers that use the default watch, use separate Sentinel instances. Dwell and the other stable helpers register independently or use a dedicated observer. [Watch ownership](../api/#independent-watches)
 
 Put the sample HTML in your page, CSS in its stylesheet, and JavaScript in its browser module. Use [Get started](../getting-started/) to set up the package and [Recipes](../recipes/) for core effects.
 
@@ -83,9 +83,9 @@ Use one target per meter to avoid multiple elements updating the same output. Se
 
 ## Waypoints
 
-{{< signature "observer.plugin(waypoints)(targets, { nav?, active? }?)" "() => void" >}}
+{{< signature "observer.plugin(waypoints)(targets, { nav?, active?, selection?, ariaCurrent? }?)" "WatchCleanup" >}}
 
-Use literal in-page links such as `href="#design"` with fragment names matching section IDs. The plugin applies the selected class to the link for the last section that entered view.
+Use literal in-page links such as `href="#design"` with fragment names matching section IDs. The default `selection: 'last-entered'` highlights the last section that entered view. For document navigation, use `selection: 'first-visible'` with targets in document order so a later section in the same viewport does not take precedence. Set `ariaCurrent: true` to manage `aria-current="location"` on the matched links.
 
 ~~~html
 <nav aria-label="Article sections">
@@ -106,10 +106,15 @@ import { Sentinel } from '@staticcanvas/sentinel';
 import { waypoints } from '@staticcanvas/sentinel/plugins';
 
 const sentinel = new Sentinel({ threshold: 0.2 });
-sentinel.plugin(waypoints)('.chapter', { nav: 'nav a', active: 'is-current' });
+const stop = sentinel.plugin(waypoints)('.chapter', {
+  nav: 'nav a',
+  active: 'is-current',
+  selection: 'first-visible',
+  ariaCurrent: true,
+});
 ~~~
 
-The active class persists until another matching section enters. The cleanup stops observation and leaves the current class on the link.
+First-visible mode uses an independent watch, updates after each observation batch, and clears the selection when no section qualifies or when you call `stop()`. Last-entered mode keeps the last selection until another section enters, including after cleanup.
 
 > [!TIP]
 > Use a threshold that your tallest section can reach. In a short scroll panel, observe a small marker near each heading if the section itself cannot reach the threshold.
@@ -285,7 +290,7 @@ const stop = observer.plugin(hysteresis)('.preview', {
 | `counterUp` | Selector, element, or iterable and duration in milliseconds | `1200` ms |
 | `dwell` | Targets and `{ onDwell, duration? }`. The callback receives `(element, entry)`. | `1000` ms. Duration is an integer from 1 to 2147483647 ms. |
 | `scrollSync` | Targets and `{ target, update }`. The callback receives `(ratio, element, target)` | Uses the instance thresholds. Both options are required. |
-| `waypoints` | Targets and optional `{ nav, active }` | `nav: 'nav a'`, `active: 'active'` |
+| `waypoints` | Targets and optional `{ nav, active, selection, ariaCurrent }` | `nav: 'nav a'`, `active: 'active'`, `selection: 'last-entered'`, `ariaCurrent: false` |
 | `spotlight` | Selector and optional `{ dimOpacity }` | `dimOpacity: 0.2` |
 | `stickyManager` | Selector for one element and optional `{ shrink, scale, shadow }` | `shrink: false`, `scale: 1`, `shadow: true` |
 | `visibilityStore` | Targets. Returns `getSnapshot()`, `subscribe(listener)`, and `stop()`. | Uses the instance threshold. Empty until the first entry. |
