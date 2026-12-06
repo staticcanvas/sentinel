@@ -157,3 +157,19 @@ Keep the current JavaScript modules, published entrypoints, and public helpers. 
 - [x] 🟠 🪲 ✅ 8️⃣ **Offscreen playback** — Recheck visibility when playback starts. Inline video and offscreen restarts passed in Chromium, Firefox, and WebKit. Unit tests cover presentation exemptions. Native fullscreen and Picture-in-Picture controls remain part of the criteria for promoting PauseMedia.
 - [x] 🟠 🌟 ✅ 8️⃣ **Dynamic note-list recipe** — Show one observer for a scroll panel, explicit registration and cleanup for mounted and recycled rows, and app-owned seen state keyed by note ID. The browser test runs the published recipe in Chromium, Firefox, and WebKit.
 - [x] 🟡 ✅ 7️⃣ **API quick start** — Lead with the `watch()` lifecycle, group compatibility aliases in the API reference, and explain how browser apps register new nodes after mounting or hydration.
+
+### Epic · Expand the observation toolkit
+
+Keep the package root independent of plugins. Ship five additions through `/plugins` and five through `/plugins/extra`. Use the instance's observer where its configuration covers the plugin. Keep watches independent and verify cancellation, refresh, browser fallbacks, and typed package exports. Build, test, and merge each feature branch into `develop` after verification.
+
+- [ ] 🟠 🌀 9️⃣ **Observer efficiency and nested roots** — Measure overlapping watch registration and dispatch. Reduce avoidable work, harden invalid input handling, and forward native `scrollMargin` without changing the default geometry.
+- [ ] 🟠 🌟 ⏳ 9️⃣ **VisibilityStore** — Expose a framework-neutral snapshot and subscription for visible elements.
+- [ ] 🟠 🌟 ⏳ 8️⃣ **VisibleTime** — Accumulate foreground exposure across multiple intervals.
+- [ ] 🟠 🌟 ⏳ 8️⃣ **ViewTask** — Provide an abortable working interval for each visible target.
+- [ ] 🟡 🌟 ⏳ 7️⃣ **LazySources** — Apply deferred picture and image source attributes in request-safe order.
+- [ ] 🟠 🌟 ⏳ 8️⃣ **Hysteresis** — Use separate entry and exit ratios to stabilize boundary effects.
+- [ ] 🟠 🌟 ⏳ 9️⃣ **LiveTargets** — Keep selector registrations in sync with a scoped DOM subtree.
+- [ ] 🟠 🌟 ⏳ 7️⃣ **PauseAnimations** — Pause managed Web Animations while their targets are outside the observation area.
+- [ ] 🟠 🌟 ⏳ 8️⃣ **ViewBudget** — Limit how many visible targets can hold active work at a time.
+- [ ] 🟠 🌟 ⏳ 7️⃣ **ExposureBatch** — Qualify impressions and deliver them in bounded batches.
+- [ ] 🟠 🌟 ⏳ 8️⃣ **ActiveItem** — Select a target by its last sampled visible ratio with predictable tie-breaking.
