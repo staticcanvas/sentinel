@@ -164,6 +164,8 @@ Use [`independent: true`](../api/#independent-watches) in custom installers when
 
 ## VisibilityStore
 
+The following examples use an `observer` created with `new Sentinal()`. Pass a scroll panel as `root` when the targets are inside one.
+
 Read the currently visible elements from a cached snapshot. Subscribe once to get a notification after each batch of changes. Call `stop()` when the owning component unmounts.
 
 ~~~js
@@ -184,7 +186,8 @@ Measure cumulative time at the instance threshold while the document is visible.
 import { visibleTime } from '@staticcanvas/sentinal/plugins';
 
 const tracker = observer.plugin(visibleTime)('.article');
-console.log(tracker.getMilliseconds(document.querySelector('.article')));
+const article = document.querySelector('.article');
+if (article) console.log(tracker.getMilliseconds(article));
 // Call tracker.stop() to end measurement.
 ~~~
 
@@ -197,7 +200,10 @@ import { viewTask } from '@staticcanvas/sentinal/plugins';
 
 const stop = observer.plugin(viewTask)('[data-preview]', {
   async run(element, signal) {
-    const response = await fetch(element.dataset.preview, { signal });
+    const url = element.getAttribute('data-preview');
+    if (!url) return;
+    const response = await fetch(url, { signal });
+    if (!response.ok) throw new Error('Preview returned ' + response.status);
     const text = await response.text();
     if (!signal.aborted) element.textContent = text;
   },
@@ -206,7 +212,7 @@ const stop = observer.plugin(viewTask)('[data-preview]', {
 
 ## LazySources
 
-Apply deferred source attributes to `<picture>` and `<img>` elements once. Copy source sizes and `srcset` before assigning the image fallback. Keep meaningful image alternative text in the HTML.
+Apply deferred source attributes to `<picture>` and `<img>` elements once. A picture is watched through its image. The helper copies source sizes and `srcset` before assigning the image fallback. Keep the image's alternative text in the HTML.
 
 ~~~js
 import { lazySources } from '@staticcanvas/sentinal/plugins';
@@ -217,7 +223,7 @@ const stop = observer.plugin(lazySources)('picture[data-deferred], img[data-defe
 
 ## Hysteresis
 
-Enter at the higher ratio and leave below the lower ratio. Use the gap to avoid repeated toggles near a single threshold. Each call uses one observer for its ratio pair and inherits the instance's root and margins.
+Enter at the higher ratio and leave below the lower ratio. Use the gap to avoid repeated toggles near a single threshold. Each call uses its own observer for the ratio pair and inherits the instance's root and margins. Use the returned cleanup or `disconnect()` to release it.
 
 ~~~js
 import { hysteresis } from '@staticcanvas/sentinal/plugins';
@@ -240,3 +246,8 @@ const stop = observer.plugin(hysteresis)('.preview', {
 | `waypoints` | Targets and optional `{ nav, active }` | `nav: 'nav a'`, `active: 'active'` |
 | `spotlight` | Selector and optional `{ dimOpacity }` | `dimOpacity: 0.2` |
 | `stickyManager` | Selector for one element and optional `{ shrink, scale, shadow }` | `shrink: false`, `scale: 1`, `shadow: true` |
+| `visibilityStore` | Targets. Returns `getSnapshot()`, `subscribe(listener)`, and `stop()`. | Uses the instance threshold. Empty until the first entry. |
+| `visibleTime` | Targets. Returns `getMilliseconds(element)` and `stop()`. | Counts only foreground intervals. |
+| `viewTask` | Targets and `{ run, onError? }`. | Uses the instance threshold; aborts on exit or cleanup. |
+| `lazySources` | Picture or image targets. | One activation per image, with no automatic retry. |
+| `hysteresis` | Targets and `{ enterRatio, exitRatio, enter?, leave? }`. | Both ratios are required. `0 <= exitRatio < enterRatio <= 1`. |

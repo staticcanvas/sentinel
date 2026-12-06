@@ -11,6 +11,7 @@
 /** @param {import('../sentinal.js').Sentinal} observer @returns {ActiveItemHelper} */
 export function activeItem(observer) {
   return (targets, onChange) => {
+    if (typeof onChange !== 'function') throw new TypeError('ActiveItem requires an onChange callback.');
     /** @type {Map<Element, number>} */
     const ratios = new Map();
     /** @type {Element | null} */

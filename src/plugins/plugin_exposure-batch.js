@@ -18,6 +18,7 @@
 /** @param {import('../sentinal.js').Sentinal} observer @returns {ExposureBatchHelper} */
 export function exposureBatch(observer) {
   return (targets, { onBatch, maxSize = 20, delay = 500 }) => {
+    if (typeof onBatch !== 'function') throw new TypeError('ExposureBatch requires an onBatch callback.');
     if (!Number.isSafeInteger(maxSize) || maxSize < 1 || !Number.isInteger(delay) || delay < 0 || delay > 2_147_483_647) {
       throw new RangeError('ExposureBatch requires a positive maxSize and a valid timeout delay.');
     }
