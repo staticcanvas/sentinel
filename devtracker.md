@@ -102,8 +102,8 @@ Local verification covers strict JSDoc type checking, packaged declarations, cor
 
 - [x] 🟡 ✅ 8️⃣ **Migration audit** — Compare GitLab and GitHub refs, inventory the historical release contract, and verify the hosted PR and development checks. Record the CI parity table and classify remaining GitLab references in `.github/CI.md`.
 - [x] 🟠 ✅ 8️⃣ **Release artifacts** — Verify the ZIP and tar.gz contain exactly the staged bundle and source map bytes. Add direct CDN links and usage examples to the release body. The local preview produced 16 attachments and verified all 15 SHA-256 entries. Both archive formats rejected stale and missing bundles.
-- [ ] 🟠 ✔️ 8️⃣ **GitHub main and Pages** — Obtain the required approval for [PR #2](https://github.com/staticcanvas/sentinal/pull/2) and verify the successful `main` deployment under `/sentinal/`.
-  > **Note!** — Pages is configured for GitHub Actions and its deployment environment allows `main`. The PR validation passed and the public site returned 404 before the first deployment. [PR validation](https://github.com/staticcanvas/sentinal/actions/runs/47189959216)
+- [ ] 🟠 ✔️ 8️⃣ **GitHub main and Pages** — Integrate the verified development branch into `main` when authorized and verify deployment against the configured Pages URL.
+  > **Note!** — On 2026-12-06, GitHub reported `staticcanvas/sentinel` as the canonical repository. PR #2 was closed without merging, remote `main` pointed to the initial commit, and both spellings of the public Pages path returned HTTP 404. [PR #2](https://github.com/staticcanvas/sentinel/pull/2)
 - [ ] 🟠 ⏳ 8️⃣ **Hosted publishing setup** — Configure the `release` environment and confirm tag rules. Activate Codecov and verify its OIDC upload. Bootstrap npm with an authorized first publication, configure the trusted publisher, and confirm the JSR repository link and Readme Source setting.
   > **Note!** — The public npm registry returned 404 for the package, Codecov reported it inactive, and GitHub has no `release` environment. JSR settings still need verification.
 - [ ] 🟠 ⏳ 8️⃣ **First hosted release acceptance** — After publication is authorized, verify tag checks and all 16 release attachments, compare both published README files with the tagged source, and verify the live Downloads listing after a `main` deployment.
@@ -111,3 +111,39 @@ Local verification covers strict JSDoc type checking, packaged declarations, cor
 ### Tasks
 
 - [ ] 🟡 ⏳ 4️⃣ **Workspace drafts** — Review the local Jekyll documentation and candidate plugin files for Hugo integration and public API suitability before including them in a release.
+- [x] 🟠 🌟 ✅ 7️⃣ **Foxin Search for the Hugo docs** — Generate a search index with heading anchors and use a keyboard-accessible Foxin Search palette with locally bundled Lunr.
+
+### Plugin audit
+
+- [x] 🟠 🌟 ✅ 7️⃣ **Dwell** — Add one-shot foreground visibility qualification for seen states and similar interfaces. Cover interruption, cleanup, packaged JSDoc types, and a working playground example.
+
+Each plugin should solve a repeated user or author problem, keep its policy out of the core, and document ownership of observers, listeners, or styles. Give new installers a typed example, a teardown contract, and a test that covers the behavior the caller would otherwise have to implement.
+
+| Idea | Value | Decision |
+| --- | --- | --- |
+| Dwell | Prevents a quick scroll past content from marking it as seen. Coordinates the intersection, foreground tab, and timer. | Ship as a one-shot plugin under the aggregate and dedicated import paths. |
+| Media visibility | Can stop offscreen video from competing for attention or continuing playback. User-initiated playback and Picture-in-Picture need clear treatment. | Revisit with a playback ownership model and a concrete video-feed example. |
+| CSS variable progress | Provides a concise way to drive styles from visibility. The existing ScrollSync update callback can set a CSS variable directly. | Use ScrollSync for this recipe. |
+| Counter draft | Counts to a number on entry. The shipped Counter already handles cancellation and reduced motion. | Keep the existing Counter API. |
+| Themed reveals and parallax | Reveal classes already provide the styling hook. Continuous parallax needs separate scroll-position tracking and a reduced-motion policy. | Use CSS with `reveal()` for themes. Revisit parallax with a specific example and a performance target. |
+
+The existing Waypoints, ScrollSync, and Counter helpers cover section navigation, ratio-driven UI, and metrics animation. Spotlight and StickyManager remain opt-in presentation tools. Their cleanup functions restore styles applied by the plugin.
+
+### Integration scenarios and plugin tiers
+
+- [x] 🟠 🌟 ✅ 7️⃣ **Extra plugin entry point** — Ship LoadMore and PauseMedia as separately imported, experimental helpers. Exercise feed re-entry, errors and teardown, user-owned playback, and presentation modes.
+- [x] 🟠 🌟 ✅ 7️⃣ **Independent watches** — Allow separate effects on one target through opt-in registration. Define ordering and scoped teardown, and exercise Dwell alongside an independent visual watch.
+
+| Scenario | Friction to reproduce | Fit and decision |
+| --- | --- | --- |
+| Static product page with reveal effects and responsive imagery | Content must stay readable when scripting or motion is unavailable. An image might need to load before the viewport reaches it. | Use CSS and native image lazy loading where possible. Existing core covers one-shot reveals and margin-based observation for backgrounds. |
+| Nested panel with cards of unequal heights | A threshold that works for a short card can be unreachable for a card that is taller than its root. | Document lowered thresholds and observing a small marker. The browser's intersection ratio is already available through the core. |
+| Filtered or appended list | Refreshing an observer after appending a node leaves it unobserved. Disposing one appended card should leave its siblings registered. | Register appended nodes when the renderer creates them. The lifecycle test covers explicit registration and removal. Revisit mutation-based observation when a caller lacks a mount or update hook. |
+| Component combines a class effect and a telemetry callback on one target | Two default watches on the same target replace each other. | Opt into an independent watch for each separately owned effect. They share the native observer and each call can remove only its registrations. |
+| Results feed with a slow or failed page request | Leaving and re-entering the footer marker can trigger a duplicate load. A short result page can leave the marker visible after a successful load. | Extra plugin. LoadMore joins requests in flight and provides a manual fallback for retry and persistent intersection. The app owns pagination, rendering, and end-of-feed state. |
+| Video feed and Picture-in-Picture | Inline playback continues offscreen. A naive visibility callback also pauses intentionally promoted video. | Extra plugin. PauseMedia pauses inline video and exempts reported presentation modes. The viewer or app controls resumption. |
+| Documentation navigation and reading progress | The visible fraction of one section is different from the distance through the document. | Waypoints already covers section navigation. Use ScrollSync for target visibility and CSS scroll-linked animation or a dedicated scroll calculation for document progress. |
+
+The package root is the stable observation engine. The stable plugins stay opt-in under `/plugins`. The `/plugins/extra` entry and its individual subpaths identify experimental behavior and keep it independent from stable plugin imports.
+
+Promote an extra when it has a defined behavior contract, a documented teardown path, a typed consumer example, and repeatable tests for its target workflows and supported browser behavior. Add the stable export at promotion and retain the extra import as a compatibility alias. LoadMore needs experience with different pagination layouts and error recovery. PauseMedia needs playback checks across browsers and native fullscreen and Picture-in-Picture controls.
