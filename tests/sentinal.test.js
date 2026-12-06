@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import Sentinal, { Sentinal as Constructor } from '../src/sentinal.js';
 import PreviousPath from '../src/sentinel.js';
+import { viewTask } from '../src/plugins/plugins.js';
 import { visibleTime } from '../src/plugins/plugins.js';
 import { visibilityStore } from '../src/plugins/plugins.js';
 import { loadMore, pauseMedia } from '../src/plugins/extra.js';
@@ -177,6 +178,34 @@ test('visibleTime accumulates visible intervals and excludes time when the docum
   now = 500;
   assert.equal(tracker.getMilliseconds(target), 75);
   assert.equal(visibilityListeners.size, 0);
+});
+
+test('viewTask aborts before starting and during a watch, and reports live failures', async (t) => {
+  const { observers, entry } = browser(t);
+  const target = element();
+  const observer = new Sentinal();
+  const signals = [];
+  const errors = [];
+  const stop = observer.plugin(viewTask)(target, {
+    run(_target, signal) {
+      signals.push(signal);
+      if (signals.length === 2) throw new Error('task failed');
+    },
+    onError(error) { errors.push(error.message); },
+  });
+  observers[0].emit(entry(target, 1), entry(target, 0));
+  await Promise.resolve();
+  assert.equal(signals.length, 0);
+  observers[0].emit(entry(target, 1));
+  await Promise.resolve();
+  observer.refresh();
+  assert.equal(signals[0].aborted, true);
+  observers[1].emit(entry(target, 1));
+  await Promise.resolve();
+  await Promise.resolve();
+  assert.deepEqual(errors, ['task failed']);
+  stop();
+  assert.equal(signals[1].aborted, true);
 });
 
 test('default and old-path constructors preserve the Sentinal identity', () => {
