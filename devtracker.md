@@ -180,4 +180,6 @@ Keep the package root independent of plugins. Ship five additions through `/plug
 The Chromium simulation used a docs panel with Setup, Options, and Example all visible, plus an app panel that reused one visible row for a different record. Waypoints selected Example on the initial sample and provided no state for assistive technology. LiveTargets recorded the Draft row once and skipped the Published record when the same element was reused.
 
 - [x] 🟠 🌟 ✅ 9️⃣ **Documentation navigation** — Waypoints supports opt-in `selection: 'first-visible'` and `ariaCurrent: true`. The last-entered default is preserved. Verified initial selection and both scroll directions in Chromium, Firefox, and WebKit, with a unit regression for scoped cleanup.
-- [ ] 🟠 🌟 🌀 9️⃣ **Recycled app rows** — Let LiveTargets take an optional record key so a recycled DOM element gets a fresh registration even if it still matches the selector. Verify one-shot behavior, cleanup, and unrelated attribute updates.
+- [x] 🟠 🌟 ✅ 9️⃣ **Recycled app rows** — LiveTargets accepts `getKey(element)` and replaces the watch when a mutation changes the record key. Chromium, Firefox, and WebKit each recorded both records bound to the same element. Unit checks covered unchanged keys and teardown.
+
+The JSR dry run with Deno 2.6.7 initially panicked with “Text changes were overlapping” while rewriting a nested JSDoc type import. Moving the import to a standalone `WatchCleanup` typedef preserved the type and passed the dry run and documentation checks.

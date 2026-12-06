@@ -136,7 +136,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
       join(extracted, 'consumer.mts'),
       `
       import Sentinel, { type WatchCleanup, type WatchOptions } from '${manifest.name}';
-      import { scrollSync, visibilityStore, visibleTime, viewTask, lazySources, hysteresis } from '${manifest.name}/plugins';
+      import { scrollSync, visibilityStore, visibleTime, viewTask, lazySources, hysteresis, waypoints } from '${manifest.name}/plugins';
       import { liveTargets, pauseAnimations, viewBudget, exposureBatch, activeItem } from '${manifest.name}/plugins/extra';
       import { dwell, type DwellHelper, type DwellOptions } from '${manifest.name}/plugins/dwell';
       import { loadMore, type LoadMoreController, type LoadMoreOptions } from '${manifest.name}/plugins/extra/load-more';
@@ -173,7 +173,11 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
       observer.plugin(viewTask)(node, { run(element, signal) { if (!signal.aborted) element.removeAttribute('hidden'); } })();
       observer.plugin(lazySources)('picture').unwatch(node);
       observer.plugin(hysteresis)(node, { enterRatio: 0.75, exitRatio: 0.25 })();
-      observer.plugin(liveTargets)(node, '.card', { enter(element) { element.classList.add('visible'); } })();
+      observer.plugin(waypoints)(node, { selection: 'first-visible', ariaCurrent: true }).unwatch(node);
+      observer.plugin(liveTargets)(node, '.card', {
+        getKey(element) { return element.getAttribute('data-record-id'); },
+        enter(element) { element.classList.add('visible'); },
+      })();
       observer.plugin(pauseAnimations)(node)();
       observer.plugin(viewBudget)(node, { run(_element, signal) { signal.throwIfAborted(); } })();
       observer.plugin(exposureBatch)(node, { onBatch(entries) { entries[0]?.intersectionRatio.toFixed(2); } }).flush();
