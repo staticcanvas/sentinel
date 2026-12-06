@@ -1,8 +1,19 @@
-/** @typedef {{ shrink?: boolean, scale?: number, shadow?: boolean }} StickyOptions */
-/** @typedef {(selector: string, options?: StickyOptions) => () => void} StickyHelper */
+/**
+ * @typedef {object} StickyOptions
+ * @property {boolean} [shrink=false] Apply an inline scale transform on entry.
+ * @property {number} [scale=1] Scale factor used when shrink is enabled.
+ * @property {boolean} [shadow=true] Apply a box shadow on entry.
+ */
+/**
+ * @callback StickyHelper
+ * @param {string} selector Document selector for one styled element.
+ * @param {StickyOptions} [options] Inline styles to apply while in view.
+ * @returns {() => void} Stop observation and restore the element's original transform and shadow.
+ */
 
 /**
  * Install a helper that manages inline transform and shadow styles on entry and exit.
+ * Sticky positioning itself is set by the page's CSS.
  * @param {import('../sentinal.js').Sentinal} sentinal Instance receiving the helper.
  * @returns {StickyHelper} Register a styled target and get a cleanup function.
  */

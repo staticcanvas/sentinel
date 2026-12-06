@@ -1,5 +1,13 @@
-/** @typedef {{dimOpacity?: number}} SpotlightOptions */
-/** @typedef {(selector: string, options?: SpotlightOptions) => () => void} SpotlightHelper */
+/**
+ * @typedef {object} SpotlightOptions
+ * @property {number} [dimOpacity=0.2] Inline opacity applied to out-of-view targets while at least one target is in view.
+ */
+/**
+ * @callback SpotlightHelper
+ * @param {string} selector Document selector for targets that support inline styles.
+ * @param {SpotlightOptions} [options] Opacity used while other targets are visible.
+ * @returns {() => void} Stop observation and restore the targets' original inline opacity.
+ */
 
 /**
  * Install a helper that dims other matching elements while a target is visible.

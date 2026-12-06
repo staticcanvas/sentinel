@@ -1,8 +1,14 @@
 /** @typedef {import('../sentinal.js').Targets} Targets */
-/** @typedef {(targets: Targets, duration?: number) => () => void} CountHelper */
+/**
+ * @callback CountHelper
+ * @param {Targets} targets Elements with a finite numeric `data-target`.
+ * @param {number} [duration=1200] Animation duration in milliseconds. Nonpositive or nonfinite values show the final value immediately.
+ * @returns {() => void} Stop observation and cancel any pending animation frames.
+ */
 
 /**
  * Install a one-shot counter that interpolates from zero to the data-target value.
+ * Reduced-motion preferences display the final value at first entry.
  * @param {import('../sentinal.js').Sentinal} sentinal Instance receiving the helper.
  * @returns {CountHelper} Register counters with the given animation duration.
  */

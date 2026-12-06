@@ -1,5 +1,14 @@
-/** @typedef {{nav?: string, active?: string}} WaypointOptions */
-/** @typedef {(targets: import('../sentinal.js').Targets, options?: WaypointOptions) => () => void} WaypointHelper */
+/**
+ * @typedef {object} WaypointOptions
+ * @property {string} [nav='nav a'] Document selector for links whose fragment matches a section ID.
+ * @property {string} [active='active'] Single CSS class to apply to the matching link.
+ */
+/**
+ * @callback WaypointHelper
+ * @param {import('../sentinal.js').Targets} targets Sections with IDs.
+ * @param {WaypointOptions} [options] Navigation links and active class.
+ * @returns {() => void} Stop observing these sections. The current class remains on the link.
+ */
 
 /**
  * Install a helper that highlights the navigation link of the last section to enter view.
