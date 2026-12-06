@@ -116,6 +116,22 @@ const stop = observer.plugin(viewBudget)('.preview', {
 });
 ~~~
 
+## ExposureBatch
+
+Batch the first threshold entry for each target. A batch flushes when its size or wait limit is reached. Call `flush()` before `stop()` if you want to deliver the last partial batch. Cleanup discards records still buffered.
+
+~~~js
+import { exposureBatch } from '@staticcanvas/sentinal/plugins/extra';
+
+const impressions = observer.plugin(exposureBatch)('.item', {
+  maxSize: 20,
+  delay: 500,
+  onBatch(entries) {
+    console.log(entries.map(({ target }) => target.id));
+  },
+});
+~~~
+
 ## API reference
 
 | Installer | Helper input | Return |

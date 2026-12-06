@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import Sentinal, { Sentinal as Constructor } from '../src/sentinal.js';
 import PreviousPath from '../src/sentinel.js';
+import { exposureBatch } from '../src/plugins/extra.js';
 import { viewBudget } from '../src/plugins/extra.js';
 import { pauseAnimations } from '../src/plugins/extra.js';
 import { liveTargets } from '../src/plugins/extra.js';
@@ -330,6 +331,27 @@ test('viewBudget drains visible candidates in order and aborts slots at teardown
   assert.deepEqual([...started.keys()], [first, third]);
   stop();
   assert.equal(started.get(third).aborted, true);
+});
+
+test('exposureBatch flushes by count or delay and drops queued data on disconnect', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const { observers, entry } = browser(t);
+  const observer = new Sentinal();
+  const elements = Array.from({ length: 4 }, () => element());
+  const batches = [];
+  observer.plugin(exposureBatch)(elements, {
+    maxSize: 2, delay: 20,
+    onBatch: (items) => batches.push(items.map(({ target }) => target)),
+  });
+  observers[0].emit(entry(elements[0], 1), entry(elements[0], 1), entry(elements[1], 1));
+  assert.deepEqual(batches, [elements.slice(0, 2)]);
+  observers[0].emit(entry(elements[2], 1));
+  t.mock.timers.tick(20);
+  assert.deepEqual(batches, [elements.slice(0, 2), [elements[2]]]);
+  observers[0].emit(entry(elements[3], 1));
+  observer.disconnect();
+  t.mock.timers.tick(20);
+  assert.equal(batches.length, 2);
 });
 
 test('default and old-path constructors preserve the Sentinal identity', () => {
