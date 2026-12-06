@@ -92,6 +92,17 @@ const stop = observer.plugin(liveTargets)(document.querySelector('#results'), '[
 });
 ~~~
 
+## PauseAnimations
+
+Pause running Web Animations when a target is outside the threshold. Resume only animations the helper paused. Register the element that owns the animations, or provide an animation getter.
+
+~~~js
+import { pauseAnimations } from '@staticcanvas/sentinal/plugins/extra';
+
+const stop = observer.plugin(pauseAnimations)('.animated-card');
+// Call stop() to release the watches and resume their paused animations.
+~~~
+
 ## API reference
 
 | Installer | Helper input | Return |
