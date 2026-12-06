@@ -1,10 +1,14 @@
 /**
+ * Configure the transform and shadow applied on entry.
+ *
  * @typedef {object} StickyOptions
  * @property {boolean} [shrink=false] Apply an inline scale transform on entry.
  * @property {number} [scale=1] Scale factor used when shrink is enabled.
  * @property {boolean} [shadow=true] Apply a box shadow on entry.
  */
 /**
+ * Apply visibility-driven styling to a sticky element.
+ *
  * @callback StickyHelper
  * @param {string} selector Document selector for one styled element.
  * @param {StickyOptions} [options] Inline styles to apply while in view.

@@ -1,8 +1,12 @@
 /**
+ * Configure opacity for targets outside the observation threshold.
+ *
  * @typedef {object} SpotlightOptions
  * @property {number} [dimOpacity=0.2] Inline opacity applied to out-of-view targets while at least one target is in view.
  */
 /**
+ * Dim out-of-view targets while a member of the group is visible.
+ *
  * @callback SpotlightHelper
  * @param {string} selector Document selector for targets that support inline styles.
  * @param {SpotlightOptions} [options] Opacity used while other targets are visible.

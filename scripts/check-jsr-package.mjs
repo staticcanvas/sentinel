@@ -86,24 +86,37 @@ try {
     : join(isolatedPackage, 'jsr.jsonc');
   const manifestName = basename(jsrManifestPath);
   const { exports } = parseJsrConfig(readFileSync(jsrManifestPath, 'utf8'), manifestName);
-  const entrypoints = [
-    ...new Set(typeof exports === 'string' ? [exports] : Object.values(exports ?? {})),
-  ];
+  const entrypoints = Object.entries(typeof exports === 'string' ? { '.': exports } : exports ?? {});
   if (!entrypoints.length) {
     throw new Error(`Could not find any JSR entrypoints in ${basename(jsrManifestPath)}.`);
   }
 
-  const docsResult = spawnSync(denoBin, ['doc', '--json', ...entrypoints], {
-    cwd: isolatedPackage,
-    stdio: ['ignore', 'ignore', 'inherit'],
-    env: { ...process.env, DENO_DIR: denoCache },
-  });
-  if (docsResult.error) throw docsResult.error;
-  if (docsResult.status !== 0) {
-    throw new Error(
-      `JSR clean-room documentation check failed with exit code ${docsResult.status}.`
-    );
+  const missing = [];
+  let symbolCount = 0;
+  for (const [name, entrypoint] of entrypoints) {
+    const docsResult = spawnSync(denoBin, ['doc', '--json', entrypoint], {
+      cwd: isolatedPackage,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'inherit'],
+      env: { ...process.env, DENO_DIR: denoCache },
+    });
+    if (docsResult.error) throw docsResult.error;
+    if (docsResult.status !== 0) {
+      throw new Error(`JSR documentation generation failed for ${name} (exit ${docsResult.status}).`);
+    }
+    const docs = JSON.parse(docsResult.stdout);
+    const nodes = Array.isArray(docs) ? docs : docs.nodes;
+    if (!nodes.some((node) => node.kind === 'moduleDoc' && node.jsDoc?.doc?.trim())) {
+      missing.push(`${name}: module documentation`);
+    }
+    for (const node of nodes) {
+      if (node.kind === 'moduleDoc' || node.kind === 'import') continue;
+      symbolCount++;
+      if (!node.jsDoc?.doc?.trim()) missing.push(`${name}: ${node.name}`);
+    }
   }
+  if (missing.length) throw new Error(`Missing JSR documentation:\n${missing.join('\n')}`);
+  console.log(`Documented ${entrypoints.length} JSR entrypoints and ${symbolCount} exported symbol listings.`);
 } finally {
   rmSync(cleanRoom, { recursive: true, force: true });
 }

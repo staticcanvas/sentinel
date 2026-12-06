@@ -1,13 +1,25 @@
-/** Pause managed Web Animations outside the observation area. @module */
+/**
+ * Pause managed Web Animations outside the observation area.
+ * @module
+ */
 
 /**
+ * Select the animations to manage on each target.
+ *
  * @typedef {object} PauseAnimationsOptions
  * @property {(target: Element) => Iterable<Animation>} [getAnimations] Select animations to manage. Defaults to animations on the target.
  */
 
-/** @typedef {(targets: import('../sentinel.js').Targets, options?: PauseAnimationsOptions) => import('../sentinel.js').WatchCleanup} PauseAnimationsHelper */
+/**
+ * Pause managed animations outside the observation area.
+ * @typedef {(targets: import('../sentinel.js').Targets, options?: PauseAnimationsOptions) => import('../sentinel.js').WatchCleanup} PauseAnimationsHelper
+ */
 
-/** @param {import('../sentinel.js').Sentinel} observer @returns {PauseAnimationsHelper} */
+/**
+ * Install a helper that manages animations outside the threshold.
+ * @param {import('../sentinel.js').Sentinel} observer
+ * @returns {PauseAnimationsHelper}
+ */
 export function pauseAnimations(observer) {
   /** @param {Element} target */
   const getTargetAnimations = (target) => target.getAnimations?.() ?? [];

@@ -1,4 +1,6 @@
 /**
+ * Configure navigation scope, selection mode, and current-link attributes.
+ *
  * @typedef {object} WaypointOptions
  * @property {string} [nav='nav a'] Document selector for links whose fragment matches a section ID.
  * @property {string} [active='active'] Single CSS class to apply to the matching link.
@@ -6,6 +8,8 @@
  * @property {boolean} [ariaCurrent=false] Manage aria-current="location" on the matched navigation links.
  */
 /**
+ * Link observed sections to their navigation links and return cleanup.
+ *
  * @callback WaypointHelper
  * @param {import('../sentinel.js').Targets} targets Sections with IDs.
  * @param {WaypointOptions} [options] Navigation links and active class.

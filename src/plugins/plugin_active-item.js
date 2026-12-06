@@ -1,14 +1,26 @@
-/** Select an item from the most recent intersection samples. @module */
+/**
+ * Select an item from the most recent intersection samples.
+ * @module
+ */
 
 /**
+ * Read the selected item and stop tracking it.
+ *
  * @typedef {object} ActiveItemController
  * @property {() => Element | null} getActive Most recently selected item.
  * @property {() => void} stop Release the selection and its watches.
  */
 
-/** @typedef {(targets: import('../sentinel.js').Targets, onChange: (current: Element | null, previous: Element | null) => void) => ActiveItemController} ActiveItemHelper */
+/**
+ * Select a target using the latest reported intersection ratios.
+ * @typedef {(targets: import('../sentinel.js').Targets, onChange: (current: Element | null, previous: Element | null) => void) => ActiveItemController} ActiveItemHelper
+ */
 
-/** @param {import('../sentinel.js').Sentinel} observer @returns {ActiveItemHelper} */
+/**
+ * Install a helper that selects an item from the latest reported ratios.
+ * @param {import('../sentinel.js').Sentinel} observer
+ * @returns {ActiveItemHelper}
+ */
 export function activeItem(observer) {
   return (targets, onChange) => {
     if (typeof onChange !== 'function') throw new TypeError('ActiveItem requires an onChange callback.');

@@ -1,5 +1,5 @@
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { join, relative, resolve } from 'node:path';
 import terser from '@rollup/plugin-terser';
 import { defineConfig, normalizePath, version as viteVersion } from 'vite';
 import dts from 'vite-plugin-dts';
@@ -80,6 +80,17 @@ export default defineConfig({
     dts({
       outDir: join(packageRoot, 'src'),
       tsconfigPath: './tsconfig.json',
+      beforeWriteFile(path, content) {
+        const sourcePath = normalizePath(relative(resolve(packageRoot, 'src'), path))
+          .replace(/\.d\.ts$/, '.js');
+        if (!sources.includes(sourcePath)) return;
+        const source = readFileSync(join('src', sourcePath), 'utf8');
+        const moduleDoc = source.match(/^\s*(\/\*\*[\s\S]*?\*\/)/)?.[1];
+        // JSR follows @ts-self-types. TypeScript can drop the header when emitting declarations.
+        if (moduleDoc && /^\s*\*\s+@module\b/m.test(moduleDoc) && !content.trimStart().startsWith(moduleDoc)) {
+          return { content: `${moduleDoc}\n\n${content}` };
+        }
+      },
       afterBuild(emittedFiles) {
         const declarationPath = normalizePath(resolve(packageRoot, 'src', `${name}.d.ts`));
         for (const source of sources) {

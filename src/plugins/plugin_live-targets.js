@@ -1,15 +1,33 @@
-/** Reconcile watches with a live selector inside a subtree. @module */
-
-/** @typedef {import('../sentinel.js').WatchCleanup} WatchCleanup */
-/** @typedef {string | number | null | undefined} RecordKey */
 /**
+ * Reconcile watches with a live selector inside a subtree.
+ * @module
+ */
+
+/**
+ * Stop all registrations from one watch call, or one target owned by it.
+ * @typedef {import('../sentinel.js').WatchCleanup} WatchCleanup
+ */
+/**
+ * Identify the record currently bound to a reused DOM element.
+ * @typedef {string | number | null | undefined} RecordKey
+ */
+/**
+ * Configure watches and record identity for the live selector.
+ *
  * @typedef {import('../sentinel.js').WatchOptions & {
  *   getKey?: (element: Element) => RecordKey
  * }} LiveTargetsOptions
  */
-/** @typedef {(root: ParentNode & Node, selector: string, options?: LiveTargetsOptions) => () => void} LiveTargetsHelper */
+/**
+ * Track which descendants match a selector as the subtree changes.
+ * @typedef {(root: ParentNode & Node, selector: string, options?: LiveTargetsOptions) => () => void} LiveTargetsHelper
+ */
 
-/** @param {import('../sentinel.js').Sentinel} observer @returns {LiveTargetsHelper} */
+/**
+ * Install a helper that reconciles watches with DOM changes.
+ * @param {import('../sentinel.js').Sentinel} observer
+ * @returns {LiveTargetsHelper}
+ */
 export function liveTargets(observer) {
   return (root, selector, { getKey, ...options } = {}) => {
     /** @type {Map<Element, { key: RecordKey, release: WatchCleanup }>} */

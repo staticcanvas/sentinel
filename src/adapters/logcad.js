@@ -3,9 +3,14 @@
  * @module
  */
 
-/** @typedef {import('../sentinel.js').SentinelLogger} SentinelLogger */
+/**
+ * Handle diagnostic events and their details for one Sentinel instance.
+ * @typedef {import('../sentinel.js').SentinelLogger} SentinelLogger
+ */
 
 /**
+ * Specify the names, colors, and history setting used for Logcad output.
+ *
  * @typedef {object} LogcadStyle
  * @property {string} name
  * @property {string} color
@@ -16,9 +21,14 @@
  * @property {boolean} persistHistory
  */
 
-/** @typedef {{ logd(style: LogcadStyle, action: string, message: string, detail?: unknown, trace?: boolean): void }} LogcadApi */
+/**
+ * The part of the Logcad API required by the adapter.
+ * @typedef {{ logd(style: LogcadStyle, action: string, message: string, detail?: unknown, trace?: boolean): void }} LogcadApi
+ */
 
 /**
+ * Configure the logger label, call stacks, and browser history.
+ *
  * @typedef {object} LogcadLoggerOptions
  * @property {string} [label='Sentinel'] Name shown in the console.
  * @property {boolean} [trace=false] Include a call stack.

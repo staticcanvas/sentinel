@@ -1,11 +1,18 @@
-/** Pause inline video when its observation area or page is no longer visible. @module */
+/**
+ * Pause inline video when its observation area or page is no longer visible.
+ * @module
+ */
 
 /**
+ * Choose how inline video responds to page visibility.
+ *
  * @typedef {object} PauseMediaOptions
  * @property {boolean} [pauseWhenHidden=true] Pause inline videos when their document becomes hidden.
  */
 
 /**
+ * Pause inline video outside the threshold and release its listeners on cleanup.
+ *
  * @callback PauseMediaHelper
  * @param {string | HTMLVideoElement | Iterable<HTMLVideoElement>} targets Videos, or a document selector for videos.
  * @param {PauseMediaOptions} [options] Page visibility policy. The instance defines the intersection threshold.

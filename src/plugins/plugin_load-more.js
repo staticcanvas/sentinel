@@ -1,18 +1,27 @@
-/** Coordinate loading additional pages when a marker enters view. @module */
+/**
+ * Coordinate loading additional pages when a marker enters view.
+ * @module
+ */
 
 /**
+ * Provide the page loader and error handling for a feed.
+ *
  * @typedef {object} LoadMoreOptions
  * @property {(signal: AbortSignal) => boolean | Promise<boolean>} loadPage Load and render one page. Return true if more pages remain or false if the feed is exhausted. Honor the signal before committing results.
  * @property {(error: unknown) => void} onError Present a load error. The application can retry using the controller.
  */
 
 /**
+ * Load the next page manually or stop automatic pagination.
+ *
  * @typedef {object} LoadMoreController
  * @property {() => Promise<void>} load Load one page manually or join the current load. Calls after exhaustion or cleanup resolve without loading.
  * @property {() => void} stop Remove the marker watch and abort any pending load.
  */
 
 /**
+ * Register a pagination marker and return its controller.
+ *
  * @callback LoadMoreHelper
  * @param {Element} marker Element after the current results.
  * @param {LoadMoreOptions} options Page loader and error handler.

@@ -112,6 +112,8 @@ Local verification covers strict JSDoc type checking, packaged declarations, cor
 
 ### Tasks
 
+- [x] 🟡 ✅ 8️⃣ **JSR documentation coverage** — Preserve module descriptions in staged declarations, document exported types and functions, and validate every entry point with Deno. The local check documents all seven entry points and 87 symbol listings.
+
 - [x] 🟡 🌟 ✅ 6️⃣ **Optional Logcad diagnostics** — Add an opt-in logger callback and a separate Logcad adapter for observer, watch, and visibility events.
 
 - [ ] 🟡 ⏳ 4️⃣ **Workspace drafts** — Review the local Jekyll documentation and candidate plugin files for Hugo integration and public API suitability before including them in a release.

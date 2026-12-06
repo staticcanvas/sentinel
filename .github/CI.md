@@ -36,6 +36,8 @@ bun run release:preview
 
 The browser suite serves the generated docs under `/sentinel/`. Hugo generates `search.json` with page URLs and heading anchors relative to the configured base URL. The docs build bundles the pinned Foxin Search and Lunr packages locally. The palette loads them on demand. Browser failures upload a Playwright report, screenshots, and traces. The coverage job submits LCOV to Codecov using GitHub OIDC.
 
+`check:jsr` reads Deno’s generated documentation from the staged package and requires a module description and documented exports for every JSR entry point. The declaration build preserves the source module comment on files referenced by `@ts-self-types`.
+
 With actionlint 1.7.12, run `actionlint -ignore 'unexpected key "queue" for "concurrency" section'`. GitHub Actions supports `queue: max` for queued releases. [GitHub Actions concurrency](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency)
 
 ## Prepare a release

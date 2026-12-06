@@ -1,5 +1,10 @@
-/** @typedef {import('../sentinel.js').Targets} Targets */
 /**
+ * Resolve a selector once, accept a single element, or iterate a collection of elements.
+ * @typedef {import('../sentinel.js').Targets} Targets
+ */
+/**
+ * Animate counters on their first qualifying entry and return cleanup.
+ *
  * @callback CountHelper
  * @param {Targets} targets Elements with a finite numeric `data-target`.
  * @param {number} [duration=1200] Animation duration in milliseconds. Nonpositive or nonfinite values show the final value immediately.

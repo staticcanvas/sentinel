@@ -1,10 +1,17 @@
-/** @typedef {import('../sentinel.js').Targets} Targets */
 /**
+ * Resolve a selector once, accept a single element, or iterate a collection of elements.
+ * @typedef {import('../sentinel.js').Targets} Targets
+ */
+/**
+ * Choose the output element and how native ratio samples update it.
+ *
  * @typedef {object} ScrollSyncOptions
  * @property {string | Element} target Output element or selector.
  * @property {(ratio: number, element: Element, target: Element) => void} update Receives the visible fraction from 0 to 1, the observed element, and the shared output element.
  */
 /**
+ * Connect sampled intersection ratios to a shared output element.
+ *
  * @callback ScrollSyncHelper
  * @param {Targets} targets Elements whose intersection ratio drives the output.
  * @param {ScrollSyncOptions} options Output and update callback.
