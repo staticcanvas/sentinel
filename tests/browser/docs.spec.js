@@ -139,6 +139,22 @@ test('docs follow the system theme and keep an explicit choice across guides', a
   await expect(page.getByRole('button', { name: 'Use dark theme' })).toBeVisible();
 });
 
+test('the splash title fits on one line across screen sizes', async ({ page }) => {
+  await page.goto('/sentinal/');
+  const title = page.getByRole('heading', { name: 'Sentinal.js', exact: true });
+  for (const width of [320, 375, 672, 673, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 850 });
+    const fits = await title.evaluate((heading) => {
+      const text = document.createRange();
+      text.selectNodeContents(heading);
+      const box = heading.getBoundingClientRect();
+      const lineHeight = parseFloat(getComputedStyle(heading).lineHeight);
+      return box.height <= lineHeight + 1 && text.getBoundingClientRect().right <= box.right + 1;
+    });
+    expect(fits, `Splash title at ${width}px`).toBe(true);
+  }
+});
+
 test('the plugin catalog groups signatures and callouts and shows back to top after scrolling', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setViewportSize({ width: 375, height: 812 });
