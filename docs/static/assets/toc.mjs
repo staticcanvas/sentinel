@@ -1,4 +1,17 @@
+import { Sentinal } from './library/sentinal.esm.js';
+
 const toc = document.querySelector('.doc-toc');
+const backToTop = document.querySelector('[data-back-to-top]');
+const observer = (toc || backToTop) && typeof IntersectionObserver === 'function'
+  ? new Sentinal({ threshold: 0 })
+  : null;
+
+if (observer && backToTop) {
+  observer.watch(document.querySelector('.doc-header'), {
+    enter() { backToTop.hidden = true; },
+    leave(_header, entry) { backToTop.hidden = entry.boundingClientRect.bottom > 0; },
+  });
+}
 
 if (toc) {
   const sections = Array.from(toc.querySelectorAll('a[href^="#"]'), (link) => ({
@@ -48,8 +61,13 @@ if (toc) {
   }
 
   update();
+  observer?.watch(sections.map(({ heading }) => heading), { enter: schedule, leave: schedule });
   document.addEventListener('scroll', schedule, { passive: true });
   window.addEventListener('resize', schedule);
   window.addEventListener('hashchange', schedule);
   window.addEventListener('pageshow', schedule);
 }
+
+window.addEventListener('pagehide', (event) => {
+  if (!event.persisted) observer?.disconnect();
+});

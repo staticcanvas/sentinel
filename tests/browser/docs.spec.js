@@ -116,8 +116,14 @@ test('docs follow the system theme and keep an explicit choice across guides', a
   await page.goto('/sentinal/');
   const theme = page.getByRole('button', { name: 'Use light theme' });
   await expect(theme).toBeVisible();
+  await expect(theme.locator('[data-theme-icon="light"] svg')).toBeVisible();
+  await expect(theme.locator('[data-theme-icon="dark"]')).toBeHidden();
+  const github = page.getByRole('banner').getByRole('link', { name: 'Sentinal on GitHub' });
+  await expect(github).toHaveAttribute('href', 'https://github.com/staticcanvas/sentinel');
+  await expect(github.locator('svg')).toBeVisible();
   await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(24, 22, 21)');
   await theme.click();
+  await expect(page.getByRole('button', { name: 'Use dark theme' }).locator('[data-theme-icon="dark"] svg')).toBeVisible();
   await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(251, 249, 246)');
   await page.locator('.hero-actions').getByRole('link', { name: 'Get started' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
@@ -125,6 +131,42 @@ test('docs follow the system theme and keep an explicit choice across guides', a
   await adjacent.getByRole('link', { name: /Next.*Live playground/ }).click();
   await expect(page.getByRole('heading', { name: 'Live playground' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Use dark theme' })).toBeVisible();
+});
+
+test('the plugin catalog groups signatures and callouts and shows back to top after scrolling', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/sentinal/plugins/');
+  const nav = page.getByRole('navigation', { name: 'Documentation' });
+  const plugins = nav.getByRole('link', { name: 'Plugins', exact: true });
+  await expect(plugins).toHaveAttribute('aria-current', 'page');
+  await expect(plugins.locator('svg')).toBeVisible();
+
+  const dwell = page.locator('.plugin-section').filter({ has: page.getByRole('heading', { name: 'Dwell', exact: true }) });
+  await expect(dwell.locator('.api-signature')).toContainText('observer.plugin(dwell)');
+  await expect(dwell.getByRole('complementary', { name: 'Note' })).toContainText('foreground tab');
+  await expect(page.locator('.plugin-section').filter({ has: page.locator('.api-signature') })).toHaveCount(11);
+  const table = page.locator('.reference-table');
+  await expect(table.getByRole('columnheader', { name: 'Installer' })).toBeVisible();
+  await expect(table.getByRole('rowheader', { name: 'hysteresis' })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+
+  const back = page.getByRole('link', { name: 'Back to top' });
+  await expect(back).toBeHidden();
+  await dwell.scrollIntoViewIfNeeded();
+  await expect(back).toBeVisible();
+  await back.click();
+  await expect(page).toHaveURL(/#page-title$/);
+  await expect(back).toBeHidden();
+
+  await nav.getByRole('link', { name: 'API', exact: true }).click();
+  const options = page.getByRole('region', { name: 'API table' }).first();
+  await expect(options.getByRole('rowheader', { name: 'scrollMargin' })).toBeVisible();
+  await expect(page.getByText('Scroll to see all columns.').first()).toBeVisible();
+  await options.focus();
+  await options.press('ArrowRight');
+  await expect.poll(() => options.evaluate((table) => table.scrollLeft)).toBeGreaterThan(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
 });
 
 test('the playground counter respects reduced motion', async ({ page }) => {

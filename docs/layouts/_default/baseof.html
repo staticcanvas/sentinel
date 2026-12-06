@@ -23,8 +23,13 @@
         <span>Search docs</span><kbd aria-hidden="true">Ctrl K</kbd>
       </button>
       <div class="header-actions">
-        <button type="button" class="theme-toggle" data-theme-toggle hidden>Dark</button>
-        <a class="source" href="https://github.com/staticcanvas/sentinel">GitHub</a>
+        <button type="button" class="icon-control theme-toggle" data-theme-toggle aria-label="Use dark theme" hidden>
+          <span data-theme-icon="light" hidden>{{ partial "icon.html" "sun" }}</span>
+          <span data-theme-icon="dark">{{ partial "icon.html" "moon" }}</span>
+        </button>
+        <a class="icon-control source" href="https://github.com/staticcanvas/sentinel" aria-label="Sentinal on GitHub" title="Sentinal on GitHub">
+          {{ partial "icon.html" "github" }}
+        </a>
       </div>
     </div>
   </header>
@@ -33,7 +38,8 @@
     <aside class="site-sidebar">
       <nav aria-label="Documentation">
         {{ range .Site.Menus.main }}
-        {{ with .Page }}<a href="{{ .RelPermalink }}" {{ if eq .RelPermalink $.RelPermalink }}aria-current="page"{{ end }}>{{ .LinkTitle }}</a>{{ end }}
+        {{ $icon := .Identifier }}
+        {{ with .Page }}<a href="{{ .RelPermalink }}" {{ if eq .RelPermalink $.RelPermalink }}aria-current="page"{{ end }}>{{ partial "icon.html" $icon }}<span>{{ .LinkTitle }}</span></a>{{ end }}
         {{ end }}
       </nav>
     </aside>
@@ -47,7 +53,7 @@
     <nav aria-label="Project links">
       <a href="{{ "changelog/" | relURL }}">Changelog</a>
       <a href="https://github.com/staticcanvas/sentinel/issues">Report an issue</a>
-      <a href="https://github.com/staticcanvas/sentinel">Source on GitHub</a>
+      <a class="footer-source" href="https://github.com/staticcanvas/sentinel">{{ partial "icon.html" "github" }} Source on GitHub</a>
     </nav>
   </footer>
   {{ partial "search.html" . }}

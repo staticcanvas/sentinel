@@ -2,9 +2,12 @@
 title = "API reference"
 linkTitle = "API"
 description = "Sentinal constructor options, observation lifecycle, and visibility callbacks."
+api_reference = true
 +++
 
 ## Constructor
+
+{{< signature "new Sentinal(options?)" "Sentinal" >}}
 
 The core exports both `Sentinal` and a default constructor. Imports work in ESM and CommonJS. Creating an instance requires a browser implementation of `IntersectionObserver`.
 
@@ -13,17 +16,24 @@ The core exports both `Sentinal` and a default constructor. Imports work in ESM 
 | `threshold` | `number\|number[]` | `0.25` | Ratios from 0 to 1. The lowest threshold determines inside or outside. |
 | `root` | `Element\|Document\|null` | `null` | Defines the observation viewport. |
 | `rootMargin` | `string` | `0px` | Expands or contracts the native observer root. |
+| `scrollMargin` | `string` | `0px` | Adjusts clipping by nested scroll containers in supporting browsers. |
 | `debug` | `boolean` | `false` | Draws a viewport guide based on the lowest threshold. |
 
 At a threshold of `0.5`, a target enters when it intersects the root and at least half its area is visible. Arrays such as `[0.25, 0.5, 0.75]` give `progress` more opportunities to run. Enter and leave still use the lowest threshold, `0.25` in this example.
 
-Use `scrollMargin` to adjust clipping by nested scroll containers, for example `'0px 96px'` to observe items before they enter a horizontal carousel. Sentinal forwards the option to the browser. Older browsers ignore it, and nested clipping can differ when you provide an explicit root. Test the preview in the engines you support. For a single scroll container, use it as `root` with `rootMargin` when you need the older API. [Native scroll margin](https://developer.mozilla.org/en-US/docs/Web/API/IntersectionObserver/scrollMargin)
+Use `scrollMargin: '0px 96px'` to start observing items before they enter a horizontal carousel.
+
+> [!NOTE]
+> Older browsers ignore `scrollMargin`, and nested clipping can differ with an explicit root. For a single scroll container, pass it as `root` and use `rootMargin` when you need the older API. [Native scroll margin](https://developer.mozilla.org/en-US/docs/Web/API/IntersectionObserver/scrollMargin)
 
 ## Methods
 
+{{< signature "watch(targets, options?)" "WatchCleanup" >}}
+
 Targets can be a CSS selector, an element, or an iterable of elements. Selectors resolve against the document when you register or remove them. To scope targets to a panel, pass an element or the result of `panel.querySelectorAll()`.
 
-Each target can have one default watch and any number of independent watches. Calling `watch()` again with default options replaces only the default watch for that target.
+> [!NOTE]
+> Calling `watch()` again with default options replaces the previous default watch on each matching target. Set `independent: true` to keep separate registrations on the same target.
 
 | Method | Behavior |
 | --- | --- |

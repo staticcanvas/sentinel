@@ -1,6 +1,8 @@
 +++
 title = "Plugins"
 description = "Add dwell timing, counters, visibility meters, navigation highlighting, and focus effects to a Sentinal instance."
+plugin_sections = true
+api_reference = true
 +++
 
 Import installers from the optional ESM entry `@staticcanvas/sentinal/plugins`. Call `sentinal.plugin(installer)` to get a typed helper for that instance. Call the helper’s cleanup function before removing its targets or when you need to restore plugin-managed styles.
@@ -10,6 +12,8 @@ This is the stable plugin collection. The [extra plugins](../extra-plugins/) use
 Put the sample HTML in your page, CSS in its stylesheet, and JavaScript in its browser module. Use [Get started](../getting-started/) to set up the package and [Recipes](../recipes/) for core effects.
 
 ## Counter
+
+{{< signature "observer.plugin(counterUp)(targets, duration?)" "() => void" >}}
 
 This counter shows the final number without JavaScript. When it enters view, the plugin animates from zero to `data-target`. With reduced motion, the final value appears immediately.
 
@@ -31,6 +35,8 @@ const stopCounting = count('.counter', 800);
 Try the counter in the [live playground](../playground/). Its one-shot observer fires again after you reset the demo.
 
 ## Dwell
+
+{{< signature "observer.plugin(dwell)(targets, { onDwell, duration? })" "WatchCleanup" >}}
 
 Use `dwell` when briefly scrolling past an element should leave its state unchanged. This example marks an article summary as seen after half of it has stayed in view for 750 ms in a visible tab.
 
@@ -58,17 +64,24 @@ const stop = track('#summary', {
 // Call stop() when the article is removed.
 ~~~
 
-The callback runs once per target. Leaving view, hiding the tab, or refreshing the observer resets the interval. Dwell can run alongside a regular watch. Starting Dwell again for the same element replaces its previous dwell interval. The callback receives the observer entry that made the target eligible. The instance’s root and margin define the observation area. Use a separate signal if you need to know whether someone read the content.
+The callback runs once per target. Leaving view, hiding the tab, or refreshing the observer resets the interval. Dwell can run alongside a regular watch. Starting Dwell again for the same element replaces its previous dwell interval. The callback receives the observer entry that made the target eligible. The instance’s root and margin define the observation area.
+
+> [!NOTE]
+> Dwell measures time at the visibility threshold in a foreground tab. Use a separate signal to decide whether someone read the content.
 
 Try holding the dwell target in view in the [playground](../playground/). Scroll away early to see the timer reset.
 
 ## ScrollSync
+
+{{< signature "observer.plugin(scrollSync)(targets, { target, update })" "() => void" >}}
 
 `scrollSync` forwards the target’s visible-area ratio to an output element. The callback controls how the output is rendered. The [visibility meter recipe](../recipes/#use-the-visible-ratio-to-update-a-meter) uses it to update a native `<progress>` element.
 
 Use one target per meter to avoid multiple elements updating the same output. Set a threshold array for smaller steps between updates.
 
 ## Waypoints
+
+{{< signature "observer.plugin(waypoints)(targets, { nav?, active? }?)" "() => void" >}}
 
 Use in-page links with fragment names matching section IDs. The plugin applies the selected class to the link for the last section that entered view.
 
@@ -94,9 +107,14 @@ const sentinal = new Sentinal({ threshold: 0.2 });
 sentinal.plugin(waypoints)('.chapter', { nav: 'nav a', active: 'is-current' });
 ~~~
 
-The active class persists until another matching section enters. Use a threshold that your tallest section can reach.
+The active class persists until another matching section enters.
+
+> [!TIP]
+> Use a threshold that your tallest section can reach. In a short scroll panel, observe a small marker near each heading if the section itself cannot reach the threshold.
 
 ## Spotlight
+
+{{< signature "observer.plugin(spotlight)(selector, { dimOpacity? }?)" "() => void" >}}
 
 When a gallery item enters view, `spotlight` dims the other matched items. When none are in view, their original inline opacity is restored.
 
@@ -118,6 +136,8 @@ const stopSpotlight = sentinal.plugin(spotlight)('.gallery-frame', { dimOpacity:
 ~~~
 
 ## StickyManager
+
+{{< signature "observer.plugin(stickyManager)(selector, { shrink?, scale?, shadow? }?)" "() => void" >}}
 
 CSS makes the element sticky. The plugin adds a shadow and can scale the element while it intersects the observation area.
 
@@ -164,6 +184,8 @@ Use [`independent: true`](../api/#independent-watches) in custom installers when
 
 ## VisibilityStore
 
+{{< signature "observer.plugin(visibilityStore)(targets)" "{ getSnapshot, subscribe, stop }" >}}
+
 The following examples use an `observer` created with `new Sentinal()`. Pass a scroll panel as `root` when the targets are inside one.
 
 Read the currently visible elements from a cached snapshot. Subscribe once to get a notification after each batch of changes. Call `stop()` when the owning component unmounts.
@@ -180,6 +202,8 @@ const unsubscribe = store.subscribe(() => {
 
 ## VisibleTime
 
+{{< signature "observer.plugin(visibleTime)(targets)" "{ getMilliseconds, stop }" >}}
+
 Measure cumulative time at the instance threshold while the document is visible. Read milliseconds for a target during or after observation. The timer measures exposure on this page.
 
 ~~~js
@@ -193,7 +217,12 @@ if (article) console.log(tracker.getMilliseconds(article));
 
 ## ViewTask
 
-Start work when a target enters. The signal aborts on exit, refresh, or cleanup. Pass that signal to the operation and check it again before using the result.
+{{< signature "observer.plugin(viewTask)(targets, { run, onError? })" "WatchCleanup" >}}
+
+Start work when a target enters. The signal aborts on exit, refresh, or cleanup.
+
+> [!WARNING]
+> Pass the signal to the operation and check it again before using the result. Code that ignores the signal can keep running after the target leaves.
 
 ~~~js
 import { viewTask } from '@staticcanvas/sentinal/plugins';
@@ -212,6 +241,8 @@ const stop = observer.plugin(viewTask)('[data-preview]', {
 
 ## LazySources
 
+{{< signature "observer.plugin(lazySources)(targets)" "WatchCleanup" >}}
+
 Apply deferred source attributes to `<picture>` and `<img>` elements once. A picture is watched through its image. The helper copies source sizes and `srcset` before assigning the image fallback. Keep the image's alternative text in the HTML.
 
 ~~~js
@@ -222,6 +253,8 @@ const stop = observer.plugin(lazySources)('picture[data-deferred], img[data-defe
 ~~~
 
 ## Hysteresis
+
+{{< signature "observer.plugin(hysteresis)(targets, { enterRatio, exitRatio, enter?, leave? })" "WatchCleanup" >}}
 
 Enter at the higher ratio and leave below the lower ratio. Use the gap to avoid repeated toggles near a single threshold. Each call uses its own observer for the ratio pair and inherits the instance's root and margins. Use the returned cleanup or `disconnect()` to release it.
 

@@ -20,37 +20,46 @@ enableRobotsTXT = true
 [menus]
   [[menus.main]]
     name = 'Overview'
+    identifier = 'overview'
     pageRef = '/'
     weight = 10
   [[menus.main]]
     name = 'Get started'
+    identifier = 'start'
     pageRef = '/getting-started'
     weight = 20
   [[menus.main]]
     name = 'Playground'
+    identifier = 'playground'
     pageRef = '/playground'
     weight = 30
   [[menus.main]]
     name = 'Recipes'
+    identifier = 'recipes'
     pageRef = '/recipes'
     weight = 35
   [[menus.main]]
     name = 'API'
+    identifier = 'api'
     pageRef = '/api'
     weight = 40
   [[menus.main]]
     name = 'Plugins'
+    identifier = 'plugins'
     pageRef = '/plugins'
     weight = 50
   [[menus.main]]
     name = 'Extra plugins'
+    identifier = 'extras'
     pageRef = '/extra-plugins'
     weight = 55
   [[menus.main]]
     name = 'Downloads'
+    identifier = 'downloads'
     pageRef = '/downloads'
     weight = 60
   [[menus.main]]
     name = 'Changelog'
+    identifier = 'changelog'
     pageRef = '/changelog'
     weight = 70

@@ -1,1 +1,2 @@
+{{ if and (eq .Level 2) .Page.Params.plugin_sections }}{{ "<!--plugin-section-->" | safeHTML }}{{ end }}
 {{ partial "doc-heading.html" (dict "level" .Level "id" .Anchor "text" .Text "label" .PlainText "class" .Attributes.class) }}

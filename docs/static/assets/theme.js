@@ -18,11 +18,14 @@
 
   document.addEventListener('DOMContentLoaded', () => {
     const toggle = document.querySelector('[data-theme-toggle]');
+    const icons = toggle.querySelectorAll('[data-theme-icon]');
     const current = () => root.dataset.theme ?? (preference.matches ? 'dark' : 'light');
     const updateLabel = () => {
       const next = current() === 'dark' ? 'Light' : 'Dark';
-      toggle.textContent = next;
-      toggle.setAttribute('aria-label', 'Use ' + next.toLowerCase() + ' theme');
+      const label = 'Use ' + next.toLowerCase() + ' theme';
+      toggle.setAttribute('aria-label', label);
+      toggle.title = label;
+      for (const icon of icons) icon.hidden = icon.dataset.themeIcon !== next.toLowerCase();
     };
     toggle.addEventListener('click', () => {
       applyTheme(current() === 'dark' ? 'light' : 'dark');

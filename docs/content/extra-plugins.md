@@ -1,13 +1,20 @@
 +++
 title = "Extra plugins"
 description = "Opt into experimental helpers for loading feed pages and pausing offscreen video."
+plugin_sections = true
+api_reference = true
 +++
 
 The extras are available from `@staticcanvas/sentinal/plugins/extra` or from their individual import paths. They use the same installer pattern as [stable plugins](../plugins/). Their APIs may change while they are tested in different applications.
 
 ## Load another page
 
-Keep one marker after the result list and leave a visible **Load more** button available. The marker requests one page per entry. The button can fetch another page if the marker stays in view or retry after a failure.
+{{< signature "observer.plugin(loadMore)(marker, { loadPage, onError })" "{ load, stop }" >}}
+
+Keep one marker after the result list. The marker requests one page per entry.
+
+> [!TIP]
+> Keep a visible **Load more** button available. It can fetch another page when the marker stays in view or retry after a failure.
 
 The JavaScript below expects `/api/feed?page=2` to return JSON with an `items` array of strings and a `hasMore` boolean. The page already contains the first result.
 
@@ -61,6 +68,8 @@ Automatic and manual triggers share the request in flight. A failure leaves the 
 
 ## Pause inline video
 
+{{< signature "observer.plugin(pauseMedia)(targets, { pauseWhenHidden? }?)" "() => void" >}}
+
 Use this in a scrolling video feed where scrolling away should leave playback paused. The helper pauses video on exit and, by default, when the tab becomes hidden. Native controls still own playback when the viewer returns.
 
 ~~~html
@@ -82,9 +91,14 @@ The helper rechecks visibility when playback starts or returns inline. Standard 
 
 ## LiveTargets
 
+{{< signature "observer.plugin(liveTargets)(root, selector, options?)" "() => void" >}}
+
 The following examples use an `observer` created with `new Sentinal()`.
 
-Watch a selector within a component subtree and reconcile when nodes or attributes change. Use a selector that stays stable when watch effects run. The returned function stops both DOM and visibility observation.
+Watch a selector within a component subtree and reconcile when nodes or attributes change. The returned function stops both DOM and visibility observation.
+
+> [!WARNING]
+> Keep the selector independent of the classes your watch toggles. A watch that changes whether its own target matches can repeatedly register and remove that target.
 
 ~~~js
 import { liveTargets } from '@staticcanvas/sentinal/plugins/extra';
@@ -94,6 +108,8 @@ const stop = results && observer.plugin(liveTargets)(results, '[data-result]', {
 ~~~
 
 ## PauseAnimations
+
+{{< signature "observer.plugin(pauseAnimations)(targets, { getAnimations? }?)" "WatchCleanup" >}}
 
 Pause running Web Animations on the first out-of-view sample or on exit. Resume only animations the helper paused. Register the element that owns the animations, or provide an animation getter.
 
@@ -105,6 +121,8 @@ const stop = observer.plugin(pauseAnimations)('.animated-card');
 ~~~
 
 ## ViewBudget
+
+{{< signature "observer.plugin(viewBudget)(targets, { run, limit?, onError? })" "WatchCleanup" >}}
 
 Limit active work slots for visible targets. Candidates wait in entry order. When a slot opens, the next eligible candidate starts. A slot lasts until the target leaves or the registration ends, unless the work fails. The work must honor its abort signal to stop when a slot is released.
 
@@ -122,6 +140,8 @@ const stop = observer.plugin(viewBudget)('.preview', {
 
 ## ExposureBatch
 
+{{< signature "observer.plugin(exposureBatch)(targets, { onBatch, maxSize?, delay? })" "{ flush, stop }" >}}
+
 Batch the first threshold entry for each target. A batch flushes when its size or wait limit is reached. Call `flush()` before `stop()` if you want to deliver the last partial batch. Cleanup discards records still buffered.
 
 ~~~js
@@ -137,6 +157,8 @@ const impressions = observer.plugin(exposureBatch)('.item', {
 ~~~
 
 ## ActiveItem
+
+{{< signature "observer.plugin(activeItem)(targets, onChange)" "{ getActive, stop }" >}}
 
 Select the element with the highest reported intersection ratio. Ties keep the current item when it is still eligible. Supply several native thresholds for finer samples. Selection updates after each batch and can be empty.
 
