@@ -7,14 +7,24 @@ Sentinal builds on the browser's `IntersectionObserver`. Use `watch()` to regist
 
 ## Install
 
-After the first release, install the npm package or add it from JSR.
+For a published release, use one of these commands in your project directory.
 
 ```sh
 bun add @staticcanvas/sentinal
+npm install @staticcanvas/sentinal
 deno add jsr:@staticcanvas/sentinal
 ```
 
 To build directly from the repository, run `bun install --frozen-lockfile` and `bun run build`. The staged package is in `dist/sentinal/`.
+
+| Entry point | Exports |
+| --- | --- |
+| `@staticcanvas/sentinal` | Core constructor. ESM and npm CommonJS builds include TypeScript declarations. |
+| `@staticcanvas/sentinal/plugins` | Named ESM exports for the [stable plugins](../plugins/). |
+| `@staticcanvas/sentinal/plugins/dwell` | The Dwell installer by itself. |
+| `@staticcanvas/sentinal/plugins/extra` | Named ESM exports for the [experimental plugins](../extra-plugins/). |
+| `@staticcanvas/sentinal/plugins/extra/load-more` | The LoadMore installer by itself. |
+| `@staticcanvas/sentinal/plugins/extra/pause-media` | The PauseMedia installer by itself. |
 
 ## Run a page without a bundler
 
@@ -44,6 +54,8 @@ Save the [browser ESM bundle](../assets/library/sentinal.esm.js) as `sentinal.es
 </html>
 ~~~
 
+For a classic script, load the [browser UMD bundle](../assets/library/sentinal.js) before your script and call `new window.sentinal.Sentinal()`. Both browser bundles include the core. Plugin examples use the ESM entry points listed above.
+
 ## Watch a target and clean up
 
 ```js
@@ -71,7 +83,7 @@ Pass an element reference or select only elements in that root. Call `disconnect
 
 ## Lazy loading
 
-Set `data-src` on an image or compatible media element, `data-srcset` for responsive sources, or `data-bg` for a CSS background. The target receives the source on entry and then stops observing.
+Set `data-src` on an image or compatible media element, `data-srcset` for a responsive image, or `data-bg` for a CSS background. The target receives the attributes on its first entry. Use [LazySources](../plugins/#lazysources) to apply sizes and sources inside a `<picture>` element.
 
 ```js
 sentinal.lazyLoad('img[data-src], [data-bg]');

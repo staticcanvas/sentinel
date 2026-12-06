@@ -15,10 +15,11 @@ The docs include a live playground, API reference, and release downloads. [Docum
 
 ## Installation
 
-After the first package release:
+For a published release, install from npm or JSR.
 
 ```sh
 bun add @staticcanvas/sentinal
+npm install @staticcanvas/sentinal
 deno add jsr:@staticcanvas/sentinal
 ```
 
@@ -57,12 +58,14 @@ Open `http://127.0.0.1:4173/sentinal/` for the local docs. Run `bun run test:e2e
 
 | Call | Purpose |
 | --- | --- |
-| `new Sentinal(options?)` | Creates a browser observer with configurable threshold, root, and root margin. |
+| `new Sentinal(options?)` | Creates a browser observer with thresholds, a root, and native root and scroll margins. |
 | `watch(targets, options?)`, `once(targets, callback)` | Registers visibility behavior and returns a cleanup function. |
+| `observeOnce(targets, options?)` | Applies watch options and removes each registration at first entry. |
 | `reveal(targets, animation, options?)`, `scene(targets, options)` | Toggles animation classes or staggers child classes. |
 | `lazyLoad(targets)` | Assigns sources or backgrounds when targets enter view. |
 | `refresh()`, `setThreshold(value)` | Recreates observation for current targets. |
-| `unwatch(targets)`, `disconnect()` | Cancels target registrations or the entire observer. |
+| `unwatch(targets)`, `disconnect()` | Removes all main-observer watches on matching targets or tears down the instance and its pending work. |
+| `debug(enable?)`, `emit(name, detail?)` | Controls the viewport guide or dispatches a document event. |
 | `plugin(install)` | Installs optional instance-level effects. Import bundled installers from `@staticcanvas/sentinal/plugins`. |
 
 The source includes JSDoc for the constructor, methods, and public types. The package includes generated declarations for ESM and CommonJS consumers. [Full API reference](https://staticcanvas.github.io/sentinal/api/)

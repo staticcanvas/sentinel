@@ -9,28 +9,32 @@ api_reference = true
 
 {{< signature "new Sentinal(options?)" "Sentinal" >}}
 
-The core exports both `Sentinal` and a default constructor. Imports work in ESM and CommonJS. Creating an instance requires a browser implementation of `IntersectionObserver`.
+The package root exports the same constructor as `Sentinal` and as the default export. The npm package supports ESM and CommonJS. The browser UMD bundle exposes `sentinal.Sentinal`. Construct an instance in the browser, where `IntersectionObserver` is available. [Installation and entry points](../getting-started/#install)
 
 | Option | Type | Default | Behavior |
 | --- | --- | --- | --- |
 | `threshold` | `number\|number[]` | `0.25` | Ratios from 0 to 1. The lowest threshold determines inside or outside. |
 | `root` | `Element\|Document\|null` | `null` | Defines the observation viewport. |
-| `rootMargin` | `string` | `0px` | Expands or contracts the native observer root. |
-| `scrollMargin` | `string` | `0px` | Adjusts clipping by nested scroll containers in supporting browsers. |
-| `debug` | `boolean` | `false` | Draws a viewport guide based on the lowest threshold. |
+| `rootMargin` | `string` | `0px` | Expands or contracts the root rectangle. Accepts pixels or percentages. |
+| `scrollMargin` | `string` | Native default of `0px` | Adjusts clipping by nested scroll containers in supporting browsers. Accepts pixels or percentages. |
+| `debug` | `boolean` | `false` | Draws a fixed viewport guide based on the lowest threshold. |
 
-At a threshold of `0.5`, a target enters when it intersects the root and at least half its area is visible. Arrays such as `[0.25, 0.5, 0.75]` give `progress` more opportunities to run. Enter and leave still use the lowest threshold, `0.25` in this example.
+Sentinal treats a target as inside when the native sample is intersecting and its ratio is at least the lowest threshold. At `0.5`, at least half of the target's area must intersect the observation area. Margins can extend that area beyond the visible panel. At `0`, contact with the observer boundary can count as an intersection. A target taller than its root may never reach a high threshold. [Intersection Observer thresholds](https://developer.mozilla.org/en-US/docs/Web/API/Intersection_Observer_API#thresholds)
+
+The browser sorts threshold arrays and treats an empty array like `[0]`. With `[0.25, 0.5, 0.75]`, crossing any of those ratios can produce a `progress` sample. Enter and leave still use `0.25`. The underlying API samples geometric intersection at threshold crossings, so use the entry's ratio as a measurement at that sample. [Native observer behavior](https://developer.mozilla.org/en-US/docs/Web/API/IntersectionObserver)
 
 Use `scrollMargin: '0px 96px'` to start observing items before they enter a horizontal carousel.
 
 > [!NOTE]
 > Older browsers ignore `scrollMargin`, and nested clipping can differ with an explicit root. For a single scroll container, pass it as `root` and use `rootMargin` when you need the older API. [Native scroll margin](https://developer.mozilla.org/en-US/docs/Web/API/IntersectionObserver/scrollMargin)
 
+To inspect the options and native observer, read `instance.config` and `instance.observer`. For example, `instance.observer.thresholds` gives the browser's sorted thresholds. Use the methods below to manage watches and settings. `refresh()` and `setThreshold()` replace the native observer.
+
 ## Methods
 
 {{< signature "watch(targets, options?)" "WatchCleanup" >}}
 
-Targets can be a CSS selector, an element, or an iterable of elements. Selectors resolve against the document when you register or remove them. To scope targets to a panel, pass an element or the result of `panel.querySelectorAll()`.
+Targets can be a CSS selector, an element, or an iterable such as a `NodeList`, array, or set. `null` and `undefined` match no targets. Selectors resolve against the document at the time of the call. To scope the query to a panel or shadow root, pass an element or the result of that root's `querySelectorAll()`.
 
 > [!NOTE]
 > Calling `watch()` again with default options replaces the previous default watch on each matching target. Set `independent: true` to keep separate registrations on the same target.
@@ -38,20 +42,24 @@ Targets can be a CSS selector, an element, or an iterable of elements. Selectors
 | Method | Behavior |
 | --- | --- |
 | `watch(targets, options?)` | Registers a watch for each target and returns a callable `WatchCleanup`. |
-| `once(targets, callback)` | Calls the callback once per target when it enters. |
-| `observeOnce(targets, options?)` | Applies watch options and stops after one entry. |
-| `reveal(targets, name, options?)` | Toggles `animate-<name>`. You can also pass a watch options object as the second argument. |
-| `scene(targets, { children, addClass, stagger })` | Adds a class to matching children when the section first enters. The default interval is 100 ms. The returned cleanup function cancels pending child effects. |
+| `once(targets, callback)` | Calls `callback(element, entry)` once per target. Returns a `WatchCleanup`. |
+| `observeOnce(targets, options?)` | Applies watch options with `once: true`. Returns a `WatchCleanup`. |
+| `reveal(targets, name, options?)` | Toggles `animate-<name>`. Pass watch options as the second argument to supply your own classes. Returns a `WatchCleanup`. |
+| `scene(targets, { children, addClass, stagger = 100 })` | On first entry, adds one class to the matching children in DOM order. The returned function cancels pending child effects. |
 | `lazyLoad(targets)` | Applies `data-src`, `data-srcset`, and `data-bg` when present at first entry. |
-| `unwatch(targets)` | Removes all watches on each matching target and cancels their pending transitions. |
+| `unwatch(targets)` | Removes the default and independent watches on each matching target from the instance observer and cancels their pending transitions. |
 | `refresh()` | Recreates the observer for current targets. Call `watch()` again to register new DOM nodes. |
 | `setThreshold(value)` | Recreates the observer with a new threshold. |
-| `debug(enable?)` | Toggles the viewport guide. |
+| `debug(enable = true)` | Shows or hides the viewport guide. Its line sits at `(1 - lowestThreshold) × 100%` of viewport height. Use the guide for orientation. The observer uses target area to evaluate the threshold. |
 | `disconnect()` | Cancels watches, pending scene work, and active counter animations. Removes the guide. |
-| `emit(name, detail?)` | Dispatches a `CustomEvent` on `document`. |
+| `emit(name, detail = {})` | Dispatches a `CustomEvent` on `document` with the supplied `detail`. |
 | `plugin(install)` | Calls the installer with this instance and returns its typed result. |
 
-`on()`, `toggle()`, and `stagger()` are compatibility aliases for `watch()`. Use `watch()` when writing a new registration.
+`on(targets, options?)`, `toggle(targets, options?)`, and `stagger(targets, options?)` are aliases for `watch()`. Set `options.delay` to space out transitions.
+
+`WatchCleanup` is a callable handle. Call it to stop the watches created by that call, or call `cleanup.unwatch(element)` to stop just one target. A cleanup from an older registration cannot remove its replacement. Core cleanup leaves classes, image sources, and backgrounds already applied to the DOM. Use the plugin's cleanup function when the plugin also restores styles.
+
+`refresh()` and `setThreshold()` cancel pending watch transitions and re-observe the elements that are still registered. Regular watches retain their previous visibility state across the refresh. A watch with a `reset` callback starts with a fresh state. Register new or replacement DOM nodes explicitly with `watch()`.
 
 ## Independent watches
 
@@ -83,8 +91,10 @@ Adding a watch requests a fresh observer sample. A one-shot watch removes only i
 | --- | --- | --- | --- |
 | `addClass`, `inView`, `outView` | `string` | Unset | `addClass` and `inView` apply while inside. `outView` applies while outside. Separate multiple classes with spaces. |
 | `enter`, `leave` | `(element, entry) => void` | Unset | Receive the target and native observer entry. The first sample initializes the corresponding state. |
-| `once` | `boolean` | `false` | Ends this watch on the target after its first entry. |
+| `once` | `boolean` | `false` | Ends this watch on the target before calling its first `enter` callback. An initial outside sample can still call `leave`. |
 | `independent` | `boolean` | `false` | Creates a separate registration alongside the target’s other watches. |
-| `delay` | `number` | `0` | Milliseconds between targets in registration order. The first target has no delay. |
+| `delay` | `number` | `0` | Milliseconds multiplied by each target's zero-based registration index. A reversal can cancel a pending regular transition. A pending one-shot entry survives a later exit until the watch is explicitly removed or refreshed. |
 | `progress` | `(element, ratio, entry) => void` | Unset | Receives native observer entries, including the initial sample, before the visibility callbacks. |
-| `reset` | `(element, reason) => void` | Unset | Releases per-target resources on `remove` or `refresh`. Removing a watch includes replacement and disconnection. On refresh, the first new sample calls the corresponding visibility callback. |
+| `reset` | `WatchResetCallback` | Unset | Receives `(element, 'remove')` when a registration ends, including replacement, one-shot completion, and disconnection. Receives `(element, 'refresh')` when re-observed. The next sample initializes visibility again. |
+
+Core watch callbacks are synchronous functions invoked from asynchronous observation or timer deliveries. Sentinal reports synchronous callback errors and continues processing other registrations. Handle promise rejections in your callback or use [ViewTask](../plugins/#viewtask) for abortable asynchronous work.

@@ -5,7 +5,7 @@ plugin_sections = true
 api_reference = true
 +++
 
-The extras are available from `@staticcanvas/sentinal/plugins/extra` or from their individual import paths. They use the same installer pattern as [stable plugins](../plugins/). Their APIs may change while they are tested in different applications.
+Import the experimental installers from `@staticcanvas/sentinal/plugins/extra`. LoadMore and PauseMedia also have [dedicated entry points](../getting-started/#install). They use the same installer pattern as [stable plugins](../plugins/). Their APIs may change while they are tested in different applications. LoadMore and PauseMedia use the default watch on their targets. Use `independent: true` for regular watches you want to keep on those targets. The other extras use independent watches.
 
 ## Load another page
 
@@ -64,7 +64,7 @@ button.addEventListener('click', pager.load);
 // On unmount, remove the click listener and call pager.stop().
 ~~~
 
-Automatic and manual triggers share the request in flight. A failure leaves the marker active for a later entry or manual retry. Returning `false` ends observation after the final page. The plugin aborts an active request on teardown. The loader passes the signal to `fetch` and checks it again before inserting results.
+Automatic and manual triggers share the request in flight. A failure leaves the marker active for a later entry or manual retry. Returning `false` ends observation after the final page. Leaving the observation area keeps the request running. Teardown aborts the signal, so the loader must forward it to `fetch` and check it again before inserting results.
 
 ## Pause inline video
 
@@ -95,7 +95,7 @@ The helper rechecks visibility when playback starts or returns inline. Standard 
 
 The following examples use an `observer` created with `new Sentinal()`.
 
-Watch a selector within a component subtree and reconcile when nodes or attributes change. The returned function stops both DOM and visibility observation.
+Watch a selector within a component subtree and reconcile when nodes or attributes change. The helper matches descendants of the supplied root, including elements that become eligible after attribute changes. Pass the subtree to `liveTargets()` to scope the selector. Pass a scroll root to the Sentinal constructor to scope intersection geometry. The returned function stops both DOM and visibility observation.
 
 > [!WARNING]
 > Keep the selector independent of the classes your watch toggles. A watch that changes whether its own target matches can repeatedly register and remove that target.
@@ -111,7 +111,7 @@ const stop = results && observer.plugin(liveTargets)(results, '[data-result]', {
 
 {{< signature "observer.plugin(pauseAnimations)(targets, { getAnimations? }?)" "WatchCleanup" >}}
 
-Pause running Web Animations on the first out-of-view sample or on exit. Resume only animations the helper paused. Register the element that owns the animations, or provide an animation getter.
+Pause running Web Animations on the first out-of-view sample or on exit. Resume only animations the helper paused. Register the element that owns the animations, or provide `getAnimations(element)` to select the animations. The default calls `element.getAnimations()` when available.
 
 ~~~js
 import { pauseAnimations } from '@staticcanvas/sentinal/plugins/extra';
@@ -124,7 +124,7 @@ const stop = observer.plugin(pauseAnimations)('.animated-card');
 
 {{< signature "observer.plugin(viewBudget)(targets, { run, limit?, onError? })" "WatchCleanup" >}}
 
-Limit active work slots for visible targets. Candidates wait in entry order. When a slot opens, the next eligible candidate starts. A slot lasts until the target leaves or the registration ends, unless the work fails. The work must honor its abort signal to stop when a slot is released.
+Limit active work slots for visible targets. Candidates wait in entry order. When a slot opens, the next eligible candidate starts. `run(element, signal, entry)` starts the work. A slot lasts until the target leaves or the registration ends, unless the work fails. Resolving a promise successfully keeps the slot active. Use `onError(error, element)` to handle a failure. The work must honor its abort signal to stop when a slot is released.
 
 ~~~js
 import { viewBudget } from '@staticcanvas/sentinal/plugins/extra';
@@ -142,7 +142,7 @@ const stop = observer.plugin(viewBudget)('.preview', {
 
 {{< signature "observer.plugin(exposureBatch)(targets, { onBatch, maxSize?, delay? })" "{ flush, stop }" >}}
 
-Batch the first threshold entry for each target. A batch flushes when its size or wait limit is reached. Call `flush()` before `stop()` if you want to deliver the last partial batch. Cleanup discards records still buffered.
+Batch the first threshold entry for each target. `onBatch(entries)` receives native entries in delivery order. A batch flushes when its size or wait limit is reached. Call `flush()` before `stop()` if you want to deliver the last partial batch. Cleanup discards records still buffered.
 
 ~~~js
 import { exposureBatch } from '@staticcanvas/sentinal/plugins/extra';
@@ -160,7 +160,7 @@ const impressions = observer.plugin(exposureBatch)('.item', {
 
 {{< signature "observer.plugin(activeItem)(targets, onChange)" "{ getActive, stop }" >}}
 
-Select the element with the highest reported intersection ratio. Ties keep the current item when it is still eligible. Supply several native thresholds for finer samples. Selection updates after each batch and can be empty.
+Select the element with the highest reported intersection ratio. Ties keep the current item when it is still eligible. Supply several native thresholds for finer samples. Selection updates after each batch. `getActive()` returns an element or `null`. When the selection changes, `onChange(current, previous)` receives the new and prior elements, either of which can be `null`.
 
 ~~~js
 import { activeItem } from '@staticcanvas/sentinal/plugins/extra';
