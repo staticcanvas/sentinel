@@ -107,12 +107,19 @@ test('mobile pages expose navigation and usable controls without horizontal scro
   await nav.getByRole('link', { name: 'Downloads' }).click();
   await expect(page.getByRole('heading', { name: 'Downloads' })).toBeVisible();
   await nav.getByRole('link', { name: 'Changelog' }).click();
-  await expect(page.getByText('Use Sentinel for the constructor', { exact: false })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Changelog' })).toBeVisible();
+  const changelog = page.locator('.doc-content');
+  const firstChange = changelog.getByRole('listitem').first();
+  await expect(firstChange).toBeVisible();
+  await expect(firstChange).toContainText(/\S/);
   const contents = page.getByRole('complementary', { name: 'On this page' });
-  const latestEntry = page.getByRole('heading', { level: 2 }).first();
+  const latestEntry = changelog.getByRole('heading', { level: 2 }).first();
   await expect(latestEntry).toHaveAttribute('id', /\S/);
   const entryLink = contents.getByRole('link', { name: await latestEntry.innerText(), exact: true });
-  await expect(entryLink).toHaveAttribute('href', `#${await latestEntry.getAttribute('id')}`);
+  const fragment = `#${await latestEntry.getAttribute('id')}`;
+  await expect(entryLink).toHaveAttribute('href', fragment);
+  await entryLink.click();
+  await expect(page).toHaveURL((url) => url.hash === fragment);
 });
 
 test('docs follow the system theme and keep an explicit choice across guides', async ({ page }) => {
