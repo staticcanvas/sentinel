@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import Sentinal, { Sentinal as Constructor } from '../src/sentinal.js';
 import PreviousPath from '../src/sentinel.js';
+import { viewBudget } from '../src/plugins/extra.js';
 import { pauseAnimations } from '../src/plugins/extra.js';
 import { liveTargets } from '../src/plugins/extra.js';
 import { hysteresis } from '../src/plugins/plugins.js';
@@ -305,6 +306,30 @@ test('pauseAnimations resumes only animations it paused and releases them on tea
   observer.disconnect();
   assert.equal(running.playState, 'running');
   assert.equal(ownedByUser.playState, 'paused');
+});
+
+test('viewBudget drains visible candidates in order and aborts slots at teardown', async (t) => {
+  const { observers, entry } = browser(t);
+  const observer = new Sentinal();
+  const first = element();
+  const canceled = element();
+  const third = element();
+  const started = new Map();
+  const stop = observer.plugin(viewBudget)([first, canceled, third], {
+    limit: 1,
+    run(target, signal) { started.set(target, signal); },
+  });
+  observers[0].emit(entry(first, 1), entry(canceled, 1), entry(third, 1));
+  await Promise.resolve();
+  await Promise.resolve();
+  assert.deepEqual([...started.keys()], [first]);
+  observers[0].emit(entry(canceled, 0), entry(first, 0));
+  assert.equal(started.get(first).aborted, true);
+  await Promise.resolve();
+  await Promise.resolve();
+  assert.deepEqual([...started.keys()], [first, third]);
+  stop();
+  assert.equal(started.get(third).aborted, true);
 });
 
 test('default and old-path constructors preserve the Sentinal identity', () => {
